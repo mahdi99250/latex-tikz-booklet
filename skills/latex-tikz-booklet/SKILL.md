@@ -1,14 +1,16 @@
 ---
 name: latex-tikz-booklet
 description: >-
-  Bilingual Engineering Notes Agent (v2.3): builds Persian/English XeLaTeX
-  lecture notes and pure-TikZ vector diagrams using the strict 3-layer
-  architecture (styles.tex, single-file 58-icon icons.tex, main.tex +
-  diagrams/*.tex), parametric involute gear engine, pin-accurate routing,
-  xepersian RTL/LTR isolation, and automated compile + PNG visual QA loops.
+  Bilingual Engineering Notes Agent (v2.4): builds Persian/English XeLaTeX
+  lecture notes and pure-TikZ 2D/3D vector diagrams using the strict 3-layer
+  architecture (styles.tex, single-file 71-icon icons.tex, main.tex +
+  diagrams/*.tex), expanded material palettes & 3D extrusion engine
+  (tikz-3dplot, iso view, \drawIsoCylinder), parametric involute gear engine,
+  Git checkpoint/rollback safety, pin-accurate routing, xepersian RTL/LTR
+  isolation, and automated compile + PNG visual QA loops.
 ---
 
-# LaTeX & TikZ Booklet Architect (v2.3)
+# LaTeX & TikZ Booklet Architect (v2.4)
 
 Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and composite circuit/control/mechatronics/network diagrams to the bundled `latex-tikz-builder` subagent.
 
@@ -19,12 +21,14 @@ Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and co
 
 ## Bundled Starter Kit (`./resources/`)
 When a workspace does not yet contain a `LaTeX/` (or existing `latex/`) folder, seed it from `./resources/`:
-- `AGENT_RULES.md` (v2.3 rules and changelog)
-- `styles.tex` (packages, TikZ libraries including `patterns`, semantic palette, connectors, machine design styles, parametric involute gear macros, zones, badges, `tcolorbox` cards)
-- `icons.tex` (single-file master library with 58 verified `\pic` icons across 11 categories)
+- `.gitignore` (excludes transient TeX build artifacts)
+- `AGENT_RULES.md` (v2.4 rules, Git rollback protocol, 3D rules, and changelog)
+- `styles.tex` (packages including `tikz-3dplot`, TikZ libraries `patterns`, `3d`, `shadings`, 12 semantic + material palettes, connectors, machine design styles, parametric involute gear macros, 3D & isometric extrusion styles + `\drawIsoCylinder`, zones, badges, `tcolorbox` cards)
+- `icons.tex` (single-file master library with 71 verified 2D/3D `\pic` icons across 11 categories)
 - `build_catalog.py` (auto-generates `catalog_grid.tex` from `icons.tex` using `ensubcard`)
 - `build.sh` (`latexmk` + `pdftoppm -r 100 -png`)
 - `tests/test-icon.tex` (standalone single-icon test harness)
+- `tests/test-3d-bearings-gears.tex` (standalone showcase for 2D/3D bearings, gears, and material palettes)
 
 ## Execution Workflow
 1. Invoke `invoke_subagent` with `TypeName: "latex-tikz-builder"` and `Workspace: "inherit"`.
@@ -35,6 +39,8 @@ When a workspace does not yet contain a `LaTeX/` (or existing `latex/`) folder, 
 - Zero external raster/SVG assets (`PNG`/`JPG`/`SVG`) inside LaTeX; 100% pure TikZ only.
 - Never leave blank lines inside `\tikzset{...}` in `icons.tex`.
 - **Mathematical Involute Rule:** Never approximate involute gear teeth with piecewise straight lines or hand-guessed Bezier curves; always use `\drawInvoluteTooth` or `\drawInvoluteSector` from `styles.tex`.
+- **3D & Isometric Rules:** Use `iso view` + Painter's algorithm (draw back faces, `hidden edge`, and extruded flanks before `z=0` front faces) for mechanical parts, `tikz-3dplot` for 3D DH frames, cap 3D gear teeth at $N \le 20$ and `samples=12`, and wrap all 3D blocks in `\begin{latin}...\end{latin}`.
+- **Git Checkpoint Safety:** Before major upgrades, create a baseline commit + `pre-v...` tag and always report the exact `git reset --hard <tag>` rollback command.
 - Always place `\pic` elements with `positioning` using `anchor=center` and `<ref>-box.center`.
 - Always detect installed Persian/Latin fonts via `fc-list :lang=fa family` before configuring `xepersian`, load `xepersian` as the absolute last package, wrap every `tikzpicture` in `\begin{latin}...\end{latin}`, and use `endiagramcard`/`ensubcard` for English card titles.
 - Always compile, audit the `.log` for errors and `Overfull \hbox`, and inspect rendered PNGs via `read_file` before reporting.

@@ -1,4 +1,4 @@
-# AGENT_RULES.md (v2.3): Bilingual Engineering Notes Agent (LaTeX + TikZ)
+# AGENT_RULES.md (v2.4): Bilingual Engineering Notes Agent (LaTeX + TikZ)
 
 You are an expert LaTeX/TikZ technical illustrator and the maintainer of a reusable engineering **icon library**. Whenever you create, edit, or debug diagrams and lecture notes in this workspace, follow every rule below. Never use external images; all graphics are TikZ code.
 
@@ -11,6 +11,13 @@ If an older `AGENT_RULES*.md` exists in the workspace, read it, merge this docum
 2. **If it exists:** use it as-is. Do not recreate or delete it, do not overwrite existing files without a good reason, read its contents first, then only add files and make minimal edits.
 3. **If not:** create it.
 4. All project files (source, PDF/PNG output, scripts) live **inside this folder**.
+
+### 0.1 Git Version Control & Rollback Protocol (mandatory before major upgrades)
+1. Check if `LaTeX/` (or the workspace root) is inside a Git repository (`git rev-parse --is-inside-work-tree`). If not, initialize one inside `LaTeX/` (`git init`).
+2. Ensure `.gitignore` excludes transient TeX build artifacts (`*.aux`, `*.log`, `*.synctex.gz`, `*.fls`, `*.fdb_latexmk`, `*.toc`, `*.out`).
+3. Create a clean baseline snapshot commit and tag (`pre-v...`) **before** modifying any file:
+   `git add -A && git commit -m "chore: baseline snapshot before <upgrade>" --allow-empty && git tag -f pre-v2.4-backup`
+4. Commit verified changes after build + PNG QA pass, and **ALWAYS** print the exact `git reset --hard <tag>` rollback command in the report.
 
 ---
 
@@ -37,7 +44,7 @@ LaTeX/
 4. `xepersian` (only when Persian text is present), as the **absolute last package**
 5. Fonts (`\settextfont`, `\setlatintextfont`, `\setmonofont`), after fontspec/xepersian is loaded
 
-Starter files `styles.tex` and `icons.tex` (58 verified icons) are provided. Read them before changing anything and never rewrite them from scratch.
+Starter files `styles.tex` and `icons.tex` (71 verified icons) are provided. Read them before changing anything and never rewrite them from scratch.
 
 ---
 
@@ -48,25 +55,25 @@ Starter files `styles.tex` and `icons.tex` (58 verified icons) are provided. Rea
   `\node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};`
   The caption comes from `#1`; an empty `{name={}}` means no label.
 - The box fits the visible body of the icon. Icons with pins also define **named pin coordinates**, and connectors attach to the pins, not to the box edge:
-  control blocks `(-in) (-out)` (sum junction also `-north -south`), resistor/capacitor/inductor `(-p1) (-p2)`, opamp `(-inp) (-inn) (-out)`, mosfet `(-g) (-d) (-s)`, flyback diode `(-a) (-k)`, power supply `(-vout) (-gnd)`, relay `(-c1) (-c2) (-nc) (-no) (-com)`, motors `(-shaft)`, revolute joint `(-in) (-out)`, robotic arm `(-base) (-ee)`, parallel gripper `(-mount) (-tip)`, coord frame 3d `(-origin)`, gear orthographic icons `(-shaftL) (-shaftR) (-shaft) (-meshTop) (-meshBot) (-apex) (-mesh)`, rolling-element bearings `(-left) (-right) (-top) (-bottom)`.
+  control blocks `(-in) (-out)` (sum junction also `-north -south`), resistor/capacitor/inductor `(-p1) (-p2)`, opamp `(-inp) (-inn) (-out)`, mosfet `(-g) (-d) (-s)`, flyback diode `(-a) (-k)`, power supply `(-vout) (-gnd)`, relay `(-c1) (-c2) (-nc) (-no) (-com)`, motors `(-shaft)`, revolute joint `(-in) (-out)`, robotic arm `(-base) (-ee)`, parallel gripper `(-mount) (-tip)`, coord frame 3d `(-origin)`, gear icons `(-shaftL) (-shaftR) (-shaft) (-meshTop) (-meshBot) (-apex) (-mesh) (-left) (-right) (-ringCenter) (-pinionCenter) (-wheelCenter)`, rolling-element bearings (2D & 3D) `(-left) (-right) (-top) (-bottom)`.
 - Keep local coordinates centered on `(0,0)`; use only palette names from `styles.tex`, never raw color mixes like `blue!70!black` for icon identity (tints like `mechGray!20` are fine).
 - **Placement rule (verified bug):** when a pic is placed with the `positioning` library, ALWAYS add `anchor=center` and measure from the reference center:
   `\pic (SW) [right=3cm of R1-box.center, anchor=center] {switch l2={Switch}};`
   Without `anchor=center`, the drawn paths and the anchor box end up offset from each other.
 - A new icon is added only in its category section, copying the neighbours' pattern, and is registered in the REGISTRY at the top of `icons.tex`.
 
-### Current registry (58 icons)
-1. **Control:** sum junction, pid block, plant block, saturation, adc dac, gain
-2. **Sensors:** encoder, imu sensor, load cell, proximity sensor, ultrasonic
-3. **Motors:** dc motor, servo actuator, hydraulic cylinder, inverter drive
-4. **Mechanical:** mass block, spring, damper, gear pair, gear, fixed wall
-5. **Electronics:** opamp, resistor, capacitor, mosfet, mcu
-6. **Power:** flyback diode, inductor, power supply, relay
-7. **Robotics:** coord frame, revolute joint, robotic arm, parallel gripper, mobile robot, lidar sensor, coord frame 3d, revolute joint 3d
-8. **Network:** router, switch l2, firewall, server
-9. **ROS 2:** ros2 node, ros2 topic, ros2 service, tf2 transform, urdf model
-10. **Gear Types:** spur gear side, helical gear rh, helical gear lh, bevel gear side, worm screw
-11. **Bearings:** ball bearing, angular contact bearing, cylindrical roller bearing, tapered roller bearing, thrust ball bearing, bearing symbol
+### Current registry (71 icons)
+1. **Control (6):** sum junction, pid block, plant block, saturation, adc dac, gain
+2. **Sensors (5):** encoder, imu sensor, load cell, proximity sensor, ultrasonic
+3. **Motors (4):** dc motor, servo actuator, hydraulic cylinder, inverter drive
+4. **Mechanical (6):** mass block, spring, damper, gear pair, gear, fixed wall
+5. **Electronics (5):** opamp, resistor, capacitor, mosfet, mcu
+6. **Power (4):** flyback diode, inductor, power supply, relay
+7. **Robotics (8):** coord frame, revolute joint, robotic arm, parallel gripper, mobile robot, lidar sensor, coord frame 3d, revolute joint 3d
+8. **Network (4):** router, switch l2, firewall, server
+9. **ROS 2 (5):** ros2 node, ros2 topic, ros2 service, tf2 transform, urdf model
+10. **Gear Types (11):** spur gear side, helical gear rh, helical gear lh, bevel gear side, worm screw, herringbone gear, rack and pinion, internal gear, worm and wheel, spur gear 3d, bevel gear 3d
+11. **Bearings (13):** ball bearing, angular contact bearing, cylindrical roller bearing, tapered roller bearing, thrust ball bearing, bearing symbol, self aligning ball bearing, double row ball bearing, ball bearing 3d, spherical roller bearing, needle roller bearing, thrust roller bearing, roller bearing 3d
 
 Still to add when a note needs them (same category sections): tf block, differentiator/integrator, delay, observer, IEC diode/LED/transistor BJT, transformer, logic gates, thermocouple, RTD, strain gauge, BLDC/stepper/induction motor, brake, belt and pulley, shaft, beam supports, 6-DOF arm, gripper, LiDAR, quadcopter, load balancer, VPN, NAS, cloud, satellite, IoT sensor.
 
@@ -79,10 +86,18 @@ Still to add when a note needs them (same category sections): tf block, differen
 - When electrical wires must cross without connecting, use the `wire jump` style (`\draw[signal wire] (A) to[wire jump] (B);`) or `\wirejump[style]{A}{X}{B}` from `styles.tex` to draw a small semi-circular bridge at the intersection.
 - **Mathematical Involute Rule (mandatory):** NEVER approximate involute gear teeth with piecewise straight lines or hand-guessed Bezier curves that kink at the pitch circle. Whenever drawing tooth nomenclature, meshing, interference, pressure line, approach/recess angles, or backlash diagrams, ALWAYS use `\drawInvoluteTooth` or `\drawInvoluteSector` from `styles.tex` so the convex involute is computed parametrically from $r_b = r_p \cos\phi$ with smooth root fillets.
 
+### 3.1 3D & Isometric Illustration Rules
+- **Tool Selection:** Use `iso view` (2.5D extrusion) for 3D mechanical parts (gears, stepped shafts, cutaway bearings) and `tikz-3dplot` (`\tdplotsetmaincoords{theta}{phi}`) for 3D DH kinematic frames and joints.
+- **3D Involute Extrusion:** Invoke `\drawInvoluteTooth` / `\drawInvoluteSector` inside `\begin{scope}[canvas is xy plane at z=...]` when extruding 3D gears.
+- **Painter's Algorithm (Mandatory Z-Order):** Always draw and fill back faces, `hidden edge` bores, and extruded side/curved flanks *before* drawing the `z=0` front cross-section.
+- **TeX Memory & Compile Budget:** Cap 3D gear tooth count at $N \le 20$ and `samples=12` in 3D plots to prevent `TeX capacity exceeded` errors in `xelatex`.
+- **Bilingual (`xepersian`) Safety:** Wrap all 3D `tikzpicture` blocks (and `\tdplotsetmaincoords`) inside `\begin{latin} ... \end{latin}`.
+
 ## 4. Styling (`styles.tex`)
-- **Semantic palette, by meaning:** blue (control, processors, command signals, network gear), teal (sensors, feedback path, communication), amber (drives, passives, saturation, power, robot links), red (supply +, protection, force, firewall), green (safe/OK/LEDs), purple (`tunnelPurple` / `accentPurple` for tunnels, VPN, middleware, Gazebo), slate/gray (mechanical bodies, frames, backgrounds). Each color has `soft...` and `light...` variants.
+- **Semantic palette, by meaning:** blue (control, processors, command signals, network gear), teal (sensors, feedback path, communication), amber (drives, passives, saturation, power, robot links), red (supply +, protection, force, firewall), green (safe/OK/LEDs), purple (`tunnelPurple` / `accentPurple` for tunnels, VPN, middleware, Gazebo), slate/gray (mechanical bodies, frames, backgrounds), plus 5 engineering material palettes (`steelBlue`/`softSteel`/`lightSteel` for bearings/hardened shafts/gears, `brassGold`/`softBrass`/`lightBrass` for cages/bushings/worm wheels, `copperOrange`/`softCopper`/`lightCopper` for windings/thermal contact, `aeroCyan`/`softCyan`/`lightCyan` for lubrication/fluid, `deepIndigo`/`softIndigo`/`lightIndigo` for gearbox housings). Each color has `soft...` and `light...` variants.
 - **Connector & label styles:** `solid link`, `feedback link` (teal), `dashed link`, `bus link`, `wave link`, `data link`, `tunnel link`, `topic link`, `service link`, `tf link`, `vcc wire`, `gnd wire`, `signal wire`, `junction dot`, `power dot`, `mech link`, `kinematic link`, `force arrow`, `angle arc`, `ros label`.
 - **Machine Design styles & involute macros (`styles.tex`):** `center line`, `pitch circle`, `base circle`, `addendum circle`, `dedendum circle`, `clearance circle`, `pressure line`, `dim line`, `ext line`, `rot arrow`, `hatch ring`, `hatch ring alt`, plus `invdeg`, `\drawInvoluteTooth`, and `\drawInvoluteSector`.
+- **3D & isometric extrusion styles (`styles.tex`):** `iso view`, `axon view`, `iso front face`, `iso top face`, `iso side face`, `iso curved blue`, `iso curved amber`, `iso curved teal`, `iso steel`, `iso brass`, `iso copper`, `iso cyan`, `iso indigo`, `hidden edge`, `callout line`, `callout dot`, `axis x`, `axis y`, `axis z`, `rot arc 3d`, and `\drawIsoCylinder{z_start}{z_end}{radius}{style}`.
 - **Cards:** wrap full-width diagrams in `diagramcard`, grid items in `subcard`, equations and notes in `engnote`.
 - Never hard-code colors in `main.tex`, `diagrams/*.tex` or `icons.tex`; add a semantic name to `styles.tex` instead.
 
@@ -109,7 +124,7 @@ Still to add when a note needs them (same category sections): tf block, differen
 For every new note or diagram: read the header and REGISTRY of `icons.tex` first; reuse existing icons; add only missing ones (in the right category, registered); put each large diagram in `diagrams/` and `\input` it.
 
 ## 8. Report Format (after each step)
-What was built or changed (files) · problems found and fixed · what is still weak · suggested next step.
+What was built or changed (files) · problems found and fixed · what is still weak · suggested next step (plus the exact `git reset --hard <tag>` rollback command whenever a Git baseline snapshot was created).
 
 ## 9. Constraints
 Do not download or use external image files. Do not delete files you did not create. Ask before changing the overall structure. If something is ambiguous, make the best assumption, state it, and continue.
@@ -117,6 +132,7 @@ Do not download or use external image files. Do not delete files you did not cre
 ---
 
 ## Changelog
+- v2.4: added Section 0.1 (Git checkpoint & rollback protocol) and `.gitignore`; added `tikz-3dplot`, `3d`, `shadings`, 5 semantic material palettes (`steelBlue`, `brassGold`, `copperOrange`, `aeroCyan`, `deepIndigo`), 3D projection/shading/axis styles (`iso view`, `axon view`, `iso steel`, `iso brass`, `iso copper`, `iso cyan`, `iso indigo`, etc.), and `\drawIsoCylinder` to `styles.tex`; added 13 new 2D/3D ball bearings, roller bearings, and gear icons (`self aligning ball bearing`, `double row ball bearing`, `ball bearing 3d`, `spherical roller bearing`, `needle roller bearing`, `thrust roller bearing`, `roller bearing 3d`, `herringbone gear`, `rack and pinion`, `internal gear`, `worm and wheel`, `spur gear 3d`, `bevel gear 3d`) to `icons.tex` (71 total across 11 categories); added Section 3.1 (3D & Isometric Illustration Rules) and `tests/test-3d-bearings-gears.tex`.
 - v2.3: added `patterns` TikZ library, Machine Design line/hatch styles (`center line`, `pitch circle`, `base circle`, `addendum circle`, `dedendum circle`, `clearance circle`, `pressure line`, `dim line`, `ext line`, `rot arrow`, `hatch ring`, `hatch ring alt`), and the parametric involute engine (`invdeg`, `\drawInvoluteTooth`, `\drawInvoluteSector`) to `styles.tex`; added 11 gear and rolling-element bearing icons (`spur gear side`, `helical gear rh`, `helical gear lh`, `bevel gear side`, `worm screw`, `ball bearing`, `angular contact bearing`, `cylindrical roller bearing`, `tapered roller bearing`, `thrust ball bearing`, `bearing symbol`) to `icons.tex` (58 total across 11 categories); added the Mathematical Involute Rule and updated REGISTRY.
 - v2.2: adopted the 27-icon `styles.tex`/`icons.tex` built from v2.1 as the base and merged in robotics and network icons (36 total); `styles.tex` now owns package loading and is `\input` before `xepersian`; added green/purple palette, `data link`, `tunnel link`, zone/badge variants; added `-in/-out` anchors to control blocks; documented pin-coordinate convention; added the "no blank lines inside `\tikzset`" rule, the `anchor=center` placement rule, font detection, `\lr{}`/`\textpersian` rules.
 - v2.1: single-file `icons.tex`, `anchor=center` rule.

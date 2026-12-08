@@ -7,11 +7,12 @@
 % ============================================================================
 
 \usepackage{tikz}
+\usepackage{tikz-3dplot}
 \usepackage[most]{tcolorbox}
 \usetikzlibrary{
   positioning, shapes.geometric, shapes.misc, arrows.meta, calc,
   decorations.pathmorphing, decorations.markings, angles, quotes, matrix,
-  fit, backgrounds, shadows, patterns
+  fit, backgrounds, shadows, patterns, 3d, shadings
 }
 
 % ============================================================================
@@ -49,6 +50,26 @@
 \definecolor{mutedBg}{HTML}{F1F5F9}
 \definecolor{lightSlate}{HTML}{F8FAFC}
 \definecolor{cardBg}{HTML}{FFFFFF}
+% steel / chrome: bearings, hardened shafts, gears (added in v2.4)
+\definecolor{steelBlue}{HTML}{334155}
+\definecolor{softSteel}{HTML}{64748B}
+\definecolor{lightSteel}{HTML}{E2E8F0}
+% bronze / brass: bearing cages, bushings, worm wheels (added in v2.4)
+\definecolor{brassGold}{HTML}{92400E}
+\definecolor{softBrass}{HTML}{D97706}
+\definecolor{lightBrass}{HTML}{FEF3C7}
+% copper / industrial orange: windings, thermal/contact zones (added in v2.4)
+\definecolor{copperOrange}{HTML}{C2410C}
+\definecolor{softCopper}{HTML}{F97316}
+\definecolor{lightCopper}{HTML}{FFEDD5}
+% cyan / lubrication & fluid (added in v2.4)
+\definecolor{aeroCyan}{HTML}{0E7490}
+\definecolor{softCyan}{HTML}{06B6D4}
+\definecolor{lightCyan}{HTML}{CFFAFE}
+% deep indigo / gearbox housings (added in v2.4)
+\definecolor{deepIndigo}{HTML}{3730A3}
+\definecolor{softIndigo}{HTML}{6366F1}
+\definecolor{lightIndigo}{HTML}{E0E7FF}
 
 % ============================================================================
 % 2. CONNECTORS, WIRES, MECHANICS
@@ -297,5 +318,54 @@
     -- (\gAngMax:\gRinner)
     arc[start angle=\gAngMax, end angle=\gAngMin, radius=\gRinner]
     -- cycle;
+}
+
+% ============================================================================
+% 7. 3D & ISOMETRIC EXTRUSION STYLES (added in v2.4)
+% ============================================================================
+\tikzset{
+  % --- 3D projections ---
+  iso view/.style={x={(0.92cm,-0.14cm)}, y={(0cm,1cm)}, z={(0.55cm,0.42cm)}, line join=round, line cap=round},
+  axon view/.style={x={(-0.866cm,-0.5cm)}, y={(0.866cm,-0.5cm)}, z={(0cm,1cm)}, line join=round, line cap=round},
+  % --- 3D material shading & callouts ---
+  iso front face/.style={draw=primaryBlue, fill=lightBlue, line width=1.05pt},
+  iso top face/.style={draw=darkSlate, fill=cardBg!92!primaryBlue, thick},
+  iso side face/.style={draw=darkSlate, fill=lightSteel, thick},
+  iso curved blue/.style={draw=darkSlate, left color=primaryBlue!28, right color=lightBlue, thick},
+  iso curved amber/.style={draw=darkSlate, left color=accentAmber!28, right color=lightAmber, thick},
+  iso curved teal/.style={draw=darkSlate, left color=accentTeal!28, right color=lightTeal, thick},
+  iso steel/.style={draw=darkSlate, top color=softSteel!45, bottom color=softSteel!45, middle color=cardBg, thick},
+  iso brass/.style={draw=brassGold, top color=softBrass!40, bottom color=softBrass!40, middle color=lightBrass, thick},
+  iso copper/.style={draw=copperOrange, top color=softCopper!40, bottom color=softCopper!40, middle color=lightCopper, thick},
+  iso cyan/.style={draw=aeroCyan, top color=softCyan!35, bottom color=softCyan!35, middle color=lightCyan, thick},
+  iso indigo/.style={draw=deepIndigo, top color=softIndigo!35, bottom color=softIndigo!35, middle color=lightIndigo, thick},
+  hidden edge/.style={draw=darkSlate, dashed, line width=0.55pt},
+  callout line/.style={draw=darkSlate, line width=0.6pt, -{Stealth[length=3.5pt, width=2.5pt]}},
+  callout dot/.style={draw=darkSlate, line width=0.6pt, -{Circle[length=2.8pt]}},
+  % --- 3D kinematic axes & rotation ---
+  axis x/.style={draw=dangerRed, line width=1pt, -{Stealth[length=4pt, width=3.5pt]}},
+  axis y/.style={draw=safeGreen, line width=1pt, -{Stealth[length=4pt, width=3.5pt]}},
+  axis z/.style={draw=primaryBlue, line width=1pt, -{Stealth[length=4pt, width=3.5pt]}},
+  rot arc 3d/.style={draw=accentAmber, line width=0.95pt, -{Stealth[length=4pt, width=3pt]}}
+}
+
+% ماکروی رسم استوانه سه‌بعدی هم‌راستا با محور z در نمای ایزومتریک (iso view)
+% آرگومان‌ها: {z_start}{z_end}{radius}{style}
+\newcommand{\drawIsoCylinder}[4]{%
+  \begin{scope}[canvas is xy plane at z=#2]
+    \draw[#4] (0,0) circle (#3);
+  \end{scope}%
+  \draw[#4]
+    ({#3*cos(140)}, {#3*sin(140)}, #2)
+    -- ({#3*cos(140)}, {#3*sin(140)}, #1)
+    -- plot[domain=0:1, samples=16, variable=\u]
+       ({#3*cos(140 - 180*\u)}, {#3*sin(140 - 180*\u)}, #1)
+    -- ({#3*cos(-40)}, {#3*sin(-40)}, #2)
+    -- plot[domain=0:1, samples=16, variable=\u]
+       ({#3*cos(-40 + 180*\u)}, {#3*sin(-40 + 180*\u)}, #2)
+    -- cycle;%
+  \begin{scope}[canvas is xy plane at z=#1]
+    \filldraw[#4] (0,0) circle (#3);
+  \end{scope}%
 }
 \endinput

@@ -9,7 +9,7 @@ from pathlib import Path
 
 CATEGORY_RE = re.compile(r"^\s*%\s*(\d+)\.\s+([A-Z0-9][A-Z0-9 ,&/\-]+?)\s*$")
 PIC_RE = re.compile(r"^\s*([a-zA-Z0-9][a-zA-Z0-9 _-]*?)\s*/\.pic\s*=")
-ACRONYMS = {"DC", "AC", "RF", "MCU", "PID", "ADC", "DAC", "IMU", "L2", "LED", "VPN", "ROS"}
+ACRONYMS = {"DC", "AC", "RF", "MCU", "PID", "ADC", "DAC", "IMU", "L2", "LED", "VPN", "ROS", "2D", "3D"}
 
 
 def format_category_title(raw_title: str) -> str:

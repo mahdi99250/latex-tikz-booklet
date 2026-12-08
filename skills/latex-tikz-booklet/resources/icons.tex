@@ -1,6 +1,6 @@
 % ============================================================================
-% icons.tex  --  MASTER ICON LIBRARY (single file, all icons, 58 pics)
-% Needs styles.tex to be \input first (palette + libraries).
+% icons.tex  --  MASTER ICON LIBRARY (single file, all icons, 71 pics)
+% Needs styles.tex to be \input first (palette + libraries + 3D styles).
 %
 % USAGE (inside \begin{tikzpicture}; wrap it in \begin{latin} for Persian docs)
 %   \pic (R1) at (0,0) {router={Edge router}};
@@ -21,10 +21,13 @@
 %   flyback diode (-a -k), power supply (-vout -gnd),
 %   relay (-c1 -c2 -nc -no -com), robotic arm (-base -ee),
 %   parallel gripper (-mount -tip), coord frame 3d (-origin),
-%   gears (spur gear side, helical gear rh/lh: -shaftL -shaftR -meshTop -meshBot;
-%   bevel gear side: -shaft -apex -meshTop -meshBot; worm screw: -shaftL -shaftR -mesh),
-%   bearings (ball bearing: -left -right -top -bottom; angular contact,
-%   cylindrical roller, tapered roller, thrust ball, bearing symbol: -left -right).
+%   gears (spur gear side, helical gear rh/lh, herringbone gear:
+%   -shaftL -shaftR -meshTop -meshBot; bevel gear side, bevel gear 3d:
+%   -shaft -apex -meshTop -meshBot; worm screw: -shaftL -shaftR -mesh;
+%   rack and pinion: -shaft -left -right -mesh; internal gear: -ringCenter
+%   -pinionCenter -left -right -mesh; worm and wheel: -shaftL -shaftR
+%   -wheelCenter -mesh; spur gear 3d: -shaftL -shaftR -meshTop -meshBot),
+%   bearings (all 2D & 3D rolling-element bearings: -left -right -top -bottom).
 %
 % PLACEMENT RULE  with the positioning library ALWAYS add  anchor=center  and
 %   measure from "<ref>-box.center"; without it the drawn paths and the anchor
@@ -47,9 +50,14 @@
 %   8 NETWORK      router, switch l2, firewall, server
 %   9 ROS 2        ros2 node, ros2 topic, ros2 service, tf2 transform, urdf model
 %   10 GEAR TYPES  spur gear side, helical gear rh, helical gear lh,
-%                  bevel gear side, worm screw
+%                  bevel gear side, worm screw, herringbone gear,
+%                  rack and pinion, internal gear, worm and wheel,
+%                  spur gear 3d, bevel gear 3d
 %   11 BEARINGS    ball bearing, angular contact bearing, cylindrical roller bearing,
-%                  tapered roller bearing, thrust ball bearing, bearing symbol
+%                  tapered roller bearing, thrust ball bearing, bearing symbol,
+%                  self aligning ball bearing, double row ball bearing,
+%                  ball bearing 3d, spherical roller bearing,
+%                  needle roller bearing, thrust roller bearing, roller bearing 3d
 % ============================================================================
 
 \tikzset{engicon scope/.style={}}
@@ -696,7 +704,7 @@
     \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
   },
   % ==========================================================================
-  % 10. GEAR TYPES - ORTHOGRAPHIC VIEWS
+  % 10. GEAR TYPES - 2D & 3D VIEWS
   % ==========================================================================
   spur gear side/.pic={
     \node[minimum width=1.4cm, minimum height=1.35cm] (-box) at (0,0) {};
@@ -792,6 +800,205 @@
     \coordinate (-shaftL) at (-0.78,0);
     \coordinate (-shaftR) at (0.78,0);
     \coordinate (-mesh) at (0.10,-0.32);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  herringbone gear/.pic={
+    \node[minimum width=1.45cm, minimum height=1.35cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, fill=lightSteel, thick] (-0.66,-0.11) rectangle (0.40,0.11);
+    \draw[draw=darkSlate, fill=lightIndigo, thick, rounded corners=0.6pt] (-0.40,-0.25) rectangle (-0.08,0.25);
+    \draw[hidden edge] (-0.40,0.11) -- (0.32,0.11) (-0.40,-0.11) -- (0.32,-0.11);
+    \begin{scope}
+      \clip (-0.08,-0.58) rectangle (0.32,0.58);
+      \fill[lightIndigo] (-0.08,-0.58) rectangle (0.32,0.58);
+      \foreach \y in {-0.72,-0.56,-0.40,-0.24,-0.08,0.08,0.24,0.40,0.56} {
+        \draw[draw=deepIndigo, line width=0.65pt] (-0.08,\y) -- (0.12,\y+0.14) -- (0.32,\y);
+      }
+      \draw[draw=deepIndigo, line width=0.45pt, densely dotted] (0.12,-0.58) -- (0.12,0.58);
+    \end{scope}
+    \draw[draw=deepIndigo, thick] (-0.08,-0.58) rectangle (0.32,0.58);
+    \draw[center line] (-0.74,0) -- (0.50,0);
+    \coordinate (-shaftL) at (-0.66,0);
+    \coordinate (-shaftR) at (0.40,0);
+    \coordinate (-meshTop) at (0.12,0.58);
+    \coordinate (-meshBot) at (0.12,-0.58);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  rack and pinion/.pic={
+    \node[minimum width=1.6cm, minimum height=1.45cm] (-box) at (0,0) {};
+    % Linear rack (bottom): p = pi*0.056 = 0.176, tooth centered at +-0.088, +-0.264, +-0.440, +-0.616
+    \draw[draw=steelBlue, fill=lightSteel, thick, line join=round]
+      (-0.72,-0.46) -- (0.72,-0.46) -- (0.72,-0.16)
+      -- (0.66,-0.16) -- (0.64,-0.03) -- (0.59,-0.03) -- (0.57,-0.16)
+      -- (0.48,-0.16) -- (0.46,-0.03) -- (0.41,-0.03) -- (0.39,-0.16)
+      -- (0.31,-0.16) -- (0.29,-0.03) -- (0.24,-0.03) -- (0.22,-0.16)
+      -- (0.13,-0.16) -- (0.11,-0.03) -- (0.06,-0.03) -- (0.04,-0.16)
+      -- (-0.04,-0.16) -- (-0.06,-0.03) -- (-0.11,-0.03) -- (-0.13,-0.16)
+      -- (-0.22,-0.16) -- (-0.24,-0.03) -- (-0.29,-0.03) -- (-0.31,-0.16)
+      -- (-0.39,-0.16) -- (-0.41,-0.03) -- (-0.46,-0.03) -- (-0.48,-0.16)
+      -- (-0.57,-0.16) -- (-0.59,-0.03) -- (-0.64,-0.03) -- (-0.66,-0.16)
+      -- (-0.72,-0.16) -- cycle;
+    \draw[pitch circle] (-0.74,-0.09) -- (0.74,-0.09);
+    % Circular pinion (top): rp = 0.336, center at (0, 0.25), tooth pointing down at -90 deg into rack space at x=0
+    \begin{scope}[shift={(0,0.25)}]
+      \drawInvoluteSector{0.056}{12}{20}{90}{-6}{5}{draw=primaryBlue, fill=lightBlue, thick}
+      \draw[pitch circle] (0,0) circle (0.336cm);
+      \draw[draw=darkSlate, fill=cardBg, thick] (0,0) circle (0.11cm);
+      \draw[center line] (-0.46,0) -- (0.46,0) (0,-0.44) -- (0,0.44);
+    \end{scope}
+    \draw[rot arrow] (-0.36,0.54) arc[start angle=135, end angle=55, radius=0.48cm];
+    \coordinate (-shaft) at (0,0.25);
+    \coordinate (-left) at (-0.72,-0.31);
+    \coordinate (-right) at (0.72,-0.31);
+    \coordinate (-mesh) at (0,-0.09);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  internal gear/.pic={
+    \node[minimum width=1.4cm, minimum height=1.4cm] (-box) at (0,0) {};
+    % Annular ring gear (N2=16, m=0.052 -> rp2=0.416, space at 0 deg)
+    \fill[lightSteel] (0,0) circle (0.62cm);
+    \draw[draw=steelBlue, thick] (0,0) circle (0.62cm);
+    \fill[cardBg] (0,0) circle (0.48cm);
+    \foreach \k in {0,...,15} {
+      \begin{scope}[rotate={\k*22.5 + 11.25}]
+        \fill[lightSteel] (-0.044,0.485) -- (-0.028,0.37) -- (0.028,0.37) -- (0.044,0.485) -- cycle;
+        \draw[draw=steelBlue, line width=0.65pt]
+          (-0.072,0.48) -- (-0.044,0.48) -- (-0.028,0.37) -- (0.028,0.37) -- (0.044,0.48) -- (0.072,0.48);
+      \end{scope}
+    }
+    \draw[pitch circle] (0,0) circle (0.416cm);
+    % Internal meshing pinion (N1=8, m=0.052 -> rp1=0.208, center at (0.208,0), tooth at 0 deg)
+    \begin{scope}[shift={(0.208,0)}]
+      \drawInvoluteSector{0.052}{8}{20}{0}{-4}{3}{draw=primaryBlue, fill=lightBlue, thick}
+      \draw[pitch circle] (0,0) circle (0.208cm);
+      \draw[draw=darkSlate, fill=cardBg, thick] (0,0) circle (0.075cm);
+    \end{scope}
+    \draw[center line] (-0.68,0) -- (0.68,0) (0,-0.68) -- (0,0.68);
+    \coordinate (-ringCenter) at (0,0);
+    \coordinate (-pinionCenter) at (0.208,0);
+    \coordinate (-left) at (-0.62,0);
+    \coordinate (-right) at (0.62,0);
+    \coordinate (-mesh) at (0.416,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  worm and wheel/.pic={
+    \node[minimum width=1.65cm, minimum height=1.5cm] (-box) at (0,0) {};
+    % Throated brass worm wheel (bottom)
+    \begin{scope}[shift={(0,-0.22)}]
+      \fill[lightBrass] (0,0) circle (0.44cm);
+      \foreach \k in {0,...,17} {
+        \begin{scope}[rotate={\k*20}]
+          \draw[draw=brassGold, fill=softBrass!35, line width=0.6pt]
+            (-0.042,0.36) -- (-0.025,0.46) -- (0.025,0.46) -- (0.042,0.36) -- cycle;
+        \end{scope}
+      }
+      \draw[draw=brassGold, fill=lightBrass, thick] (0,0) circle (0.37cm);
+      \draw[draw=brassGold, fill=lightSteel, thick] (0,0) circle (0.16cm);
+      \draw[draw=darkSlate, fill=cardBg, thick] (0,0) circle (0.085cm);
+      \draw[center line] (-0.52,0) -- (0.52,0) (0,-0.52) -- (0,0.52);
+    \end{scope}
+    % Orthogonal worm screw (top)
+    \draw[draw=darkSlate, fill=lightSteel, thick] (-0.74,0.33) rectangle (0.74,0.47);
+    \begin{scope}
+      \clip (-0.42,0.23) rectangle (0.42,0.57);
+      \fill[lightSteel] (-0.42,0.23) rectangle (0.42,0.57);
+      \foreach \x in {-0.50,-0.32,-0.14,0.04,0.22,0.40} {
+        \draw[draw=steelBlue, line width=1.05pt] (\x,0.23) -- (\x+0.14,0.57);
+      }
+    \end{scope}
+    \draw[draw=steelBlue, thick] (-0.42,0.23) rectangle (0.42,0.57);
+    \draw[hidden edge] (-0.42,0.47) -- (0.42,0.47) (-0.42,0.33) -- (0.42,0.33);
+    \draw[center line] (-0.80,0.40) -- (0.80,0.40);
+    \coordinate (-shaftL) at (-0.74,0.40);
+    \coordinate (-shaftR) at (0.74,0.40);
+    \coordinate (-wheelCenter) at (0,-0.22);
+    \coordinate (-mesh) at (0,0.23);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  spur gear 3d/.pic={
+    \node[minimum width=1.65cm, minimum height=1.55cm] (-box) at (0,0) {};
+    \begin{scope}[iso view, shift={(-0.08,0,0)}]
+      % Painter's algorithm: rear involute face (z=0.30) first
+      \begin{scope}[canvas is xy plane at z=0.30]
+        \drawInvoluteSector{0.088}{12}{20}{0}{-6}{5}{draw=steelBlue, fill=lightSteel, line width=0.8pt}
+      \end{scope}
+      % Extruded visible outer tooth flanks & root bridges (angles -60..150 deg)
+      \foreach \k in {-2,-1,0,1,2,3,4,5} {
+        \pgfmathsetmacro{\aOne}{\k*30 - 5.2}
+        \pgfmathsetmacro{\aTwo}{\k*30 + 5.2}
+        \pgfmathsetmacro{\aFlank}{\k*30 + 11.5}
+        \draw[iso curved blue, line width=0.6pt]
+          ({0.418*cos(\aFlank)}, {0.418*sin(\aFlank)}, 0.30)
+          -- ({0.418*cos(\aFlank)}, {0.418*sin(\aFlank)}, 0)
+          -- ({0.616*cos(\aTwo)}, {0.616*sin(\aTwo)}, 0)
+          -- ({0.616*cos(\aTwo)}, {0.616*sin(\aTwo)}, 0.30) -- cycle;
+        \draw[iso curved blue, line width=0.65pt]
+          ({0.616*cos(\aOne)}, {0.616*sin(\aOne)}, 0.30)
+          -- ({0.616*cos(\aOne)}, {0.616*sin(\aOne)}, 0)
+          -- ({0.616*cos(\aTwo)}, {0.616*sin(\aTwo)}, 0)
+          -- ({0.616*cos(\aTwo)}, {0.616*sin(\aTwo)}, 0.30) -- cycle;
+      }
+      % Front involute face (z=0)
+      \begin{scope}[canvas is xy plane at z=0]
+        \drawInvoluteSector{0.088}{12}{20}{0}{-6}{5}{draw=primaryBlue, fill=lightBlue, line width=0.95pt}
+        \draw[draw=steelBlue, fill=cardBg!85!lightBlue, line width=0.65pt] (0,0) circle (0.35cm);
+      \end{scope}
+      % Front hub & bore with keyway
+      \drawIsoCylinder{-0.18}{0}{0.21}{iso steel}
+      \begin{scope}[canvas is xy plane at z=-0.18]
+        \filldraw[draw=darkSlate, fill=darkSlate!18, thick] (0,0) circle (0.095cm);
+        \filldraw[draw=darkSlate, fill=darkSlate!28, line width=0.55pt]
+          (-0.032,0.085) rectangle (0.032,0.135);
+      \end{scope}
+      \draw[hidden edge] (0,0,-0.18) -- (0,0,0.30);
+    \end{scope}
+    \coordinate (-shaftL) at (-0.28,-0.08);
+    \coordinate (-shaftR) at (0.28,0.14);
+    \coordinate (-meshTop) at (-0.08,0.62);
+    \coordinate (-meshBot) at (-0.08,-0.62);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  bevel gear 3d/.pic={
+    \node[minimum width=1.70cm, minimum height=1.55cm] (-box) at (0,0) {};
+    \begin{scope}[iso view, shift={(-0.10,0,0)}]
+      % Rear shaft hub (z=0.14 to z=0.44)
+      \drawIsoCylinder{0.14}{0.44}{0.19}{iso steel}
+      % Back cone base disk (z=0.14, R=0.60)
+      \begin{scope}[canvas is xy plane at z=0.14]
+        \filldraw[iso copper, line width=0.85pt] (0,0) circle (0.60cm);
+      \end{scope}
+      % Conical body connecting back base (R=0.60, z=0.14) to front crown (R=0.38, z=-0.16)
+      \draw[iso copper, line width=0.85pt]
+        ({0.60*cos(140)}, {0.60*sin(140)}, 0.14)
+        -- ({0.38*cos(140)}, {0.38*sin(140)}, -0.16)
+        -- plot[domain=0:1, samples=12, variable=\u]
+           ({0.38*cos(140 - 180*\u)}, {0.38*sin(140 - 180*\u)}, -0.16)
+        -- ({0.60*cos(-40)}, {0.60*sin(-40)}, 0.14)
+        -- plot[domain=0:1, samples=12, variable=\u]
+           ({0.60*cos(-40 + 180*\u)}, {0.60*sin(-40 + 180*\u)}, 0.14) -- cycle;
+      % Converging 3D bevel teeth on visible cone flanks
+      \foreach \k in {0,...,11} {
+        \pgfmathsetmacro{\aMid}{\k*30}
+        \pgfmathsetmacro{\aL}{\aMid - 7}
+        \pgfmathsetmacro{\aR}{\aMid + 7}
+        \draw[draw=copperOrange, fill=lightCopper, line width=0.55pt]
+          ({0.62*cos(\aL)}, {0.62*sin(\aL)}, 0.14)
+          -- ({0.41*cos(\aL)}, {0.41*sin(\aL)}, -0.16)
+          -- ({0.41*cos(\aR)}, {0.41*sin(\aR)}, -0.16)
+          -- ({0.62*cos(\aR)}, {0.62*sin(\aR)}, 0.14) -- cycle;
+      }
+      % Front crown face & bore with keyway (z=-0.16)
+      \begin{scope}[canvas is xy plane at z=-0.16]
+        \filldraw[draw=copperOrange, fill=lightCopper, thick] (0,0) circle (0.37cm);
+        \filldraw[draw=darkSlate, fill=darkSlate!22, thick] (0,0) circle (0.11cm);
+        \filldraw[draw=darkSlate, fill=darkSlate!30, line width=0.5pt]
+          (-0.032,0.095) rectangle (0.032,0.145);
+      \end{scope}
+      \draw[center line] (0,0,-0.36) -- (0,0,0.58);
+    \end{scope}
+    \coordinate (-shaft) at (0.22,0.22);
+    \coordinate (-apex) at (-0.34,-0.18);
+    \coordinate (-meshTop) at (-0.10,0.58);
+    \coordinate (-meshBot) at (-0.10,-0.58);
     \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
   },
   % ==========================================================================
@@ -924,6 +1131,274 @@
     \draw[center line] (-0.42,0) -- (0.42,0);
     \coordinate (-left) at (-0.22,0);
     \coordinate (-right) at (0.22,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  self aligning ball bearing/.pic={
+    \node[minimum width=1.25cm, minimum height=1.45cm] (-box) at (0,0) {};
+    \foreach \s in {1,-1} {
+      % Spherical outer raceway (concave arc clipped strictly to outer ring)
+      \fill[lightBlue]
+        (-0.42,\s*0.64) -- (0.42,\s*0.64) -- (0.42,\s*0.48)
+        arc[start angle={\s*56}, end angle={\s*124}, radius=0.52cm] -- cycle;
+      \begin{scope}
+        \clip (-0.42,\s*0.64) -- (0.42,\s*0.64) -- (0.42,\s*0.48)
+          arc[start angle={\s*56}, end angle={\s*124}, radius=0.52cm] -- cycle;
+        \fill[hatch ring] (-0.44,\s*0.42) rectangle (0.44,\s*0.66);
+      \end{scope}
+      \draw[draw=darkSlate, thick]
+        (-0.42,\s*0.64) -- (0.42,\s*0.64) -- (0.42,\s*0.48)
+        arc[start angle={\s*56}, end angle={\s*124}, radius=0.52cm] -- cycle;
+      % Inner ring with twin grooves
+      \draw[draw=darkSlate, fill=lightSlate, thick]
+        (-0.42,\s*0.14) -- (0.42,\s*0.14) -- (0.42,\s*0.29)
+        -- (0.04,\s*0.29) -- (0,\s*0.33) -- (-0.04,\s*0.29) -- (-0.42,\s*0.29) -- cycle;
+      \fill[hatch ring alt]
+        (-0.42,\s*0.14) -- (0.42,\s*0.14) -- (0.42,\s*0.29)
+        -- (0.04,\s*0.29) -- (0,\s*0.33) -- (-0.04,\s*0.29) -- (-0.42,\s*0.29) -- cycle;
+      \draw[draw=darkSlate, thick]
+        (-0.42,\s*0.14) -- (0.42,\s*0.14) -- (0.42,\s*0.29)
+        -- (0.04,\s*0.29) -- (0,\s*0.33) -- (-0.04,\s*0.29) -- (-0.42,\s*0.29) -- cycle;
+      % Double-row balls
+      \draw[draw=primaryBlue, fill=cardBg, thick] (-0.17,\s*0.39) circle (0.11cm);
+      \fill[lightBlue] (-0.20,\s*0.39+0.03) circle (0.03cm);
+      \draw[draw=primaryBlue, fill=cardBg, thick] (0.17,\s*0.39) circle (0.11cm);
+      \fill[lightBlue] (0.14,\s*0.39+0.03) circle (0.03cm);
+    }
+    \draw[center line] (-0.58,0) -- (0.58,0);
+    \coordinate (-left) at (-0.42,0);
+    \coordinate (-right) at (0.42,0);
+    \coordinate (-top) at (0,0.64);
+    \coordinate (-bottom) at (0,-0.64);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  double row ball bearing/.pic={
+    \node[minimum width=1.30cm, minimum height=1.45cm] (-box) at (0,0) {};
+    \foreach \s in {1,-1} {
+      \draw[draw=darkSlate, fill=lightBlue, thick] (-0.46,\s*0.44) rectangle (0.46,\s*0.64);
+      \fill[hatch ring] (-0.46,\s*0.44) rectangle (0.46,\s*0.64);
+      \draw[draw=darkSlate, thick] (-0.46,\s*0.44) rectangle (0.46,\s*0.64);
+      \draw[draw=darkSlate, fill=lightSlate, thick] (-0.46,\s*0.14) rectangle (0.46,\s*0.30);
+      \fill[hatch ring alt] (-0.46,\s*0.14) rectangle (0.46,\s*0.30);
+      \draw[draw=darkSlate, thick] (-0.46,\s*0.14) rectangle (0.46,\s*0.30);
+      \draw[draw=primaryBlue, fill=cardBg, thick] (-0.21,\s*0.37) circle (0.13cm);
+      \fill[lightBlue] (-0.24,\s*0.37+0.03) circle (0.035cm);
+      \draw[draw=primaryBlue, fill=cardBg, thick] (0.21,\s*0.37) circle (0.13cm);
+      \fill[lightBlue] (0.18,\s*0.37+0.03) circle (0.035cm);
+    }
+    \draw[center line] (-0.60,0) -- (0.60,0);
+    \coordinate (-left) at (-0.46,0);
+    \coordinate (-right) at (0.46,0);
+    \coordinate (-top) at (0,0.64);
+    \coordinate (-bottom) at (0,-0.64);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  ball bearing 3d/.pic={
+    \node[minimum width=1.65cm, minimum height=1.55cm] (-box) at (0,0) {};
+    \begin{scope}[iso view, shift={(-0.10,-0.04,0)}]
+      % 1. Back outer cylinder mantle (z=0.34 -> z=0) over 270 deg solid sector (90..360)
+      \begin{scope}[canvas is xy plane at z=0.34]
+        \filldraw[iso steel, line width=0.75pt]
+          (0,0.62) arc[start angle=90, end angle=360, radius=0.62cm]
+          -- (0.47,0) arc[start angle=360, end angle=90, radius=0.47cm] -- cycle;
+      \end{scope}
+      \draw[iso steel, line width=0.8pt]
+        ({0.62*cos(135)}, {0.62*sin(135)}, 0.34)
+        -- ({0.62*cos(135)}, {0.62*sin(135)}, 0)
+        -- plot[domain=0:1, samples=12, variable=\u]
+           ({0.62*cos(135 + 185*\u)}, {0.62*sin(135 + 185*\u)}, 0)
+        -- ({0.62*cos(320)}, {0.62*sin(320)}, 0.34)
+        -- plot[domain=0:1, samples=12, variable=\u]
+           ({0.62*cos(320 - 185*\u)}, {0.62*sin(320 - 185*\u)}, 0.34) -- cycle;
+      % 2. Inner ring bore & rear mantle
+      \begin{scope}[canvas is xy plane at z=0.34]
+        \filldraw[iso steel, line width=0.7pt]
+          (0,0.31) arc[start angle=90, end angle=360, radius=0.31cm]
+          -- (0.19,0) arc[start angle=360, end angle=90, radius=0.19cm] -- cycle;
+      \end{scope}
+      % 3. Brass cage & shaded steel balls at z=0.17
+      \begin{scope}[canvas is xy plane at z=0.17]
+        \draw[draw=brassGold, fill=lightBrass, line width=0.75pt]
+          (105:0.43) arc[start angle=105, end angle=345, radius=0.43cm]
+          -- (345:0.35) arc[start angle=345, end angle=105, radius=0.35cm] -- cycle;
+      \end{scope}
+      \foreach \ang in {112,152,192,232,272,312,345} {
+        \begin{scope}[canvas is xy plane at z=0.17]
+          \draw[iso steel, line width=0.7pt] ({0.39*cos(\ang)}, {0.39*sin(\ang)}) circle (0.115cm);
+          \fill[cardBg] ({0.39*cos(\ang)-0.03}, {0.39*sin(\ang)+0.035}) circle (0.032cm);
+        \end{scope}
+      }
+      % 4. Front 270-deg outer & inner ring faces (z=0)
+      \begin{scope}[canvas is xy plane at z=0]
+        \filldraw[iso side face, line width=0.85pt]
+          (0,0.62) arc[start angle=90, end angle=360, radius=0.62cm]
+          -- (0.47,0) arc[start angle=360, end angle=90, radius=0.47cm] -- cycle;
+        \filldraw[iso side face, line width=0.85pt]
+          (0,0.31) arc[start angle=90, end angle=360, radius=0.31cm]
+          -- (0.19,0) arc[start angle=360, end angle=90, radius=0.19cm] -- cycle;
+      \end{scope}
+      % 5. Cutaway cross-section faces at 90 deg (top) and 0 deg (right)
+      \filldraw[draw=darkSlate, fill=lightBlue, thick]
+        (0,0.47,0) -- (0,0.62,0) -- (0,0.62,0.34) -- (0,0.47,0.34) -- cycle;
+      \filldraw[draw=darkSlate, fill=lightSlate, thick]
+        (0,0.19,0) -- (0,0.31,0) -- (0,0.31,0.34) -- (0,0.19,0.34) -- cycle;
+      \filldraw[draw=darkSlate, fill=lightBlue, thick]
+        (0.47,0,0) -- (0.62,0,0) -- (0.62,0,0.34) -- (0.47,0,0.34) -- cycle;
+      \filldraw[draw=darkSlate, fill=lightSlate, thick]
+        (0.19,0,0) -- (0.31,0,0) -- (0.31,0,0.34) -- (0.19,0,0.34) -- cycle;
+    \end{scope}
+    \coordinate (-left) at (-0.67,-0.04);
+    \coordinate (-right) at (0.58,-0.04);
+    \coordinate (-top) at (-0.05,0.64);
+    \coordinate (-bottom) at (-0.10,-0.66);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  spherical roller bearing/.pic={
+    \node[minimum width=1.25cm, minimum height=1.45cm] (-box) at (0,0) {};
+    \foreach \s in {1,-1} {
+      % Spherical outer ring (clipped strictly to outer ring)
+      \fill[lightAmber]
+        (-0.44,\s*0.64) -- (0.44,\s*0.64) -- (0.44,\s*0.48)
+        arc[start angle={\s*54}, end angle={\s*126}, radius=0.52cm] -- cycle;
+      \begin{scope}
+        \clip (-0.44,\s*0.64) -- (0.44,\s*0.64) -- (0.44,\s*0.48)
+          arc[start angle={\s*54}, end angle={\s*126}, radius=0.52cm] -- cycle;
+        \fill[hatch ring] (-0.46,\s*0.42) rectangle (0.46,\s*0.66);
+      \end{scope}
+      \draw[draw=darkSlate, thick]
+        (-0.44,\s*0.64) -- (0.44,\s*0.64) -- (0.44,\s*0.48)
+        arc[start angle={\s*54}, end angle={\s*126}, radius=0.52cm] -- cycle;
+      % Inner ring with center guide flange
+      \draw[draw=darkSlate, fill=lightSlate, thick]
+        (-0.44,\s*0.14) -- (0.44,\s*0.14) -- (0.44,\s*0.28) -- (0.04,\s*0.28)
+        -- (0.04,\s*0.36) -- (-0.04,\s*0.36) -- (-0.04,\s*0.28) -- (-0.44,\s*0.28) -- cycle;
+      \fill[hatch ring alt]
+        (-0.44,\s*0.14) -- (0.44,\s*0.14) -- (0.44,\s*0.28) -- (0.04,\s*0.28)
+        -- (0.04,\s*0.36) -- (-0.04,\s*0.36) -- (-0.04,\s*0.28) -- (-0.44,\s*0.28) -- cycle;
+      \draw[draw=darkSlate, thick]
+        (-0.44,\s*0.14) -- (0.44,\s*0.14) -- (0.44,\s*0.28) -- (0.04,\s*0.28)
+        -- (0.04,\s*0.36) -- (-0.04,\s*0.36) -- (-0.04,\s*0.28) -- (-0.44,\s*0.28) -- cycle;
+      % Double-row barrel rollers
+      \draw[draw=accentAmber, fill=cardBg, thick]
+        (-0.34,\s*0.31) .. controls (-0.24,\s*0.27) and (-0.14,\s*0.29) .. (-0.06,\s*0.34)
+        -- (-0.08,\s*0.47) .. controls (-0.18,\s*0.49) and (-0.28,\s*0.47) .. (-0.36,\s*0.43) -- cycle;
+      \draw[draw=accentAmber, fill=cardBg, thick]
+        (0.34,\s*0.31) .. controls (0.24,\s*0.27) and (0.14,\s*0.29) .. (0.06,\s*0.34)
+        -- (0.08,\s*0.47) .. controls (0.18,\s*0.49) and (0.28,\s*0.47) .. (0.36,\s*0.43) -- cycle;
+    }
+    \draw[center line] (-0.58,0) -- (0.58,0);
+    \coordinate (-left) at (-0.44,0);
+    \coordinate (-right) at (0.44,0);
+    \coordinate (-top) at (0,0.64);
+    \coordinate (-bottom) at (0,-0.64);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  needle roller bearing/.pic={
+    \node[minimum width=1.25cm, minimum height=1.35cm] (-box) at (0,0) {};
+    \foreach \s in {1,-1} {
+      % Drawn outer cup with retaining lips
+      \draw[draw=darkSlate, fill=lightCyan, thick]
+        (-0.44,\s*0.36) -- (-0.36,\s*0.36) -- (-0.36,\s*0.50) -- (0.36,\s*0.50)
+        -- (0.36,\s*0.36) -- (0.44,\s*0.36) -- (0.44,\s*0.58) -- (-0.44,\s*0.58) -- cycle;
+      \fill[hatch ring]
+        (-0.44,\s*0.36) -- (-0.36,\s*0.36) -- (-0.36,\s*0.50) -- (0.36,\s*0.50)
+        -- (0.36,\s*0.36) -- (0.44,\s*0.36) -- (0.44,\s*0.58) -- (-0.44,\s*0.58) -- cycle;
+      \draw[draw=darkSlate, thick]
+        (-0.44,\s*0.36) -- (-0.36,\s*0.36) -- (-0.36,\s*0.50) -- (0.36,\s*0.50)
+        -- (0.36,\s*0.36) -- (0.44,\s*0.36) -- (0.44,\s*0.58) -- (-0.44,\s*0.58) -- cycle;
+      % Thin inner ring
+      \draw[draw=darkSlate, fill=lightSlate, thick] (-0.44,\s*0.14) rectangle (0.44,\s*0.26);
+      \fill[hatch ring alt] (-0.44,\s*0.14) rectangle (0.44,\s*0.26);
+      \draw[draw=darkSlate, thick] (-0.44,\s*0.14) rectangle (0.44,\s*0.26);
+      % Thin high-aspect-ratio needle roller
+      \draw[draw=aeroCyan, fill=cardBg, thick, rounded corners=0.8pt] (-0.33,\s*0.27) rectangle (0.33,\s*0.39);
+    }
+    \draw[center line] (-0.58,0) -- (0.58,0);
+    \coordinate (-left) at (-0.44,0);
+    \coordinate (-right) at (0.44,0);
+    \coordinate (-top) at (0,0.58);
+    \coordinate (-bottom) at (0,-0.58);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  thrust roller bearing/.pic={
+    \node[minimum width=1.15cm, minimum height=1.45cm] (-box) at (0,0) {};
+    \foreach \s in {1,-1} {
+      % Shaft washer (left)
+      \draw[draw=darkSlate, fill=lightSlate, thick] (-0.34,\s*0.16) rectangle (-0.12,\s*0.60);
+      \fill[hatch ring alt] (-0.34,\s*0.16) rectangle (-0.12,\s*0.60);
+      \draw[draw=darkSlate, thick] (-0.34,\s*0.16) rectangle (-0.12,\s*0.60);
+      % Housing washer (right)
+      \draw[draw=darkSlate, fill=lightBrass, thick] (0.12,\s*0.20) rectangle (0.34,\s*0.64);
+      \fill[hatch ring] (0.12,\s*0.20) rectangle (0.34,\s*0.64);
+      \draw[draw=darkSlate, thick] (0.12,\s*0.20) rectangle (0.34,\s*0.64);
+      % Axial cylindrical roller
+      \draw[draw=brassGold, fill=cardBg, thick, rounded corners=1pt] (-0.11,\s*0.26) rectangle (0.11,\s*0.56);
+    }
+    \draw[center line] (-0.52,0) -- (0.52,0);
+    \coordinate (-left) at (-0.34,0);
+    \coordinate (-right) at (0.34,0);
+    \coordinate (-top) at (0,0.64);
+    \coordinate (-bottom) at (0,-0.64);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  roller bearing 3d/.pic={
+    \node[minimum width=1.65cm, minimum height=1.55cm] (-box) at (0,0) {};
+    \begin{scope}[iso view, shift={(-0.10,-0.04,0)}]
+      % 1. Back outer cup (z=0.38) & tapered outer mantle
+      \begin{scope}[canvas is xy plane at z=0.38]
+        \filldraw[iso steel, line width=0.75pt]
+          (0,0.62) arc[start angle=90, end angle=360, radius=0.62cm]
+          -- (0.48,0) arc[start angle=360, end angle=90, radius=0.48cm] -- cycle;
+      \end{scope}
+      \draw[iso steel, line width=0.8pt]
+        ({0.62*cos(135)}, {0.62*sin(135)}, 0.38)
+        -- ({0.62*cos(135)}, {0.62*sin(135)}, 0)
+        -- plot[domain=0:1, samples=12, variable=\u]
+           ({0.62*cos(135 + 185*\u)}, {0.62*sin(135 + 185*\u)}, 0)
+        -- ({0.62*cos(320)}, {0.62*sin(320)}, 0.38)
+        -- plot[domain=0:1, samples=12, variable=\u]
+           ({0.62*cos(320 - 185*\u)}, {0.62*sin(320 - 185*\u)}, 0.38) -- cycle;
+      % 2. Inner cone rear & brass cage ring
+      \begin{scope}[canvas is xy plane at z=0.38]
+        \filldraw[iso indigo, line width=0.7pt]
+          (0,0.32) arc[start angle=90, end angle=360, radius=0.32cm]
+          -- (0.19,0) arc[start angle=360, end angle=90, radius=0.19cm] -- cycle;
+      \end{scope}
+      \begin{scope}[canvas is xy plane at z=0.19]
+        \draw[draw=brassGold, fill=lightBrass, line width=0.7pt]
+          (105:0.44) arc[start angle=105, end angle=345, radius=0.44cm]
+          -- (345:0.35) arc[start angle=345, end angle=105, radius=0.35cm] -- cycle;
+      \end{scope}
+      % 3. Cylindrical/tapered rollers arranged radially in the raceway
+      \foreach \ang in {115,155,195,235,275,315,345} {
+        \draw[iso brass, line width=0.65pt]
+          ({0.33*cos(\ang)}, {0.33*sin(\ang)}, 0.05)
+          -- ({0.46*cos(\ang)}, {0.46*sin(\ang)}, 0.05)
+          -- ({0.43*cos(\ang)}, {0.43*sin(\ang)}, 0.33)
+          -- ({0.31*cos(\ang)}, {0.31*sin(\ang)}, 0.33) -- cycle;
+      }
+      % 4. Front 270-deg outer cup & inner cone faces (z=0)
+      \begin{scope}[canvas is xy plane at z=0]
+        \filldraw[iso side face, line width=0.85pt]
+          (0,0.62) arc[start angle=90, end angle=360, radius=0.62cm]
+          -- (0.48,0) arc[start angle=360, end angle=90, radius=0.48cm] -- cycle;
+        \filldraw[iso indigo, line width=0.85pt]
+          (0,0.30) arc[start angle=90, end angle=360, radius=0.30cm]
+          -- (0.19,0) arc[start angle=360, end angle=90, radius=0.19cm] -- cycle;
+      \end{scope}
+      % 5. Cutaway cross-section faces at 90 deg (top) and 0 deg (right)
+      \filldraw[draw=darkSlate, fill=lightSteel, thick]
+        (0,0.48,0) -- (0,0.62,0) -- (0,0.62,0.38) -- (0,0.48,0.38) -- cycle;
+      \filldraw[draw=deepIndigo, fill=lightIndigo, thick]
+        (0,0.19,0) -- (0,0.30,0) -- (0,0.32,0.38) -- (0,0.19,0.38) -- cycle;
+      \filldraw[draw=darkSlate, fill=lightSteel, thick]
+        (0.48,0,0) -- (0.62,0,0) -- (0.62,0,0.38) -- (0.48,0,0.38) -- cycle;
+      \filldraw[draw=deepIndigo, fill=lightIndigo, thick]
+        (0.19,0,0) -- (0.30,0,0) -- (0.32,0,0.38) -- (0.19,0,0.38) -- cycle;
+    \end{scope}
+    \coordinate (-left) at (-0.67,-0.04);
+    \coordinate (-right) at (0.58,-0.04);
+    \coordinate (-top) at (-0.05,0.64);
+    \coordinate (-bottom) at (-0.10,-0.66);
     \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
   }
 }

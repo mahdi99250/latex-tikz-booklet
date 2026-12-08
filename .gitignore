@@ -1,0 +1,11 @@
+*.aux
+*.log
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.toc
+*.out
+out/
+skills/latex-tikz-booklet/resources/tests/*.pdf
+skills/latex-tikz-booklet/resources/tests/*.png
+skills/latex-tikz-booklet/resources/tests/out/

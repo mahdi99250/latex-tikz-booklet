@@ -1,0 +1,65 @@
+% !TEX program = xelatex
+\documentclass[tikz,border=10pt]{standalone}
+\input{../styles}
+\input{../icons}
+
+\begin{document}
+\begin{tikzpicture}
+  % Title banner
+  \node[font=\large\bfseries\sffamily, text=darkSlate] at (5.6, 8.15)
+    {v2.4 Material Palettes, 3D Engine \& 2D/3D Bearings \& Gears (13 New Icons)};
+
+  % Row 1: 5 New Material Palettes + \drawIsoCylinder Demo
+  \node[font=\small\bfseries\sffamily, text=steelBlue, anchor=west] at (-0.6, 7.25)
+    {1. Material Palettes \& 3D Cylinder Helper};
+  \draw[draw=steelBlue, fill=lightSteel, thick, rounded corners=3pt] (-0.6,6.15) rectangle (1.3,6.90);
+  \fill[softSteel] (-0.45,6.60) rectangle (1.15,6.80);
+  \node[font=\scriptsize\ttfamily, text=steelBlue] at (0.35,6.36) {steelBlue};
+
+  \draw[draw=brassGold, fill=lightBrass, thick, rounded corners=3pt] (1.6,6.15) rectangle (3.5,6.90);
+  \fill[softBrass] (1.75,6.60) rectangle (3.35,6.80);
+  \node[font=\scriptsize\ttfamily, text=brassGold] at (2.55,6.36) {brassGold};
+
+  \draw[draw=copperOrange, fill=lightCopper, thick, rounded corners=3pt] (3.8,6.15) rectangle (5.7,6.90);
+  \fill[softCopper] (3.95,6.60) rectangle (5.55,6.80);
+  \node[font=\scriptsize\ttfamily, text=copperOrange] at (4.75,6.36) {copperOrange};
+
+  \draw[draw=aeroCyan, fill=lightCyan, thick, rounded corners=3pt] (6.0,6.15) rectangle (7.9,6.90);
+  \fill[softCyan] (6.15,6.60) rectangle (7.75,6.80);
+  \node[font=\scriptsize\ttfamily, text=aeroCyan] at (6.95,6.36) {aeroCyan};
+
+  \draw[draw=deepIndigo, fill=lightIndigo, thick, rounded corners=3pt] (8.2,6.15) rectangle (10.1,6.90);
+  \fill[softIndigo] (8.35,6.60) rectangle (9.95,6.80);
+  \node[font=\scriptsize\ttfamily, text=deepIndigo] at (9.15,6.36) {deepIndigo};
+
+  % \drawIsoCylinder + 3D axes showcase
+  \begin{scope}[shift={(11.4,6.45)}, iso view]
+    \drawIsoCylinder{0}{0.45}{0.36}{iso steel}
+    \draw[axis x] (0,0,0) -- (0.65,0,0) node[right, font=\tiny\sffamily] {$x$};
+    \draw[axis y] (0,0,0) -- (0,0.65,0) node[above, font=\tiny\sffamily] {$y$};
+    \draw[axis z] (0,0,0) -- (0,0,0.75) node[above right, font=\tiny\sffamily] {$z$};
+  \end{scope}
+  \node[font=\tiny\ttfamily, text=darkSlate] at (11.45,5.88) {\textbackslash drawIsoCylinder};
+
+  % Row 2: Ball & Roller Bearings (7 new icons)
+  \node[font=\small\bfseries\sffamily, text=steelBlue, anchor=west] at (-0.6, 5.15)
+    {2. Ball \& Roller Bearings (2D Cross-Sections \& 3D Cutaways)};
+  \pic (B1) at (0.3, 3.85) {self aligning ball bearing={Self-Aligning Ball}};
+  \pic (B2) [right=2.05cm of B1-box.center, anchor=center] {double row ball bearing={Double Row Ball}};
+  \pic (B3) [right=2.15cm of B2-box.center, anchor=center] {ball bearing 3d={Ball Bearing 3D}};
+  \pic (B4) [right=2.15cm of B3-box.center, anchor=center] {spherical roller bearing={Spherical Roller}};
+  \pic (B5) [right=2.05cm of B4-box.center, anchor=center] {needle roller bearing={Needle Roller}};
+  \pic (B6) [right=2.00cm of B5-box.center, anchor=center] {thrust roller bearing={Thrust Roller}};
+  \pic (B7) [right=2.10cm of B6-box.center, anchor=center] {roller bearing 3d={Roller Bearing 3D}};
+
+  % Row 3: Gear Types (6 new icons)
+  \node[font=\small\bfseries\sffamily, text=deepIndigo, anchor=west] at (-0.6, 2.00)
+    {3. Gear Types (2D Orthographic \& 3D Isometric)};
+  \pic (G1) at (0.4, 0.65) {herringbone gear={Herringbone Gear}};
+  \pic (G2) [right=2.35cm of G1-box.center, anchor=center] {rack and pinion={Rack \& Pinion}};
+  \pic (G3) [right=2.35cm of G2-box.center, anchor=center] {internal gear={Internal Gear}};
+  \pic (G4) [right=2.35cm of G3-box.center, anchor=center] {worm and wheel={Worm \& Wheel}};
+  \pic (G5) [right=2.45cm of G4-box.center, anchor=center] {spur gear 3d={Spur Gear 3D}};
+  \pic (G6) [right=2.45cm of G5-box.center, anchor=center] {bevel gear 3d={Bevel Gear 3D}};
+\end{tikzpicture}
+\end{document}
