@@ -54,6 +54,20 @@ def parse_icons(icons_path: Path) -> list[tuple[int, str, list[str]]]:
     return categories
 
 
+def label_lines(name: str, chars_per_line: int = 14) -> int:
+    """Estimate wrapped line count for a catalog label of width ~2.40cm."""
+    lines = 1
+    cur = 0
+    for word in name.split():
+        add = len(word) if cur == 0 else cur + 1 + len(word)
+        if add > chars_per_line and cur > 0:
+            lines += 1
+            cur = len(word)
+        else:
+            cur = add
+    return lines
+
+
 def row_spacing(row_len: int) -> str:
     """Choose horizontal spacing so a row fits comfortably inside ensubcard."""
     if row_len <= 4:
@@ -90,7 +104,9 @@ def render_catalog(categories: list[tuple[int, str, list[str]]], max_cols: int) 
                 if r_idx == 0 and c_idx == 0:
                     pos = "at (0,0)"
                 elif c_idx == 0:
-                    pos = f"[below=2.35cm of {row_starts[-1]}-box.center, anchor=center]"
+                    max_lines = max(label_lines(p) for p in rows[r_idx - 1])
+                    gap = 2.35 + 0.32 * (max_lines - 1)
+                    pos = f"[below={gap:.2f}cm of {row_starts[-1]}-box.center, anchor=center]"
                 else:
                     prev_id = placed_ids[-1][0]
                     pos = f"[right={x_step} of {prev_id}-box.center, anchor=center]"
