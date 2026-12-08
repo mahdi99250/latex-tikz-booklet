@@ -1,7 +1,7 @@
 ---
 name: latex-tikz-booklet
 description: >-
-  Bilingual Engineering Notes Agent (v2.7): builds Persian/English XeLaTeX
+  Bilingual Engineering Notes Agent (v2.8): builds Persian/English XeLaTeX
   lecture notes and pure-TikZ 2D/3D vector diagrams using the strict 3-layer
   architecture (styles.tex, single-file 81-icon icons.tex, main.tex +
   diagrams/*.tex), expanded material palettes (including castIron), section
@@ -12,25 +12,26 @@ description: >-
   loops.
 ---
 
-# LaTeX & TikZ Booklet Architect (v2.7)
+# LaTeX & TikZ Booklet Architect (v2.8)
 
 Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and composite circuit/control/mechatronics/network diagrams to the bundled `latex-tikz-builder` subagent.
 
 ## When to Use
 - Building or extending a bilingual Persian/English LaTeX + TikZ engineering lecture note (`LaTeX/styles.tex`, `LaTeX/icons.tex`, `LaTeX/main.tex`, `LaTeX/diagrams/*.tex`).
 - Creating or extending reusable `\pic` vector icons inside the single master library `icons.tex` with `(-box)`, `(-label)`, and named pins (`-in/-out`, `-p1/-p2`, `-g/-d/-s`, etc.).
-- Drawing composite control, mechatronics, power electronics, robotics, or network topology diagrams with `tcolorbox` (`diagramcard`, `subcard`, `engnote`), semantic `zone`/`badge` layers, `xepersian` RTL/LTR safety, and PNG visual QA.
+- Drawing composite control, mechatronics, power electronics, robotics, or network topology diagrams with `tcolorbox` (`diagramcard`, `subcard`, `engnote`, plus pedagogical boxes `visualbox`, `insightbox`, `trapbox`, `erratabox`, `resultbox`, `examplecard`, `givenfindgrid`), `pgfplots` analytical curves, semantic `zone`/`badge` layers, `xepersian` RTL/LTR safety, and PNG visual QA.
+- Supporting multi-mode study profiles (`[MODE: DEEP]`, `[MODE: CHEATSHEET]`, `[MODE: QUIZ]` with `out/flashcards.csv`) and OneNote-compatible self-contained HTML export (`[OUTPUT: HTML]`).
 
 ## Bundled Starter Kit (`./resources/`)
 When a workspace does not yet contain a `LaTeX/` (or existing `latex/`) folder, seed it from `./resources/`:
 - `.gitignore` (excludes transient TeX build artifacts)
-- `AGENT_RULES.md` (v2.7 rules, Git rollback protocol, solid-opaque 3D rules, external dimensioning, PNG rejection checklist, gearbox assembly composition, and changelog)
-- `styles.tex` (packages including `tikz-3dplot`, TikZ libraries `patterns`, `3d`, `shadings`, 13 semantic + material palettes including `castIron`, section hatching, `cut line`/`break edge`/`virtual tooth` & `bom balloon` callouts, connectors, machine design styles, parametric involute gear macros, 3D & isometric extrusion styles + `\drawIsoCylinder`, zones, badges, `tcolorbox` cards)
+- `AGENT_RULES.md` (v2.8 rules, Git rollback protocol, solid-opaque 3D rules, external dimensioning, PNG rejection checklist, `pgfplots`, multi-mode profiles, OneNote HTML export, gearbox assembly composition, and changelog)
+- `styles.tex` (packages including `tikz-3dplot`, `pgfplots` `compat=1.18`, `multicol`, TikZ libraries `patterns`, `3d`, `shadings`, 13 semantic + material palettes including `castIron`, section hatching, `cut line`/`break edge`/`virtual tooth` & `bom balloon` callouts, connectors, machine design styles, parametric involute gear macros, 3D & isometric extrusion styles + `\drawIsoCylinder`, zones, badges, `tcolorbox` cards & v2.8 pedagogical callout/example boxes)
 - `icons.tex` (single-file master library with 81 verified 2D/3D `\pic` icons across 12 categories, including shafts, keys, seals, bearings, gears & planetary gearsets)
 - `diagrams/gearbox_assembly.tex` & `diagrams/planetary_gearbox_3d.tex` (reusable full-width gearbox assembly and 2D/3D planetary gearset templates)
 - `build_catalog.py` (auto-generates `catalog_grid.tex` from `icons.tex` using `ensubcard`)
 - `build.sh` (`latexmk` + `pdftoppm -r 100 -png`)
-- `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`, and `tests/test-v25-gearbox.tex` (standalone verification harnesses)
+- `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`, `tests/test-v25-gearbox.tex`, and `tests/test-v28-styles.tex` (standalone verification harnesses)
 
 ## Execution Workflow
 1. Invoke `invoke_subagent` with `TypeName: "latex-tikz-builder"` and `Workspace: "inherit"`.
@@ -47,3 +48,4 @@ When a workspace does not yet contain a `LaTeX/` (or existing `latex/`) folder, 
 - Always place `\pic` elements with `positioning` using `anchor=center` and `<ref>-box.center`.
 - Always detect installed Persian/Latin fonts via `fc-list :lang=fa family` before configuring `xepersian`, load `xepersian` as the absolute last package, wrap every `tikzpicture` in `\begin{latin}...\end{latin}`, and use `endiagramcard`/`ensubcard` for English card titles.
 - Always compile, audit the `.log` for errors and `Overfull \hbox`, and inspect rendered PNGs at high zoom via `read_file` against the hard rejection checklist (no text touching lines/arcs/hatches, no 3D back-face bleed-through, no linear dimensions inside pitch cones/bodies) before reporting.
+- **Analytical Plots & Multi-Mode / OneNote HTML:** Use `pgfplots` + Python-generated `LaTeX/data/*.dat` (never hand-guessed curves) for analytical plots; preserve strict Persian ZWNJ and digit separation (`۰-۹` prose, `0-9` math/code/plots); for `[OUTPUT: HTML]`, use inline CSS, `<table>` layout, 300 DPI base64 PNG figures, and OneNote-safe math without client-side JS.

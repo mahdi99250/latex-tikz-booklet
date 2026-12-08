@@ -8,6 +8,9 @@
 
 \usepackage{tikz}
 \usepackage{tikz-3dplot}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{multicol}
 \usepackage[most]{tcolorbox}
 \usetikzlibrary{
   positioning, shapes.geometric, shapes.misc, arrows.meta, calc,
@@ -391,5 +394,65 @@
   cut line/.style={draw=darkSlate, dash pattern=on 9pt off 2.5pt on 1.8pt off 2.5pt, line width=0.95pt},
   break edge/.style={draw=darkSlate, thick, decorate, decoration={random steps, segment length=3.5pt, amplitude=1.2pt}},
   virtual tooth/.style={draw=tunnelPurple, densely dashed, fill=lightPurple, fill opacity=0.45, line width=0.75pt}
+}
+
+% ============================================================================
+% 9. PEDAGOGICAL CALLOUT BOXES & SOLVED-EXAMPLE HELPERS (added in v2.8)
+% ============================================================================
+\newtcolorbox{visualbox}[1][]{
+  enhanced, breakable, colback=lightTeal, colframe=softTeal,
+  borderline west={3pt}{0pt}{accentTeal}, boxrule=0.5pt, arc=3pt,
+  title={این شکل / نمودار چی می‌گه؟}, coltitle=darkSlate, colbacktitle=lightTeal,
+  fonttitle=\small\bfseries\cardtitlefamily,
+  toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt, righttitle=8pt,
+  top=6pt, bottom=6pt, left=8pt, right=8pt, fontupper=\small, #1
+}
+\newtcolorbox{insightbox}[1][]{
+  enhanced, breakable, colback=lightAmber, colframe=softAmber,
+  borderline west={3pt}{0pt}{accentAmber}, boxrule=0.5pt, arc=3pt,
+  title={نکتهٔ پنهان / ظرافت مهندسی}, coltitle=darkSlate, colbacktitle=lightAmber,
+  fonttitle=\small\bfseries\cardtitlefamily,
+  toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt, righttitle=8pt,
+  top=6pt, bottom=6pt, left=8pt, right=8pt, fontupper=\small, #1
+}
+\newtcolorbox{trapbox}[1][]{
+  enhanced, breakable, colback=lightRed, colframe=softRed,
+  borderline west={3pt}{0pt}{dangerRed}, boxrule=0.5pt, arc=3pt,
+  title={تلهٔ مرگبار امتحانی / خطای رایج}, coltitle=darkSlate, colbacktitle=lightRed,
+  fonttitle=\small\bfseries\cardtitlefamily,
+  toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt, righttitle=8pt,
+  top=6pt, bottom=6pt, left=8pt, right=8pt, fontupper=\small, #1
+}
+\newtcolorbox{erratabox}[1][]{
+  enhanced, breakable, colback=lightPurple, colframe=softPurple,
+  borderline west={3pt}{0pt}{tunnelPurple}, boxrule=0.5pt, arc=3pt,
+  title={تذکر اصلاحی روی جزوه / منبع}, coltitle=darkSlate, colbacktitle=lightPurple,
+  fonttitle=\small\bfseries\cardtitlefamily,
+  toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt, righttitle=8pt,
+  top=6pt, bottom=6pt, left=8pt, right=8pt, fontupper=\small, #1
+}
+\newtcolorbox{resultbox}[1][]{
+  enhanced, breakable, colback=lightGreen, colframe=safeGreen,
+  boxrule=1pt, arc=3pt,
+  title={باکس نتایج نهایی}, coltitle=cardBg, colbacktitle=safeGreen,
+  fonttitle=\small\bfseries\cardtitlefamily,
+  toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt, righttitle=8pt,
+  top=6pt, bottom=6pt, left=8pt, right=8pt, fontupper=\small, #1
+}
+\newtcolorbox{examplecard}[2][]{
+  enhanced, breakable, colback=cardBg, colframe=primaryBlue!80,
+  boxrule=0.8pt, arc=4pt, title={#2},
+  coltitle=cardBg, colbacktitle=primaryBlue, fonttitle=\small\bfseries\cardtitlefamily,
+  toptitle=4pt, bottomtitle=4pt, lefttitle=8pt, righttitle=8pt,
+  top=8pt, bottom=8pt, left=8pt, right=8pt, #1
+}
+\newtcolorbox{givenfindgrid}[1][]{
+  enhanced, sidebyside, sidebyside align=top,
+  colback=lightSlate, colframe=zoneBorder, boxrule=0.5pt, arc=3pt,
+  segmentation style={solid, zoneBorder, line width=0.5pt},
+  before upper={\textbf{\cardtitlefamily داده‌ها (\ifdefined\lr\lr{Given}\else Given\fi):}\par\smallskip},
+  before lower={\textbf{\cardtitlefamily خواسته‌ها (\ifdefined\lr\lr{Find}\else Find\fi):}\par\smallskip},
+  fontupper=\small, fontlower=\small,
+  top=6pt, bottom=6pt, left=6pt, right=6pt, #1
 }
 \endinput

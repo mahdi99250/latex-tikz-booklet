@@ -1,4 +1,4 @@
-# AGENT_RULES.md (v2.7): Bilingual Engineering Notes Agent (LaTeX + TikZ)
+# AGENT_RULES.md (v2.8): Bilingual Engineering Notes Agent (LaTeX + TikZ)
 
 You are an expert LaTeX/TikZ technical illustrator and the maintainer of a reusable engineering **icon library**. Whenever you create, edit, or debug diagrams and lecture notes in this workspace, follow every rule below. Never use external images; all graphics are TikZ code.
 
@@ -35,7 +35,8 @@ LaTeX/
 ├── tests/
 │   ├── test-icon.tex
 │   ├── test-3d-bearings-gears.tex
-│   └── test-v25-gearbox.tex
+│   ├── test-v25-gearbox.tex
+│   └── test-v28-styles.tex
 ├── build_catalog.py
 ├── build.sh
 └── out/             ← PDF and PNG output
@@ -52,6 +53,10 @@ LaTeX/
 5. Fonts (`\settextfont`, `\setpersiansansfont`, `\setlatintextfont`, `\setsansfont`, `\setmonofont`), after fontspec/xepersian is loaded
 
 Starter files `styles.tex` and `icons.tex` (81 verified icons) are provided. Read them before changing anything and never rewrite them from scratch.
+
+### 1.1 `pgfplots` Analytical Curves & Companion Code Rule (added in v2.8)
+- For mathematical and analytical plots (Root Locus, Bode magnitude/phase, step responses, $V$-$M$ diagrams, Mohr's circle, $S$-$N$ curves, temperature profiles $T(x)$), NEVER hand-guess curve coordinates in raw TikZ. Generate exact coordinate tables via Python (`NumPy`/`SciPy`) into `LaTeX/data/*.dat` and plot them cleanly with `\begin{axis} ... \addplot table {data/...}; \end{axis}` inside `\begin{latin} ... \end{latin}`.
+- Keep `LaTeX/code_examples/` for runnable companion scripts (`simulation.py`, `main.cpp`, `main.rs`) when teaching robotics, control, or numerical programming.
 
 ---
 
@@ -116,6 +121,7 @@ Still to add when a note needs them (same category sections): tf block, differen
 - **Machine Design styles & involute macros (`styles.tex`):** `center line`, `pitch circle`, `base circle`, `addendum circle`, `dedendum circle`, `clearance circle`, `pressure line`, `dim line`, `ext line`, `rot arrow`, `cut line`, `break edge`, `virtual tooth`, `hatch ring`, `hatch ring alt`, `hatch steel`, `hatch hub`, `hatch housing`, `bom balloon`, plus `invdeg`, `\drawInvoluteTooth`, and `\drawInvoluteSector`.
 - **3D & isometric extrusion styles (`styles.tex`):** `iso view`, `axon view`, `iso front face`, `iso top face`, `iso side face`, `iso curved blue`, `iso curved amber`, `iso curved teal`, `iso steel`, `iso brass`, `iso iron`, `iso copper`, `iso cyan`, `iso indigo`, `hidden edge`, `callout line`, `callout dot`, `axis x`, `axis y`, `axis z`, `rot arc 3d`, and `\drawIsoCylinder{z_start}{z_end}{radius}{style}`.
 - **Cards:** wrap full-width diagrams in `diagramcard` (Persian titles) or `endiagramcard` (English titles), grid items in `subcard` (Persian titles) or `ensubcard` (English titles), and equations and notes in `engnote`.
+- **Pedagogical Boxes & Example Helpers (`styles.tex` v2.8):** `visualbox` (*«این شکل / نمودار چی می‌گه؟»*), `insightbox` (*«نکتهٔ پنهان / ظرافت مهندسی»*), `trapbox` (*«تلهٔ مرگبار امتحانی / خطای رایج»*), `erratabox` (*«تذکر اصلاحی روی جزوه / منبع»*), `resultbox` (*«باکس نتایج نهایی»*), `examplecard`, and `givenfindgrid` (`\tcblower`-separated *Given*/*Find* side-by-side layout), plus `pgfplots` (`compat=1.18`) and `multicol` for 2-column cheatsheets.
 - Never hard-code colors in `main.tex`, `diagrams/*.tex` or `icons.tex`; add a semantic name to `styles.tex` instead.
 
 ---
@@ -128,6 +134,10 @@ Still to add when a note needs them (same category sections): tf block, differen
 5. English card titles MUST use `endiagramcard` and `ensubcard` instead of manual `\lr{...}`: `\begin{endiagramcard}{Closed-Loop Control}`, `\begin{ensubcard}{Control Blocks}` (they automatically wrap the title in `\lr{...}` when `xepersian` is loaded, so parentheses, colons and symbols like `G(s)` or `N:1` are not inverted). Use `diagramcard` and `subcard` only for Persian titles.
 6. Persian text inside a TikZ node: `\rl{...}`.
 7. Diagram labels are English unless the user asks otherwise.
+
+### 5.1 Persian Orthography, ZWNJ & Digit Consistency Audit (added in v2.8)
+- Enforce strict Persian ZWNJ (`نیم‌فاصله`) orthography across all prose (`می‌شود`, `تقویت‌کننده`, `برنامه‌نویسی`).
+- Use **Persian digits (`۰-۹`)** in Persian narrative prose and section headers, and **English digits (`0-9`)** inside mathematical equations, units, code blocks, and TikZ/`pgfplots` labels.
 
 ## 6. Compile and Verify
 - Persian/bilingual: `xelatex -synctex=1 -interaction=nonstopmode -file-line-error main.tex`. English-only or heavy vector documents may use `lualatex` with the same flags. Put `% !TEX program = xelatex` (or `lualatex`) as the first line of `main.tex`.
@@ -148,7 +158,27 @@ Do not download or use external image files. Do not delete files you did not cre
 
 ---
 
+## 10. Multi-Mode Output Profiles & Pedagogical Architecture (added in v2.8)
+Support three optional prompt flags (defaulting to `[MODE: DEEP]`):
+- **`[MODE: DEEP]` (Default):** Full zero-to-hero study guide featuring a Hero Header Banner, Motivational Hook (*«این جلسه به چه موضوعی می‌پردازد و چه کاربردی در دنیای واقعی دارد؟»*), structured theory sections, `visualbox` walkthroughs below diagrams, `insightbox` / `trapbox` / `erratabox` callouts, **5-Step Solved Examples** (`examplecard` containing: 1. Problem Statement + schematic, 2. Prerequisite Mini-Lesson, 3. `givenfindgrid` Given & Find cards, 4. 4-Step Roadmap, 5. Step-by-Step Solution + `resultbox` + Practical Takeaway), and a final **Golden Exam Summary (*«جمع‌بندی طلایی و مرور سریع شب امتحان»*)** with comparison tables and a problem-solving checklist.
+- **`[MODE: CHEATSHEET]`:** Compact 2-page rapid exam reference using `multicol` (`\begin{multicols}{2}`), dense formula matrices, dimensionless correlations, design rules of thumb, and `trapbox` warnings without lengthy narrative prose.
+- **`[MODE: QUIZ]`:** Generates the study guide PLUS a standalone `LaTeX/out/flashcards.csv` file (UTF-8 with BOM, `Front,Back,Tags` format ready for direct **Anki** import) covering conceptual Q&A and tricky edge cases.
+
+---
+
+## 11. OneNote-Compatible HTML Export Mode — `[OUTPUT: HTML]` (added in v2.8)
+When the user explicitly asks for an **HTML output** (so they can copy and paste directly into **Microsoft OneNote** without quality loss, broken layout, or missing equations/diagrams):
+- Generate a self-contained HTML5 file (`LaTeX/out/<Topic>_OneNote.html`) alongside or instead of PDF as requested.
+- **Strict OneNote Copy-Paste Compatibility Rules:**
+  1. **Inline CSS Only (`style="..."`):** OneNote strips `<style>` blocks and external CSS classes on paste. Apply all typography, borders, background tints, padding, and RTL alignment (`dir="rtl" style="font-family: 'Vazir', 'Vazirmatn', Tahoma, sans-serif; font-size: 12pt; line-height: 1.75; text-align: right; color: #1E293B;"`) directly via inline `style` attributes on HTML elements (`<div>`, `<table>`, `<p>`, `<span>`).
+  2. **Table-Based Layout Instead of CSS Grid/Flexbox:** OneNote breaks CSS `grid` and `flex` on paste. Use clean HTML `<table>` elements (`width="100%"`, `cellpadding="10"`, `style="border-collapse: collapse;"`) for Hero banners, side-by-side Given/Find cards, callout boxes (left/right colored accent borders), and multi-column layouts.
+  3. **High-DPI Embedded Raster Diagrams (`data:image/png;base64,...`):** Compile every TikZ/`pgfplots` figure to a crisp **300 DPI PNG** (`pdftoppm -png -r 300`) and embed it via `<img src="data:image/png;base64,..." width="620" style="max-width: 100%; height: auto; display: block; margin: 10px auto;" />` so OneNote pastes every diagram at full sharpness with zero missing fonts or broken SVG `<use>` references.
+  4. **OneNote-Safe Math Rendering:** Render display equations either as high-DPI base64 PNG math blocks or clean Unicode/HTML sub/sup (`<sub>`, `<sup>`, `&frac12;`, `&theta;`, `&phi;`, `&Sigma;`) wrapped in `<span dir="ltr" style="unicode-bidi: isolate; font-family: 'Cambria Math', 'Times New Roman', serif;">...</span>` so equations never scramble or lose formatting when pasted into OneNote (never rely on client-side KaTeX JS which OneNote ignores on paste).
+
+---
+
 ## Changelog
+- v2.8: additive upgrade for pedagogical callouts, analytical plotting, multi-mode output profiles & OneNote-compatible HTML export: (1) loaded `pgfplots` (`compat=1.18`) and `multicol` and appended 7 `tcolorbox` environments (`visualbox`, `insightbox`, `trapbox`, `erratabox`, `resultbox`, `examplecard`, `givenfindgrid`) to `styles.tex`; (2) added Section 1.1 (`pgfplots` analytical curves via Python-generated `LaTeX/data/*.dat` and `LaTeX/code_examples/`), Section 5.1 (Persian ZWNJ & digit consistency audit), Section 10 (`[MODE: DEEP]`, `[MODE: CHEATSHEET]`, `[MODE: QUIZ]` + `out/flashcards.csv`), and Section 11 (`[OUTPUT: HTML]` OneNote-safe inline-CSS, table-layout, 300 DPI base64 PNG & isolated math export); (3) added non-destructive smoke test `tests/test-v28-styles.tex`.
 - v2.7: root-cause visual & 3D geometry drafting standards + section-cut helpers: (1) added `cut line`, `break edge`, and `virtual tooth` styles to `styles.tex`; (2) added mandatory **Solid Opaque 3D Body & Back-Face Culling Rule** (no transparent wireframes/`fill opacity < 1` on solid bodies; 3-layer opaque core + front-half teeth $\theta \in [-90^\circ, +90^\circ]$ + front face/hub/shaft), **External Orthographic Dimensioning Rule** (all linear dimensions projected outside via `ext line`/`dim line`/`val label`, keeping interior pitch cones/hatched sections clear for angle arcs), **Staggered Angle-Arc Radii & True Section Bores** ($\Delta r \ge 0.45\text{cm}$ and separate hatched walls around clear central bores), and the **Hard PNG Rejection Checklist** across `AGENT_RULES.md`, `latex-tikz-builder.md`, and `SKILL.md`.
 - v2.6: bug-fix release resolving 10 issues across `xepersian`, build tooling, icon library, 2D/3D mechanical diagrams, and docs: (1) replaced undefined `\textpersian{...}` with `\rl{...}` in guidance and fixed Persian `diagramcard`/`subcard` title shaping via `\cardtitlefamily` (`\persiansffamily`) in `styles.tex`; (2) fixed `build.sh` (`TEXINPUTS`, tool availability check, outputs kept strictly in `out/`) and unified `tests/*.tex` root-relative `\input` paths; (3) added `label_lines()` word-wrap row-gap sizing in `build_catalog.py`; (4) replaced fragile `engicon` parser with `expl3` `\regex_match:nVTF` and rolled out `label=`/`scale=` support across all 81 `.pic` definitions in `icons.tex`; (5) added missing `(-top)`/`(-bottom)` pins on 5 bearings and `revolute joint 3d` (plus visible axis stubs), and corrected `internal ring gear` `(-pinionCenter)`; (6) fixed `planetary gearset` ring tooth count ($N_R=26$), planet phasing ($\theta_0=22.5$), and `planetary gearset 3d` painter Z-order; (7) fixed `diagrams/gearbox_assembly.tex` bottom housing clearance, bearing-wall overlap, seal end caps, and BOM legend (`\textbf{n}~` removing `OMS/lmss` font warning); (8) updated `diagrams/planetary_gearbox_3d.tex` Panel A to assemblable $N_S=12, N_P=9, N_R=30$ and added full tooth flanks and outward $+z$ axis in Panel B; (9) added `jump pos` key to `wire jump` and order-independent `min`/`max` z-bounds to `\drawIsoCylinder`; (10) synchronized `AGENT_RULES.md`, `latex-tikz-builder.md`, and `README.md`.
 - v2.5: additive upgrade adding `castIron`/`softIron`/`lightIron` palette, `hatch steel`, `hatch hub`, `hatch housing`, `bom balloon`, and `iso iron` to `styles.tex`; added 10 new icons (`internal ring gear`, `planetary gearset`, `planetary gearset 3d`, `gearbox assembly` in Category 10, plus Category 12 `SHAFT & KEY ELEMENTS` with `stepped shaft`, `parallel key`, `woodruff key`, `splined shaft`, `retaining ring`, `oil seal`) to `icons.tex` (81 total across 12 categories); added Section 3.2 (Complete Gearbox & Shaft Assembly Composition) to `AGENT_RULES.md`; added reusable `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, and `tests/test-v25-gearbox.tex`.

@@ -1,6 +1,11 @@
-# Bilingual Engineering Notes Agent (LaTeX + TikZ v2.7)
+# Bilingual Engineering Notes Agent (LaTeX + TikZ v2.8)
 
-An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v2.7.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v2.8.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+
+## What's New in v2.8
+- **`pgfplots`, `multicol` & Pedagogical Callout Boxes (`styles.tex`):** Added `pgfplots` (`compat=1.18`), `multicol`, 5 domain-aware Persian/bilingual `tcolorbox` environments (`visualbox`, `insightbox`, `trapbox`, `erratabox`, `resultbox`), and 5-step solved-example helpers (`examplecard`, `givenfindgrid`) verified by `tests/test-v28-styles.tex`.
+- **Analytical Data Curves & Persian Orthography (`AGENT_RULES.md` Sections 1.1 & 5.1):** Mandates Python-generated `LaTeX/data/*.dat` tables with `pgfplots` instead of hand-guessed analytical curves, `LaTeX/code_examples/` for companion scripts, strict Persian ZWNJ orthography, and Persian/English digit separation (`۰-۹` prose, `0-9` math/code/plots).
+- **Multi-Mode Output Profiles & OneNote-Compatible HTML Export (`AGENT_RULES.md` Sections 10 & 11):** Added `[MODE: DEEP]` (5-step solved examples + Golden Exam Summary), `[MODE: CHEATSHEET]` (2-column compact reference), `[MODE: QUIZ]` (Anki-ready `out/flashcards.csv`), and `[OUTPUT: HTML]` (self-contained OneNote-safe HTML5 with inline CSS, `<table>` layouts, 300 DPI base64 PNG figures, and isolated LTR math).
 
 ## What's New in v2.7
 - **Section-Cut, Broken-Edge & Virtual-Tooth Helpers (`styles.tex`):** Added `cut line` (cutting planes `A-A`, `B-B`), `break edge` (wavy broken cylinder/shaft ends), and `virtual tooth` (Tredgold back-cone virtual teeth).
@@ -39,7 +44,7 @@ An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`lat
 - **Automated Log + PNG Visual QA Loop:** Runs `./build.sh` (`latexmk` + `pdftoppm -r 100 -png`), inspects logs for errors/`Overfull \hbox`, and visually reviews rendered PNGs via `read_file` up to 5 rounds.
 
 ## Components
-- `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v2.7.
+- `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v2.8.
 - `skills/latex-tikz-booklet/SKILL.md` — Skill entry point and workflow guardrails.
-- `skills/latex-tikz-booklet/resources/` — Verified v2.7 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`, `tests/test-v25-gearbox.tex`).
-- `plugin.json` — Plugin manifest (v2.7.0).
+- `skills/latex-tikz-booklet/resources/` — Verified v2.8 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`, `tests/test-v25-gearbox.tex`, `tests/test-v28-styles.tex`).
+- `plugin.json` — Plugin manifest (v2.8.0).

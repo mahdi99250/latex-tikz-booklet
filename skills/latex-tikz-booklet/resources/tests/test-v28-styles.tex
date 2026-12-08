@@ -1,0 +1,66 @@
+% !TEX program = xelatex
+% Build from the LaTeX/ root:  ./build.sh xelatex tests/test-v28-styles.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=1.6cm,bottom=1.6cm,left=1.5cm,right=1.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\input{styles}
+\usepackage{xepersian}
+\settextfont{Vazirmatn}
+\setpersiansansfont{Vazirmatn}
+\setlatintextfont{DejaVu Sans}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}
+
+\begin{document}
+\section*{بررسی استایل‌های نسخهٔ \lr{2.8}}
+
+\begin{visualbox}
+این نمودار منحنی $y = x^2$ را در بازهٔ $[0, 2]$ نمایش می‌دهد و شیب خط مماس در هر نقطه برابر $2x$ است.
+\end{visualbox}
+
+\begin{insightbox}
+استفاده از \lr{\texttt{pgfplots}} با جدول‌های تولیدشده در پایتون از خطای تقریبی در منحنی‌های تحلیلی جلوگیری می‌کند.
+\end{insightbox}
+
+\begin{trapbox}
+قرار دادن بسته‌های دیگر پس از \lr{\texttt{xepersian}} باعث تداخل در راست‌چینی و جهت پرانتزها می‌شود.
+\end{trapbox}
+
+\begin{erratabox}
+در اسلاید مرجع، علامت ضریب میرایی به اشتباه منفی چاپ شده بود که در این بخش اصلاح شد.
+\end{erratabox}
+
+\begin{examplecard}{مثال ۱: بررسی سیستم مرتبهٔ اول}
+\begin{givenfindgrid}
+ثابت زمانی $\tau = 0.5\,\text{s}$ و بهرهٔ $K = 2$ داده شده است.
+\tcblower
+مقدار نهایی پاسخ پله واحد و زمان نشست را بیابید.
+\end{givenfindgrid}
+\vspace{4pt}
+\begin{resultbox}
+پاسخ حالت ماندگار برابر $y_{ss} = 2$ و زمان نشست تقریباً $T_s \approx 4\tau = 2.0\,\text{s}$ است.
+\end{resultbox}
+\end{examplecard}
+
+\vspace{4pt}
+{\setlength{\columnsep}{20pt}
+\begin{multicols}{2}
+\raggedcolumns
+\textbf{ستون اول (خلاصه):} رابطهٔ عمومی سیستم مرتبهٔ اول به‌صورت $G(s) = \frac{K}{\tau s + 1}$ تعریف می‌شود.
+\vfill\null\columnbreak
+\textbf{ستون دوم (تحلیل):} با رسم پاسخ پله توسط \lr{\texttt{pgfplots}} می‌توان رفتار گذرا را دقیق بررسی کرد.
+\end{multicols}}
+
+\begin{latin}\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    width=9cm, height=4.5cm,
+    xlabel={$x$}, ylabel={$y = x^2$},
+    grid=major, domain=0:2, samples=25
+  ]
+    \addplot[draw=primaryBlue, very thick] {x^2};
+  \end{axis}
+\end{tikzpicture}
+\end{latin}
+
+\end{document}
