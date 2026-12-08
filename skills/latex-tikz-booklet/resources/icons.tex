@@ -1,5 +1,5 @@
 % ============================================================================
-% icons.tex  --  MASTER ICON LIBRARY (single file, all icons, 47 pics)
+% icons.tex  --  MASTER ICON LIBRARY (single file, all icons, 58 pics)
 % Needs styles.tex to be \input first (palette + libraries).
 %
 % USAGE (inside \begin{tikzpicture}; wrap it in \begin{latin} for Persian docs)
@@ -20,7 +20,11 @@
 %   inductor (-p1 -p2), opamp (-inp -inn -out), mosfet (-g -d -s),
 %   flyback diode (-a -k), power supply (-vout -gnd),
 %   relay (-c1 -c2 -nc -no -com), robotic arm (-base -ee),
-%   parallel gripper (-mount -tip), coord frame 3d (-origin).
+%   parallel gripper (-mount -tip), coord frame 3d (-origin),
+%   gears (spur gear side, helical gear rh/lh: -shaftL -shaftR -meshTop -meshBot;
+%   bevel gear side: -shaft -apex -meshTop -meshBot; worm screw: -shaftL -shaftR -mesh),
+%   bearings (ball bearing: -left -right -top -bottom; angular contact,
+%   cylindrical roller, tapered roller, thrust ball, bearing symbol: -left -right).
 %
 % PLACEMENT RULE  with the positioning library ALWAYS add  anchor=center  and
 %   measure from "<ref>-box.center"; without it the drawn paths and the anchor
@@ -42,6 +46,10 @@
 %                  mobile robot, lidar sensor, coord frame 3d, revolute joint 3d
 %   8 NETWORK      router, switch l2, firewall, server
 %   9 ROS 2        ros2 node, ros2 topic, ros2 service, tf2 transform, urdf model
+%   10 GEAR TYPES  spur gear side, helical gear rh, helical gear lh,
+%                  bevel gear side, worm screw
+%   11 BEARINGS    ball bearing, angular contact bearing, cylindrical roller bearing,
+%                  tapered roller bearing, thrust ball bearing, bearing symbol
 % ============================================================================
 
 \tikzset{engicon scope/.style={}}
@@ -685,6 +693,237 @@
       (-0.48,0.18) -- (-0.22,0.30) -- (0.04,0.18) -- (-0.22,0.06) -- cycle;
     \node[font=\tiny\bfseries\ttfamily, text=darkSlate] at (0.38,0.04) {URDF};
     \node[font=\tiny\ttfamily, text=mechGray] at (0.38,-0.16) {Xacro};
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  % ==========================================================================
+  % 10. GEAR TYPES - ORTHOGRAPHIC VIEWS
+  % ==========================================================================
+  spur gear side/.pic={
+    \node[minimum width=1.4cm, minimum height=1.35cm] (-box) at (0,0) {};
+    % شفت و توپی
+    \draw[draw=darkSlate, fill=mutedBg, thick] (-0.64,-0.11) rectangle (0.36,0.11);
+    \draw[draw=darkSlate, fill=lightBlue, thick, rounded corners=0.6pt] (-0.38,-0.25) rectangle (-0.06,0.25);
+    \draw[draw=darkSlate, dashed, line width=0.55pt] (-0.38,0.11) -- (0.28,0.11) (-0.38,-0.11) -- (0.28,-0.11);
+    % بدنه دنده‌دار (نمای جانبی ساده با تراکم پرسپکتیو خطوط دنده)
+    \draw[draw=primaryBlue, fill=lightBlue, thick] (-0.06,-0.58) rectangle (0.28,0.58);
+    \foreach \y in {-0.51,-0.43,-0.33,-0.21,-0.07,0.07,0.21,0.33,0.43,0.51} {
+      \draw[draw=primaryBlue, line width=0.55pt] (-0.06,\y) -- (0.28,\y);
+    }
+    \draw[center line] (-0.72,0) -- (0.50,0);
+    \coordinate (-shaftL) at (-0.64,0);
+    \coordinate (-shaftR) at (0.36,0);
+    \coordinate (-meshTop) at (0.11,0.58);
+    \coordinate (-meshBot) at (0.11,-0.58);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  helical gear rh/.pic={
+    \node[minimum width=1.4cm, minimum height=1.35cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, fill=mutedBg, thick] (-0.64,-0.11) rectangle (0.36,0.11);
+    \draw[draw=darkSlate, fill=lightAmber, thick, rounded corners=0.6pt] (-0.38,-0.25) rectangle (-0.06,0.25);
+    \draw[draw=darkSlate, dashed, line width=0.55pt] (-0.38,0.11) -- (0.28,0.11) (-0.38,-0.11) -- (0.28,-0.11);
+    \begin{scope}
+      \clip (-0.06,-0.58) rectangle (0.28,0.58);
+      \fill[lightAmber] (-0.06,-0.58) rectangle (0.28,0.58);
+      \foreach \y in {-0.75,-0.59,-0.43,-0.27,-0.11,0.05,0.21,0.37,0.53} {
+        \draw[draw=accentAmber, line width=0.65pt] (-0.06,\y) -- (0.28,\y+0.20);
+      }
+    \end{scope}
+    \draw[draw=accentAmber, thick] (-0.06,-0.58) rectangle (0.28,0.58);
+    \draw[center line] (-0.72,0) -- (0.50,0);
+    \coordinate (-shaftL) at (-0.64,0);
+    \coordinate (-shaftR) at (0.36,0);
+    \coordinate (-meshTop) at (0.11,0.58);
+    \coordinate (-meshBot) at (0.11,-0.58);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  helical gear lh/.pic={
+    \node[minimum width=1.4cm, minimum height=1.35cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, fill=mutedBg, thick] (-0.64,-0.11) rectangle (0.36,0.11);
+    \draw[draw=darkSlate, fill=lightTeal, thick, rounded corners=0.6pt] (-0.38,-0.25) rectangle (-0.06,0.25);
+    \draw[draw=darkSlate, dashed, line width=0.55pt] (-0.38,0.11) -- (0.28,0.11) (-0.38,-0.11) -- (0.28,-0.11);
+    \begin{scope}
+      \clip (-0.06,-0.58) rectangle (0.28,0.58);
+      \fill[lightTeal] (-0.06,-0.58) rectangle (0.28,0.58);
+      \foreach \y in {-0.55,-0.39,-0.23,-0.07,0.09,0.25,0.41,0.57,0.73} {
+        \draw[draw=accentTeal, line width=0.65pt] (-0.06,\y) -- (0.28,\y-0.20);
+      }
+    \end{scope}
+    \draw[draw=accentTeal, thick] (-0.06,-0.58) rectangle (0.28,0.58);
+    \draw[center line] (-0.72,0) -- (0.50,0);
+    \coordinate (-shaftL) at (-0.64,0);
+    \coordinate (-shaftR) at (0.36,0);
+    \coordinate (-meshTop) at (0.11,0.58);
+    \coordinate (-meshBot) at (0.11,-0.58);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  bevel gear side/.pic={
+    \node[minimum width=1.55cm, minimum height=1.4cm] (-box) at (0,0) {};
+    % شفت و توپی
+    \draw[draw=darkSlate, fill=mutedBg, thick] (-0.70,-0.10) rectangle (-0.12,0.10);
+    \draw[draw=darkSlate, fill=lightRed, thick] (-0.44,-0.24) rectangle (-0.12,0.24);
+    \draw[draw=darkSlate, dashed, line width=0.55pt] (-0.44,0.10) -- (-0.12,0.10) (-0.44,-0.10) -- (-0.12,-0.10);
+    % مخروط ناقص دنده‌دار (دنده‌ها همگرا به راس مخروط گام)
+    \draw[draw=dangerRed, fill=lightRed, thick, line join=round]
+      (-0.12,-0.58) -- (0.24,-0.40) -- (0.24,0.40) -- (-0.12,0.58) -- cycle;
+    \foreach \t in {-0.82,-0.62,-0.40,-0.16,0.16,0.40,0.62,0.82} {
+      \draw[draw=dangerRed, line width=0.55pt] (-0.12,\t*0.58) -- (0.24,\t*0.40);
+    }
+    \draw[center line] (-0.76,0) -- (0.78,0);
+    \coordinate (-shaft) at (-0.70,0);
+    \coordinate (-apex) at (0.76,0);
+    \coordinate (-meshTop) at (0.06,0.49);
+    \coordinate (-meshBot) at (0.06,-0.49);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  worm screw/.pic={
+    \node[minimum width=1.7cm, minimum height=1.0cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, fill=mutedBg, thick] (-0.78,-0.09) rectangle (0.78,0.09);
+    \draw[draw=darkSlate, fill=lightPurple, thick] (-0.60,-0.22) rectangle (-0.38,0.22);
+    \begin{scope}
+      \clip (-0.38,-0.32) rectangle (0.58,0.32);
+      \fill[lightPurple] (-0.38,-0.32) rectangle (0.58,0.32);
+      \foreach \x in {-0.46,-0.24,-0.02,0.20,0.42} {
+        \draw[draw=tunnelPurple, line width=1.0pt] (\x,-0.32) -- (\x+0.18,0.32);
+      }
+    \end{scope}
+    \draw[draw=tunnelPurple, thick] (-0.38,-0.32) rectangle (0.58,0.32);
+    \draw[draw=darkSlate, dashed, line width=0.55pt] (-0.60,0.09) -- (0.58,0.09) (-0.60,-0.09) -- (0.58,-0.09);
+    \draw[center line] (-0.84,0) -- (0.84,0);
+    \coordinate (-shaftL) at (-0.78,0);
+    \coordinate (-shaftR) at (0.78,0);
+    \coordinate (-mesh) at (0.10,-0.32);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  % ==========================================================================
+  % 11. ROLLING-ELEMENT BEARINGS
+  % ==========================================================================
+  ball bearing/.pic={
+    \node[minimum width=1.15cm, minimum height=1.45cm] (-box) at (0,0) {};
+    \foreach \s in {1,-1} {
+      % رینگ بیرونی (هاشور شمال‌شرقی)
+      \draw[draw=darkSlate, fill=lightBlue, thick] (-0.36,\s*0.44) rectangle (0.36,\s*0.64);
+      \fill[hatch ring] (-0.36,\s*0.44) rectangle (0.36,\s*0.64);
+      \draw[draw=darkSlate, thick] (-0.36,\s*0.44) rectangle (0.36,\s*0.64);
+      % رینگ درونی (هاشور شمال‌غربی)
+      \draw[draw=darkSlate, fill=lightSlate, thick] (-0.36,\s*0.14) rectangle (0.36,\s*0.30);
+      \fill[hatch ring alt] (-0.36,\s*0.14) rectangle (0.36,\s*0.30);
+      \draw[draw=darkSlate, thick] (-0.36,\s*0.14) rectangle (0.36,\s*0.30);
+      % ساچمه (Ball)
+      \draw[draw=primaryBlue, fill=cardBg, thick] (0,\s*0.37) circle (0.145cm);
+      \fill[lightBlue] (-0.04,\s*0.37+0.04) circle (0.04cm);
+    }
+    \draw[center line] (-0.54,0) -- (0.54,0);
+    \coordinate (-left) at (-0.36,0);
+    \coordinate (-right) at (0.36,0);
+    \coordinate (-top) at (0,0.64);
+    \coordinate (-bottom) at (0,-0.64);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  angular contact bearing/.pic={
+    \node[minimum width=1.15cm, minimum height=1.45cm] (-box) at (0,0) {};
+    \foreach \s in {1,-1} {
+      % رینگ بیرونی نامتقارن
+      \draw[draw=darkSlate, fill=lightBlue, thick]
+        (-0.36,\s*0.64) -- (0.36,\s*0.64) -- (0.36,\s*0.42) -- (0.08,\s*0.48) -- (-0.36,\s*0.48) -- cycle;
+      \fill[hatch ring]
+        (-0.36,\s*0.64) -- (0.36,\s*0.64) -- (0.36,\s*0.42) -- (0.08,\s*0.48) -- (-0.36,\s*0.48) -- cycle;
+      \draw[draw=darkSlate, thick]
+        (-0.36,\s*0.64) -- (0.36,\s*0.64) -- (0.36,\s*0.42) -- (0.08,\s*0.48) -- (-0.36,\s*0.48) -- cycle;
+      % رینگ درونی نامتقارن
+      \draw[draw=darkSlate, fill=lightSlate, thick]
+        (-0.36,\s*0.14) -- (0.36,\s*0.14) -- (0.36,\s*0.26) -- (-0.08,\s*0.26) -- (-0.36,\s*0.33) -- cycle;
+      \fill[hatch ring alt]
+        (-0.36,\s*0.14) -- (0.36,\s*0.14) -- (0.36,\s*0.26) -- (-0.08,\s*0.26) -- (-0.36,\s*0.33) -- cycle;
+      \draw[draw=darkSlate, thick]
+        (-0.36,\s*0.14) -- (0.36,\s*0.14) -- (0.36,\s*0.26) -- (-0.08,\s*0.26) -- (-0.36,\s*0.33) -- cycle;
+      % ساچمه و خط زاویه تماس
+      \draw[draw=primaryBlue, fill=cardBg, thick] (0,\s*0.37) circle (0.14cm);
+      \draw[draw=dangerRed, dashed, line width=0.7pt] (-0.22,\s*0.22) -- (0.22,\s*0.52);
+    }
+    \draw[center line] (-0.54,0) -- (0.54,0);
+    \coordinate (-left) at (-0.36,0);
+    \coordinate (-right) at (0.36,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  cylindrical roller bearing/.pic={
+    \node[minimum width=1.15cm, minimum height=1.45cm] (-box) at (0,0) {};
+    \foreach \s in {1,-1} {
+      % رینگ بیرونی لبه‌دار
+      \draw[draw=darkSlate, fill=lightTeal, thick]
+        (-0.36,\s*0.64) -- (0.36,\s*0.64) -- (0.36,\s*0.41) -- (0.22,\s*0.41) -- (0.22,\s*0.49)
+        -- (-0.22,\s*0.49) -- (-0.22,\s*0.41) -- (-0.36,\s*0.41) -- cycle;
+      \fill[hatch ring]
+        (-0.36,\s*0.64) -- (0.36,\s*0.64) -- (0.36,\s*0.41) -- (0.22,\s*0.41) -- (0.22,\s*0.49)
+        -- (-0.22,\s*0.49) -- (-0.22,\s*0.41) -- (-0.36,\s*0.41) -- cycle;
+      \draw[draw=darkSlate, thick]
+        (-0.36,\s*0.64) -- (0.36,\s*0.64) -- (0.36,\s*0.41) -- (0.22,\s*0.41) -- (0.22,\s*0.49)
+        -- (-0.22,\s*0.49) -- (-0.22,\s*0.41) -- (-0.36,\s*0.41) -- cycle;
+      % رینگ درونی
+      \draw[draw=darkSlate, fill=lightSlate, thick] (-0.36,\s*0.14) rectangle (0.36,\s*0.27);
+      \fill[hatch ring alt] (-0.36,\s*0.14) rectangle (0.36,\s*0.27);
+      \draw[draw=darkSlate, thick] (-0.36,\s*0.14) rectangle (0.36,\s*0.27);
+      % غلتک استوانه‌ای
+      \draw[draw=accentTeal, fill=cardBg, thick, rounded corners=1.2pt] (-0.20,\s*0.27) rectangle (0.20,\s*0.49);
+    }
+    \draw[center line] (-0.54,0) -- (0.54,0);
+    \coordinate (-left) at (-0.36,0);
+    \coordinate (-right) at (0.36,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  tapered roller bearing/.pic={
+    \node[minimum width=1.2cm, minimum height=1.45cm] (-box) at (0,0) {};
+    \foreach \s in {1,-1} {
+      % کاسه (Cup - رینگ بیرونی مخروطی)
+      \draw[draw=darkSlate, fill=lightAmber, thick]
+        (-0.38,\s*0.64) -- (0.38,\s*0.64) -- (0.38,\s*0.43) -- (-0.38,\s*0.54) -- cycle;
+      \fill[hatch ring]
+        (-0.38,\s*0.64) -- (0.38,\s*0.64) -- (0.38,\s*0.43) -- (-0.38,\s*0.54) -- cycle;
+      \draw[draw=darkSlate, thick]
+        (-0.38,\s*0.64) -- (0.38,\s*0.64) -- (0.38,\s*0.43) -- (-0.38,\s*0.54) -- cycle;
+      % مخروط درونی (Cone با لبه تکیه‌گاهی)
+      \draw[draw=darkSlate, fill=lightSlate, thick]
+        (-0.38,\s*0.14) -- (0.38,\s*0.14) -- (0.38,\s*0.23) -- (-0.22,\s*0.32) -- (-0.22,\s*0.41) -- (-0.38,\s*0.41) -- cycle;
+      \fill[hatch ring alt]
+        (-0.38,\s*0.14) -- (0.38,\s*0.14) -- (0.38,\s*0.23) -- (-0.22,\s*0.32) -- (-0.22,\s*0.41) -- (-0.38,\s*0.41) -- cycle;
+      \draw[draw=darkSlate, thick]
+        (-0.38,\s*0.14) -- (0.38,\s*0.14) -- (0.38,\s*0.23) -- (-0.22,\s*0.32) -- (-0.22,\s*0.41) -- (-0.38,\s*0.41) -- cycle;
+      % غلتک مخروطی
+      \draw[draw=accentAmber, fill=cardBg, thick, rounded corners=1pt]
+        (-0.20,\s*0.33) -- (0.28,\s*0.26) -- (0.28,\s*0.43) -- (-0.20,\s*0.50) -- cycle;
+    }
+    \draw[center line] (-0.56,0) -- (0.56,0);
+    \coordinate (-left) at (-0.38,0);
+    \coordinate (-right) at (0.38,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  thrust ball bearing/.pic={
+    \node[minimum width=1.15cm, minimum height=1.45cm] (-box) at (0,0) {};
+    \foreach \s in {1,-1} {
+      % واشر شفت (چپ)
+      \draw[draw=darkSlate, fill=lightSlate, thick] (-0.34,\s*0.16) rectangle (-0.12,\s*0.60);
+      \fill[hatch ring alt] (-0.34,\s*0.16) rectangle (-0.12,\s*0.60);
+      \draw[draw=darkSlate, thick] (-0.34,\s*0.16) rectangle (-0.12,\s*0.60);
+      % واشر محفظه (راست)
+      \draw[draw=darkSlate, fill=lightBlue, thick] (0.12,\s*0.20) rectangle (0.34,\s*0.64);
+      \fill[hatch ring] (0.12,\s*0.20) rectangle (0.34,\s*0.64);
+      \draw[draw=darkSlate, thick] (0.12,\s*0.20) rectangle (0.34,\s*0.64);
+      % ساچمه محوری
+      \draw[draw=primaryBlue, fill=cardBg, thick] (0,\s*0.40) circle (0.135cm);
+    }
+    \draw[center line] (-0.52,0) -- (0.52,0);
+    \coordinate (-left) at (-0.34,0);
+    \coordinate (-right) at (0.34,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  bearing symbol/.pic={
+    \node[minimum width=0.9cm, minimum height=1.2cm] (-box) at (0,0) {};
+    \foreach \s in {1,-1} {
+      \draw[draw=darkSlate, fill=lightSlate, thick] (-0.22,\s*0.14) rectangle (0.22,\s*0.52);
+      \draw[draw=mechGray, line width=0.65pt] (-0.22,\s*0.14) -- (0.22,\s*0.52) (-0.22,\s*0.52) -- (0.22,\s*0.14);
+    }
+    \draw[center line] (-0.42,0) -- (0.42,0);
+    \coordinate (-left) at (-0.22,0);
+    \coordinate (-right) at (0.22,0);
     \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
   }
 }

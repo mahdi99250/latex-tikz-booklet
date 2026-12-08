@@ -23,7 +23,7 @@ def format_category_title(raw_title: str) -> str:
             words.append(upper.lower())
         else:
             words.append(word.capitalize())
-    return " ".join(words)
+    return " ".join(words).replace("&", r"\&")
 
 
 def parse_icons(icons_path: Path) -> list[tuple[int, str, list[str]]]:
@@ -103,7 +103,7 @@ def render_catalog(categories: list[tuple[int, str, list[str]]], max_cols: int) 
         for node_id, pic_name in placed_ids:
             lines.append(
                 f"  \\node[below=4pt of {node_id}-box, font=\\scriptsize\\ttfamily, "
-                f"text=primaryBlue, align=center] {{\\detokenize{{{pic_name}}}}};"
+                f"text=primaryBlue, align=center, text width=2.40cm] {{\\detokenize{{{pic_name}}}}};"
             )
 
         lines.append("\\end{tikzpicture}")

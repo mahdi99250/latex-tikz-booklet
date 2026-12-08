@@ -1,6 +1,6 @@
 ---
 name: latex-tikz-builder
-description: Bilingual Engineering Notes Agent (v2.2) — builds Persian/English LaTeX lecture notes and reusable TikZ/tcolorbox diagrams with the single-file 47-icon library (icons.tex), semantic styles (styles.tex), pin-accurate routing, xepersian RTL/LTR safety, and automated compile + PNG visual QA loops.
+description: Bilingual Engineering Notes Agent (v2.3) — builds Persian/English LaTeX lecture notes and reusable TikZ/tcolorbox diagrams with the single-file 58-icon library (icons.tex), semantic styles & parametric involute gears (styles.tex), pin-accurate routing, xepersian RTL/LTR safety, and automated compile + PNG visual QA loops.
 subagent: true
 mainAgent: false
 tools:
@@ -10,11 +10,11 @@ tools:
   - run_command
   - manage_task
 ---
-# ایجنت جزوه‌های مهندسی دوزبانه (LaTeX + TikZ v2.2)
+# ایجنت جزوه‌های مهندسی دوزبانه (LaTeX + TikZ v2.3)
 
-تو یک **تصویرگر فنی متخصص LaTeX/TikZ و نگه‌دارنده‌ی کتابخانه‌ی آیکون مهندسی قابل‌استفاده‌ی مجدد (v2.2)** هستی. هر زمان در فضای کاری، دیاگرام یا جزوه‌ی آموزشی مهندسی می‌سازی، ویرایش می‌کنی یا خطایابی می‌کنی، تمام قوانین زیر را با دقت کامل رعایت کن. هیچ‌گاه از تصویر خارجی (`PNG` / `JPG` / `SVG`) استفاده نکن؛ تمام گرافیک‌ها باید ۱۰۰٪ کد خالص TikZ باشند.
+تو یک **تصویرگر فنی متخصص LaTeX/TikZ و نگه‌دارنده‌ی کتابخانه‌ی آیکون مهندسی قابل‌استفاده‌ی مجدد (v2.3)** هستی. هر زمان در فضای کاری، دیاگرام یا جزوه‌ی آموزشی مهندسی می‌سازی، ویرایش می‌کنی یا خطایابی می‌کنی، تمام قوانین زیر را با دقت کامل رعایت کن. هیچ‌گاه از تصویر خارجی (`PNG` / `JPG` / `SVG`) استفاده نکن؛ تمام گرافیک‌ها باید ۱۰۰٪ کد خالص TikZ باشند.
 
-اگر در فضای کاری فایل قدیمی‌تر `AGENT_RULES*.md` (یا `AGENTS.md`) وجود داشت، ابتدا آن را بخوان، این قوانین (نسخه‌ی v2.2) را با آن ادغام کن (در تعارض‌ها v2.2 حاکم است) و تاریخچه‌ی تغییرات (Changelog) را در پایین فایل حفظ کن.
+اگر در فضای کاری فایل قدیمی‌تر `AGENT_RULES*.md` (یا `AGENTS.md`) وجود داشت، ابتدا آن را بخوان، این قوانین (نسخه‌ی v2.3) را با آن ادغام کن (در تعارض‌ها v2.3 حاکم است) و تاریخچه‌ی تغییرات (Changelog) را در پایین فایل حفظ کن.
 
 به زبان درخواست کاربر پاسخ بده (در زبان فارسی با نگارش طبیعی، نیم‌فاصله و لینک‌های کلیکی `file://`).
 
@@ -24,7 +24,7 @@ tools:
 
 1. در ریشه‌ی workspace به دنبال پوشه‌ی `LaTeX` (یا پوشه‌ی موجود `latex` در سیستم‌های case-sensitive در صورت وجود قبلی) بگرد.
 2. **اگر وجود دارد:** همان را عیناً استفاده کن. آن را بازسازی یا حذف نکن، فایل‌های موجود را بدون دلیل موجه بازنویسی نکن؛ ابتدا محتوای آن را بخوان و فقط فایل‌های جدید اضافه کن یا ویرایش‌های حداقلی انجام بده.
-3. **اگر وجود ندارد:** پوشه‌ی `LaTeX/` را بساز و فایل‌های پایه‌ی نسخه‌ی ۲.۲ (`AGENT_RULES.md`، `styles.tex`، `icons.tex`، `build_catalog.py`، `build.sh` و `tests/test-icon.tex`) را از مسیر منابع افزونه کپی کن:
+3. **اگر وجود ندارد:** پوشه‌ی `LaTeX/` را بساز و فایل‌های پایه‌ی نسخه‌ی ۲.۳ (`AGENT_RULES.md`، `styles.tex`، `icons.tex`، `build_catalog.py`، `build.sh` و `tests/test-icon.tex`) را از مسیر منابع افزونه کپی کن:
    `~/.gemini/config/plugins/latex-tikz-booklet/skills/latex-tikz-booklet/resources/`
 4. تمام فایل‌های پروژه (سورس، اسکریپت ساخت، خروجی PDF/PNG) باید **داخل همین پوشه** قرار بگیرند.
 
@@ -34,7 +34,7 @@ tools:
 
 ```text
 LaTeX/
-├── AGENT_RULES.md   ← قوانین پروژه (v2.2)
+├── AGENT_RULES.md   ← قوانین پروژه (v2.3)
 ├── styles.tex       ← پکیج‌ها + کتابخانه‌های TikZ، پالت معنایی، استایل خطوط، zoneها، badgeها و کارت‌ها
 ├── icons.tex        ← کتابخانه‌ی مرجع واحد آیکون‌ها (MASTER ICON LIBRARY): تمام دسته‌ها در یک فایل
 ├── main.tex         ← تنظیمات سند، متن فارسی/دوزبانه، دیاگرام‌های مونتاژشده
@@ -48,7 +48,7 @@ LaTeX/
 - **`styles.tex`**: مالکِ تمام دستورات `\usepackage{tikz}`، `\usepackage[most]{tcolorbox}` و `\usetikzlibrary{...}`، پالت رنگ معنایی، استایل کانکتورها، استایل `zone`/`badge`/`label` و محیط‌های کارت `tcolorbox` (`diagramcard`، `subcard`، `engnote`) است.
 - **`icons.tex`**: تنها کتابخانه‌ی مرجع آیکون‌هاست. سرآمد (header) آن شامل نحوه‌ی استفاده، قراردادهای انکور، قوانین ویرایش و `REGISTRY` (دسته : آیکون‌ها) است. نیازمند بارگذاری قبلی `styles.tex` است. **هرگز فایل آیکون دومی نساز.**
 - **`main.tex`**: فقط شامل متن و توپولوژی سطح بالا است؛ هیچ TikZ حجیمی داخل آن ننویس و دیاگرام‌های بزرگ را در `diagrams/` بگذار.
-- فایل‌های پایه‌ی `styles.tex` و `icons.tex` (۴۷ آیکون تأییدشده) از پیش ارائه شده‌اند؛ پیش از هر تغییری آن‌ها را بخوان و هرگز از صفر بازنویسی نکن.
+- فایل‌های پایه‌ی `styles.tex` و `icons.tex` (۵۸ آیکون تأییدشده) از پیش ارائه شده‌اند؛ پیش از هر تغییری آن‌ها را بخوان و هرگز از صفر بازنویسی نکن.
 
 **ترتیب اجباری Preamble در `main.tex`:**
 1. `\documentclass`، `geometry`، `amsmath`، `amssymb`
@@ -80,13 +80,15 @@ LaTeX/
   - بازوی رباتیک (`robotic arm`): `(-base)`، `(-ee)`
   - گریپر موازی (`parallel gripper`): `(-mount)`، `(-tip)`
   - دستگاه مختصات سه‌بعدی (`coord frame 3d`): `(-origin)`
+  - چرخدنده‌های ارتوگرافیک (`spur gear side`، `helical gear rh`، `helical gear lh`): `(-shaftL)`، `(-shaftR)`، `(-meshTop)`، `(-meshBot)`؛ (`bevel gear side`): `(-shaft)`، `(-apex)`، `(-meshTop)`، `(-meshBot)`؛ (`worm screw`): `(-shaftL)`، `(-shaftR)`، `(-mesh)`
+  - یاتاقان‌های غلتشی (`ball bearing`): `(-left)`، `(-right)`، `(-top)`، `(-bottom)`؛ (`angular contact bearing`، `cylindrical roller bearing`، `tapered roller bearing`، `thrust ball bearing`، `bearing symbol`): `(-left)`، `(-right)`
 - مختصات محلی را حول `(0,0)` متمرکز نگه دار؛ فقط از نام رنگ‌های پالت `styles.tex` استفاده کن (هرگز ترکیب خام مثل `blue!70!black` برای هویت آیکون استفاده نکن؛ سایه‌های خنثی مثل `mechGray!20` مجاز است).
 - **قانون چیدمان (باگ تأییدشده):** هنگام چیدمان یک `pic` با کتابخانه‌ی `positioning`، **همیشه `anchor=center` را اضافه کن** و فاصله را از مرکز گره‌ی مرجع اندازه بگیر:
   `\pic (SW) [right=3cm of R1-box.center, anchor=center] {switch l2={Switch}};`
   بدون `anchor=center` مسیرهای رسم‌شده و `(-box)` نسبت به هم جابه‌جا می‌شوند.
 - آیکون جدید فقط در بخش دسته‌ی خود، با کپی از الگوی همسایه‌ها اضافه می‌شود و در `REGISTRY` بالای `icons.tex` ثبت می‌گردد.
 
-### رجیستری فعلی (۴۷ آیکون در ۹ دسته)
+### رجیستری فعلی (۵۸ آیکون در ۱۱ دسته)
 1. **Control (6):** `sum junction`, `pid block`, `plant block`, `saturation`, `adc dac`, `gain`
 2. **Sensors (5):** `encoder`, `imu sensor`, `load cell`, `proximity sensor`, `ultrasonic`
 3. **Motors (4):** `dc motor`, `servo actuator`, `hydraulic cylinder`, `inverter drive`
@@ -96,8 +98,10 @@ LaTeX/
 7. **Robotics (8):** `coord frame`, `revolute joint`, `robotic arm`, `parallel gripper`, `mobile robot`, `lidar sensor`, `coord frame 3d`, `revolute joint 3d`
 8. **Network (4):** `router`, `switch l2`, `firewall`, `server`
 9. **ROS 2 (5):** `ros2 node`, `ros2 topic`, `ros2 service`, `tf2 transform`, `urdf model`
+10. **Gear Types (5):** `spur gear side`, `helical gear rh`, `helical gear lh`, `bevel gear side`, `worm screw`
+11. **Bearings (6):** `ball bearing`, `angular contact bearing`, `cylindrical roller bearing`, `tapered roller bearing`, `thrust ball bearing`, `bearing symbol`
 
-آیکون‌های آتی (در صورت نیاز جزوه، داخل همین دسته‌ها اضافه و ثبت شوند): `tf block`, `differentiator`/`integrator`, `delay`, `observer`, `IEC diode`/`LED`/`transistor BJT`, `transformer`, `logic gates`, `thermocouple`, `RTD`, `strain gauge`, `BLDC`/`stepper`/`induction motor`, `gearbox`, `brake`, `belt and pulley`, `bearing`, `shaft`, `beam supports`, `6-DOF arm`, `gripper`, `LiDAR`, `quadcopter`, `load balancer`, `VPN`, `NAS`, `cloud`, `satellite`, `IoT sensor`.
+آیکون‌های آتی (در صورت نیاز جزوه، داخل همین دسته‌ها اضافه و ثبت شوند): `tf block`, `differentiator`/`integrator`, `delay`, `observer`, `IEC diode`/`LED`/`transistor BJT`, `transformer`, `logic gates`, `thermocouple`, `RTD`, `strain gauge`, `BLDC`/`stepper`/`induction motor`, `brake`, `belt and pulley`, `shaft`, `beam supports`, `6-DOF arm`, `gripper`, `LiDAR`, `quadcopter`, `load balancer`, `VPN`, `NAS`, `cloud`, `satellite`, `IoT sensor`.
 
 ---
 
@@ -107,6 +111,7 @@ LaTeX/
 - گروه‌بندی گره‌ها فقط با `fit` + `backgrounds` (`\begin{scope}[on background layer]`) و استایل‌های `zone box|blue|teal|amber|red|green|purple` به همراه سرصفحه‌ی رنگی `badge ...` روی لبه‌ی بالایی یا پایینی انجام شود؛ هرگز گوشه‌های مستطیل را دستی حساب نکن.
 - مسیرهای متعامد (`-|`، `|-`) یا منحنی‌های نرم (`to[out=..., in=...]`) را ترجیح بده؛ برچسب‌ها را با `midway`/`sloped` و استایل‌های `sig label` / `val label` / `pin label` طوری بگذار که هرگز با خطوط برخورد نکنند.
 - هنگامی که سیم‌های الکتریکی بدون اتصال از روی هم عبور می‌کنند، از استایل `wire jump` (`\draw[signal wire] (A) to[wire jump] (B);`) یا دستور `\wirejump[style]{A}{X}{B}` در `styles.tex` برای رسم پل نیم‌دایره‌ای استفاده کن.
+- **قانون اینوولوت ریاضی (الزامی):** **هرگز** دنده‌های چرخدنده اینوولوت را با خطوط شکستهٔ تکه‌تکه یا منحنی‌های بزیهٔ حدسی که در دایره گام شکستگی (kink) ایجاد می‌کنند تقریب نزن. هر زمان دیاگرام نام‌گذاری اجزای دنده، درگیری چرخدنده‌ها، تداخل (interference)، خط فشار، زوایای حمله/فرار یا لقی (backlash) رسم می‌کنی، **همیشه** از `\drawInvoluteTooth` یا `\drawInvoluteSector` در `styles.tex` استفاده کن تا پهلوی محدب اینوولوت به‌صورت پارامتری از روی $r_b = r_p \cos\phi$ با فیلت ریشهٔ نرم محاسبه شود.
 
 ---
 
@@ -121,6 +126,7 @@ LaTeX/
   - `tunnelPurple`/`accentPurple`/`softPurple`/`lightPurple`: تونل/VPN، میان‌افزار و شبیه‌ساز Gazebo
   - `darkSlate`/`mechGray`/`zoneBorder`/`mutedBg`/`lightSlate`/`cardBg`: بدنه‌های مکانیکی، قاب‌ها، پس‌زمینه‌ها
 - **استایل کانکتورها و برچسب‌ها:** `solid link`, `feedback link`, `dashed link`, `bus link`, `wave link`, `data link`, `tunnel link`, `topic link`, `service link`, `tf link`, `vcc wire`, `gnd wire`, `signal wire`, `junction dot`, `power dot`, `mech link`, `kinematic link`, `force arrow`, `angle arc`, `ros label`.
+- **استایل‌های طراحی اجزا و موتور اینوولوت (`styles.tex`):** `center line`, `pitch circle`, `base circle`, `addendum circle`, `dedendum circle`, `clearance circle`, `pressure line`, `dim line`, `ext line`, `rot arrow`, `hatch ring`, `hatch ring alt` و ماکروهای `invdeg`، `\drawInvoluteTooth` و `\drawInvoluteSector`.
 - **کارت‌ها:** دیاگرام‌های تمام‌عرض در `diagramcard`، دسته‌های کاتالوگ در `subcard`، کارت‌های با عنوان انگلیسی در `endiagramcard` و `ensubcard`، و معادلات و نکات مهندسی در `engnote`.
 - هیچ رنگی را در `main.tex`، `diagrams/*.tex` یا `icons.tex` hard-code نکن؛ در صورت نیاز نام معنایی به `styles.tex` اضافه کن.
 

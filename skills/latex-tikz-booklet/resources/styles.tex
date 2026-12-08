@@ -11,7 +11,7 @@
 \usetikzlibrary{
   positioning, shapes.geometric, shapes.misc, arrows.meta, calc,
   decorations.pathmorphing, decorations.markings, angles, quotes, matrix,
-  fit, backgrounds, shadows
+  fit, backgrounds, shadows, patterns
 }
 
 % ============================================================================
@@ -186,5 +186,116 @@
     (#2) -- ($(\p3)+(\n1+180:3.5pt)$)
     arc[start angle=\n1+180, delta angle=-180, radius=3.5pt]
     -- (#4);%
+}
+
+% ============================================================================
+% 6. MACHINE DESIGN STYLES (GEARS, BEARINGS & KINEMATICS)
+% ============================================================================
+\tikzset{
+  center line/.style={draw=darkSlate, dash pattern=on 8pt off 2.5pt on 1.5pt off 2.5pt, line width=0.65pt},
+  pitch circle/.style={draw=dangerRed, dash pattern=on 6pt off 2.5pt on 1.2pt off 2.5pt, line width=0.85pt},
+  base circle/.style={draw=accentTeal, densely dotted, line width=0.9pt},
+  addendum circle/.style={draw=accentAmber, dashed, line width=0.8pt},
+  dedendum circle/.style={draw=mechGray, dashed, line width=0.75pt},
+  clearance circle/.style={draw=safeGreen, densely dashed, line width=0.75pt},
+  pressure line/.style={draw=tunnelPurple, line width=0.95pt},
+  dim line/.style={draw=darkSlate, line width=0.55pt, {Stealth[length=4pt, width=3pt]}-{Stealth[length=4pt, width=3pt]}},
+  ext line/.style={draw=mechGray, line width=0.45pt},
+  rot arrow/.style={draw=darkSlate, line width=0.85pt, -{Stealth[length=4.5pt, width=3.5pt]}},
+  hatch ring/.style={pattern=north east lines, pattern color=mechGray!75},
+  hatch ring alt/.style={pattern=north west lines, pattern color=mechGray!75}
+}
+
+% تابع ریاضی اینوولوت بر حسب درجه: inv(alpha) = (180/pi)*tan(alpha) - alpha
+\pgfmathdeclarefunction{invdeg}{1}{%
+  \pgfmathparse{57.2957795*tan(#1) - #1}%
+}
+
+% ماکروی رسم یک دنده منفرد اینوولوت دقیق (مناسب دیاگرام تداخل، لقی و زاویه حمله/فرار)
+% آرگومان‌ها: {m}{N}{phi_deg}{center_angle}{tikz_style}
+\newcommand{\drawInvoluteTooth}[5]{%
+  \pgfmathsetmacro{\gM}{#1}%
+  \pgfmathsetmacro{\gN}{#2}%
+  \pgfmathsetmacro{\gPhi}{#3}%
+  \pgfmathsetmacro{\gTc}{#4}%
+  \pgfmathsetmacro{\gRp}{0.5*\gM*\gN}%
+  \pgfmathsetmacro{\gRa}{\gRp + \gM}%
+  \pgfmathsetmacro{\gRf}{\gRp - 1.25*\gM}%
+  \pgfmathsetmacro{\gRb}{\gRp*cos(\gPhi)}%
+  \pgfmathsetmacro{\gPitchAng}{360/\gN}%
+  \pgfmathsetmacro{\gTp}{90/\gN}%
+  \pgfmathsetmacro{\gTb}{\gTp + invdeg(\gPhi)}%
+  \pgfmathsetmacro{\gAa}{acos(\gRb/\gRa)}%
+  \pgfmathsetmacro{\gRfilTop}{\gRf + 0.25*\gM}%
+  \pgfmathsetmacro{\gRinvStart}{max(\gRb, \gRfilTop)}%
+  \pgfmathsetmacro{\gAstart}{acos(min(1, \gRb/\gRinvStart))}%
+  \pgfmathsetmacro{\gTfil}{\gTb - invdeg(\gAstart)}%
+  \pgfmathsetmacro{\gTa}{\gTb - invdeg(\gAa)}%
+  \pgfmathsetmacro{\gHalfSp}{0.5*\gPitchAng - \gTfil}%
+  \pgfmathsetmacro{\gDfil}{min(0.42*\gHalfSp, 57.2957795*(0.28*\gM)/\gRf)}%
+  \pgfmathsetmacro{\gRbase}{\gRf - 0.55*\gM}%
+  \draw[#5]
+    ({\gTc - 0.5*\gPitchAng}:\gRbase)
+    -- ({\gTc - 0.5*\gPitchAng}:\gRf)
+    arc[start angle={\gTc - 0.5*\gPitchAng}, end angle={\gTc - \gTfil - \gDfil}, radius=\gRf]
+    .. controls ({\gTc - \gTfil}:\gRf) .. ({\gTc - \gTfil}:\gRfilTop)
+    -- ({\gTc - \gTfil}:\gRinvStart)
+    -- plot[domain=0:1, samples=22, variable=\u]
+       ({\gTc - \gTb + invdeg(\gAstart + \u*(\gAa-\gAstart))}:{\gRb/cos(\gAstart + \u*(\gAa-\gAstart))})
+    arc[start angle={\gTc - \gTa}, end angle={\gTc + \gTa}, radius=\gRa]
+    -- plot[domain=0:1, samples=22, variable=\u]
+       ({\gTc + \gTb - invdeg(\gAa - \u*(\gAa-\gAstart))}:{\gRb/cos(\gAa - \u*(\gAa-\gAstart))})
+    -- ({\gTc + \gTfil}:\gRfilTop)
+    .. controls ({\gTc + \gTfil}:\gRf) .. ({\gTc + \gTfil + \gDfil}:\gRf)
+    arc[start angle={\gTc + \gTfil + \gDfil}, end angle={\gTc + 0.5*\gPitchAng}, radius=\gRf]
+    -- ({\gTc + 0.5*\gPitchAng}:\gRbase)
+    arc[start angle={\gTc + 0.5*\gPitchAng}, end angle={\gTc - 0.5*\gPitchAng}, radius=\gRbase]
+    -- cycle;
+}
+
+% ماکروی رسم قطاع چنددنده‌ای پیوسته با منحنی اینوولوت دقیق (مناسب شکل نام‌گذاری اجزا و چرخدنده کامل)
+% آرگومان‌ها: {m}{N}{phi_deg}{theta0}{k_start}{k_end}{tikz_style}  (شرط: k_start < k_end)
+\newcommand{\drawInvoluteSector}[7]{%
+  \pgfmathsetmacro{\gM}{#1}%
+  \pgfmathsetmacro{\gN}{#2}%
+  \pgfmathsetmacro{\gPhi}{#3}%
+  \pgfmathsetmacro{\gRp}{0.5*\gM*\gN}%
+  \pgfmathsetmacro{\gRa}{\gRp + \gM}%
+  \pgfmathsetmacro{\gRf}{\gRp - 1.25*\gM}%
+  \pgfmathsetmacro{\gRb}{\gRp*cos(\gPhi)}%
+  \pgfmathsetmacro{\gPitchAng}{360/\gN}%
+  \pgfmathsetmacro{\gTp}{90/\gN}%
+  \pgfmathsetmacro{\gTb}{\gTp + invdeg(\gPhi)}%
+  \pgfmathsetmacro{\gAa}{acos(\gRb/\gRa)}%
+  \pgfmathsetmacro{\gRfilTop}{\gRf + 0.25*\gM}%
+  \pgfmathsetmacro{\gRinvStart}{max(\gRb, \gRfilTop)}%
+  \pgfmathsetmacro{\gAstart}{acos(min(1, \gRb/\gRinvStart))}%
+  \pgfmathsetmacro{\gTfil}{\gTb - invdeg(\gAstart)}%
+  \pgfmathsetmacro{\gTa}{\gTb - invdeg(\gAa)}%
+  \pgfmathsetmacro{\gHalfSp}{0.5*\gPitchAng - \gTfil}%
+  \pgfmathsetmacro{\gDfil}{min(0.42*\gHalfSp, 57.2957795*(0.28*\gM)/\gRf)}%
+  \pgfmathsetmacro{\gAngMin}{#4 + (#5)*\gPitchAng - 0.5*\gPitchAng}%
+  \pgfmathsetmacro{\gAngMax}{#4 + (#6)*\gPitchAng + 0.5*\gPitchAng}%
+  \pgfmathsetmacro{\gRinner}{\gRf - 0.85*\gM}%
+  \draw[#7]
+    (\gAngMin:\gRinner) -- (\gAngMin:\gRf)
+    \foreach \k in {#5,...,#6} {%
+      arc[start angle={#4 + \k*\gPitchAng - 0.5*\gPitchAng},
+          end angle={#4 + \k*\gPitchAng - \gTfil - \gDfil}, radius=\gRf]
+      .. controls ({#4 + \k*\gPitchAng - \gTfil}:\gRf) .. ({#4 + \k*\gPitchAng - \gTfil}:\gRfilTop)
+      -- ({#4 + \k*\gPitchAng - \gTfil}:\gRinvStart)
+      -- plot[domain=0:1, samples=20, variable=\u]
+         ({#4 + \k*\gPitchAng - \gTb + invdeg(\gAstart + \u*(\gAa-\gAstart))}:{\gRb/cos(\gAstart + \u*(\gAa-\gAstart))})
+      arc[start angle={#4 + \k*\gPitchAng - \gTa}, end angle={#4 + \k*\gPitchAng + \gTa}, radius=\gRa]
+      -- plot[domain=0:1, samples=20, variable=\u]
+         ({#4 + \k*\gPitchAng + \gTb - invdeg(\gAa - \u*(\gAa-\gAstart))}:{\gRb/cos(\gAa - \u*(\gAa-\gAstart))})
+      -- ({#4 + \k*\gPitchAng + \gTfil}:\gRfilTop)
+      .. controls ({#4 + \k*\gPitchAng + \gTfil}:\gRf) .. ({#4 + \k*\gPitchAng + \gTfil + \gDfil}:\gRf)
+      arc[start angle={#4 + \k*\gPitchAng + \gTfil + \gDfil},
+          end angle={#4 + \k*\gPitchAng + 0.5*\gPitchAng}, radius=\gRf]
+    }
+    -- (\gAngMax:\gRinner)
+    arc[start angle=\gAngMax, end angle=\gAngMin, radius=\gRinner]
+    -- cycle;
 }
 \endinput

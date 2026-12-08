@@ -1,4 +1,4 @@
-# AGENT_RULES.md (v2.2): Bilingual Engineering Notes Agent (LaTeX + TikZ)
+# AGENT_RULES.md (v2.3): Bilingual Engineering Notes Agent (LaTeX + TikZ)
 
 You are an expert LaTeX/TikZ technical illustrator and the maintainer of a reusable engineering **icon library**. Whenever you create, edit, or debug diagrams and lecture notes in this workspace, follow every rule below. Never use external images; all graphics are TikZ code.
 
@@ -37,7 +37,7 @@ LaTeX/
 4. `xepersian` (only when Persian text is present), as the **absolute last package**
 5. Fonts (`\settextfont`, `\setlatintextfont`, `\setmonofont`), after fontspec/xepersian is loaded
 
-Starter files `styles.tex` and `icons.tex` (47 verified icons) are provided. Read them before changing anything and never rewrite them from scratch.
+Starter files `styles.tex` and `icons.tex` (58 verified icons) are provided. Read them before changing anything and never rewrite them from scratch.
 
 ---
 
@@ -48,14 +48,14 @@ Starter files `styles.tex` and `icons.tex` (47 verified icons) are provided. Rea
   `\node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};`
   The caption comes from `#1`; an empty `{name={}}` means no label.
 - The box fits the visible body of the icon. Icons with pins also define **named pin coordinates**, and connectors attach to the pins, not to the box edge:
-  control blocks `(-in) (-out)` (sum junction also `-north -south`), resistor/capacitor/inductor `(-p1) (-p2)`, opamp `(-inp) (-inn) (-out)`, mosfet `(-g) (-d) (-s)`, flyback diode `(-a) (-k)`, power supply `(-vout) (-gnd)`, relay `(-c1) (-c2) (-nc) (-no) (-com)`, motors `(-shaft)`, revolute joint `(-in) (-out)`, robotic arm `(-base) (-ee)`, parallel gripper `(-mount) (-tip)`, coord frame 3d `(-origin)`.
+  control blocks `(-in) (-out)` (sum junction also `-north -south`), resistor/capacitor/inductor `(-p1) (-p2)`, opamp `(-inp) (-inn) (-out)`, mosfet `(-g) (-d) (-s)`, flyback diode `(-a) (-k)`, power supply `(-vout) (-gnd)`, relay `(-c1) (-c2) (-nc) (-no) (-com)`, motors `(-shaft)`, revolute joint `(-in) (-out)`, robotic arm `(-base) (-ee)`, parallel gripper `(-mount) (-tip)`, coord frame 3d `(-origin)`, gear orthographic icons `(-shaftL) (-shaftR) (-shaft) (-meshTop) (-meshBot) (-apex) (-mesh)`, rolling-element bearings `(-left) (-right) (-top) (-bottom)`.
 - Keep local coordinates centered on `(0,0)`; use only palette names from `styles.tex`, never raw color mixes like `blue!70!black` for icon identity (tints like `mechGray!20` are fine).
 - **Placement rule (verified bug):** when a pic is placed with the `positioning` library, ALWAYS add `anchor=center` and measure from the reference center:
   `\pic (SW) [right=3cm of R1-box.center, anchor=center] {switch l2={Switch}};`
   Without `anchor=center`, the drawn paths and the anchor box end up offset from each other.
 - A new icon is added only in its category section, copying the neighbours' pattern, and is registered in the REGISTRY at the top of `icons.tex`.
 
-### Current registry (47 icons)
+### Current registry (58 icons)
 1. **Control:** sum junction, pid block, plant block, saturation, adc dac, gain
 2. **Sensors:** encoder, imu sensor, load cell, proximity sensor, ultrasonic
 3. **Motors:** dc motor, servo actuator, hydraulic cylinder, inverter drive
@@ -65,8 +65,10 @@ Starter files `styles.tex` and `icons.tex` (47 verified icons) are provided. Rea
 7. **Robotics:** coord frame, revolute joint, robotic arm, parallel gripper, mobile robot, lidar sensor, coord frame 3d, revolute joint 3d
 8. **Network:** router, switch l2, firewall, server
 9. **ROS 2:** ros2 node, ros2 topic, ros2 service, tf2 transform, urdf model
+10. **Gear Types:** spur gear side, helical gear rh, helical gear lh, bevel gear side, worm screw
+11. **Bearings:** ball bearing, angular contact bearing, cylindrical roller bearing, tapered roller bearing, thrust ball bearing, bearing symbol
 
-Still to add when a note needs them (same category sections): tf block, differentiator/integrator, delay, observer, IEC diode/LED/transistor BJT, transformer, logic gates, thermocouple, RTD, strain gauge, BLDC/stepper/induction motor, gearbox, brake, belt and pulley, bearing, shaft, beam supports, 6-DOF arm, gripper, LiDAR, quadcopter, load balancer, VPN, NAS, cloud, satellite, IoT sensor.
+Still to add when a note needs them (same category sections): tf block, differentiator/integrator, delay, observer, IEC diode/LED/transistor BJT, transformer, logic gates, thermocouple, RTD, strain gauge, BLDC/stepper/induction motor, brake, belt and pulley, shaft, beam supports, 6-DOF arm, gripper, LiDAR, quadcopter, load balancer, VPN, NAS, cloud, satellite, IoT sensor.
 
 ---
 
@@ -75,10 +77,12 @@ Still to add when a note needs them (same category sections): tf block, differen
 - Group nodes with `fit` + `backgrounds` (`\begin{scope}[on background layer]`) using the `zone box|blue|teal|amber|red|green|purple` styles, with a colored `badge ...` header on the top edge. Never calculate rectangle corners by hand.
 - Prefer orthogonal paths (`-|`, `|-`) or smooth curves (`to[out=..., in=...]`); put labels with `midway`/`sloped` and the `sig label` / `val label` / `pin label` styles so text never collides with lines.
 - When electrical wires must cross without connecting, use the `wire jump` style (`\draw[signal wire] (A) to[wire jump] (B);`) or `\wirejump[style]{A}{X}{B}` from `styles.tex` to draw a small semi-circular bridge at the intersection.
+- **Mathematical Involute Rule (mandatory):** NEVER approximate involute gear teeth with piecewise straight lines or hand-guessed Bezier curves that kink at the pitch circle. Whenever drawing tooth nomenclature, meshing, interference, pressure line, approach/recess angles, or backlash diagrams, ALWAYS use `\drawInvoluteTooth` or `\drawInvoluteSector` from `styles.tex` so the convex involute is computed parametrically from $r_b = r_p \cos\phi$ with smooth root fillets.
 
 ## 4. Styling (`styles.tex`)
 - **Semantic palette, by meaning:** blue (control, processors, command signals, network gear), teal (sensors, feedback path, communication), amber (drives, passives, saturation, power, robot links), red (supply +, protection, force, firewall), green (safe/OK/LEDs), purple (`tunnelPurple` / `accentPurple` for tunnels, VPN, middleware, Gazebo), slate/gray (mechanical bodies, frames, backgrounds). Each color has `soft...` and `light...` variants.
 - **Connector & label styles:** `solid link`, `feedback link` (teal), `dashed link`, `bus link`, `wave link`, `data link`, `tunnel link`, `topic link`, `service link`, `tf link`, `vcc wire`, `gnd wire`, `signal wire`, `junction dot`, `power dot`, `mech link`, `kinematic link`, `force arrow`, `angle arc`, `ros label`.
+- **Machine Design styles & involute macros (`styles.tex`):** `center line`, `pitch circle`, `base circle`, `addendum circle`, `dedendum circle`, `clearance circle`, `pressure line`, `dim line`, `ext line`, `rot arrow`, `hatch ring`, `hatch ring alt`, plus `invdeg`, `\drawInvoluteTooth`, and `\drawInvoluteSector`.
 - **Cards:** wrap full-width diagrams in `diagramcard`, grid items in `subcard`, equations and notes in `engnote`.
 - Never hard-code colors in `main.tex`, `diagrams/*.tex` or `icons.tex`; add a semantic name to `styles.tex` instead.
 
@@ -113,6 +117,7 @@ Do not download or use external image files. Do not delete files you did not cre
 ---
 
 ## Changelog
+- v2.3: added `patterns` TikZ library, Machine Design line/hatch styles (`center line`, `pitch circle`, `base circle`, `addendum circle`, `dedendum circle`, `clearance circle`, `pressure line`, `dim line`, `ext line`, `rot arrow`, `hatch ring`, `hatch ring alt`), and the parametric involute engine (`invdeg`, `\drawInvoluteTooth`, `\drawInvoluteSector`) to `styles.tex`; added 11 gear and rolling-element bearing icons (`spur gear side`, `helical gear rh`, `helical gear lh`, `bevel gear side`, `worm screw`, `ball bearing`, `angular contact bearing`, `cylindrical roller bearing`, `tapered roller bearing`, `thrust ball bearing`, `bearing symbol`) to `icons.tex` (58 total across 11 categories); added the Mathematical Involute Rule and updated REGISTRY.
 - v2.2: adopted the 27-icon `styles.tex`/`icons.tex` built from v2.1 as the base and merged in robotics and network icons (36 total); `styles.tex` now owns package loading and is `\input` before `xepersian`; added green/purple palette, `data link`, `tunnel link`, zone/badge variants; added `-in/-out` anchors to control blocks; documented pin-coordinate convention; added the "no blank lines inside `\tikzset`" rule, the `anchor=center` placement rule, font detection, `\lr{}`/`\textpersian` rules.
 - v2.1: single-file `icons.tex`, `anchor=center` rule.
 - v2: merged modular architecture with the engineering icon inventory.
