@@ -1,0 +1,11 @@
+{
+  "name": "latex-tikz-booklet",
+  "displayName": "Bilingual Engineering Notes Agent (LaTeX + TikZ v2.2)",
+  "version": "2.2.0",
+  "description": "Bilingual Persian/English LaTeX + TikZ engineering lecture-note and visual catalog builder (v2.2) using a strict 3-layer architecture (styles.tex, 47-icon icons.tex, main.tex/diagrams), pin-accurate routing, xepersian RTL/LTR isolation, and automated compile + PNG visual QA.",
+  "suggestedPrompts": [
+    "یک جزوه‌ی دوزبانه‌ی مهندسی کنترل و مکاترونیک در پوشه LaTeX با آیکون‌های icons.tex و دیاگرام‌های ترکیبی بساز",
+    "آیکون‌های جدید (مثل bldc motor یا transformer) را به دسته‌ی مربوطه در icons.tex اضافه و با test-icon.tex بررسی کن",
+    "دیاگرام ترکیبی جدیدی در diagrams/ بساز، با build.sh کامپایل کن و خروجی PNG آن را کنترل کیفیت کن"
+  ]
+}

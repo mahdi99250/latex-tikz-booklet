@@ -1,0 +1,691 @@
+% ============================================================================
+% icons.tex  --  MASTER ICON LIBRARY (single file, all icons, 47 pics)
+% Needs styles.tex to be \input first (palette + libraries).
+%
+% USAGE (inside \begin{tikzpicture}; wrap it in \begin{latin} for Persian docs)
+%   \pic (R1) at (0,0) {router={Edge router}};
+%   \pic (SW) [right=3cm of R1-box.center, anchor=center] {switch l2={Switch}};
+%   \draw[solid link] (R1-box.east) -- (SW-box.west);
+%   \pic[scale=1.3] (M1) at (0,-2) {dc motor={Motor}};
+%   Key-value pgfkeys interface (/tikz/engicon/.cd):
+%     \pic (P1) at (0,0) {pid block={label={PID}, color=accentTeal, scale=1.2}};
+%   Positional syntax {pic={Caption}} and empty {pic={}} remain compatible.
+%
+% ANCHORS   every pic: (ID-box) anchor box, (ID-label) caption below it.
+%   control blocks (sum junction, pid block, plant block, saturation, adc dac,
+%   gain): (-in) (-out);  sum junction also (-north) (-south).
+%   sensors (encoder, imu sensor, load cell, proximity sensor, ultrasonic):
+%   (-in) (-out) (-mount).
+%   pin icons use named pins instead of the box edge: resistor/capacitor/
+%   inductor (-p1 -p2), opamp (-inp -inn -out), mosfet (-g -d -s),
+%   flyback diode (-a -k), power supply (-vout -gnd),
+%   relay (-c1 -c2 -nc -no -com), robotic arm (-base -ee),
+%   parallel gripper (-mount -tip), coord frame 3d (-origin).
+%
+% PLACEMENT RULE  with the positioning library ALWAYS add  anchor=center  and
+%   measure from "<ref>-box.center"; without it the drawn paths and the anchor
+%   box end up offset from each other.
+%
+% EDITING RULES  add new icons only inside their category section, copy the
+%   pattern of the neighbours, use ONLY palette names from styles.tex, keep
+%   coordinates local and centered on (0,0), label gap = 3pt, register the
+%   icon in the REGISTRY below.
+%
+% REGISTRY (category : icons)
+%   1 CONTROL      sum junction, pid block, plant block, saturation, adc dac, gain
+%   2 SENSORS      encoder, imu sensor, load cell, proximity sensor, ultrasonic
+%   3 MOTORS       dc motor, servo actuator, hydraulic cylinder, inverter drive
+%   4 MECHANICAL   mass block, spring, damper, gear pair, gear, fixed wall
+%   5 ELECTRONICS  opamp, resistor, capacitor, mosfet, mcu
+%   6 POWER        flyback diode, inductor, power supply, relay
+%   7 ROBOTICS     coord frame, revolute joint, robotic arm, parallel gripper,
+%                  mobile robot, lidar sensor, coord frame 3d, revolute joint 3d
+%   8 NETWORK      router, switch l2, firewall, server
+%   9 ROS 2        ros2 node, ros2 topic, ros2 service, tf2 transform, urdf model
+% ============================================================================
+
+\tikzset{engicon scope/.style={}}
+\pgfkeys{
+  /tikz/engicon/.is family,
+  /tikz/engicon,
+  label/.store in=\engiconlabel,
+  color/.store in=\engiconcolor,
+  scale/.code={%
+    \def\engiconscale{#1}%
+    \tikzset{engicon scope/.style={scale=#1, transform shape}}%
+  },
+}
+\long\def\engiconfirst#1#2{#1}
+\long\def\engiconsecond#1#2{#2}
+\long\def\engicontestlabel#1label=#2\engiconstop{%
+  \if\relax\detokenize{#2}\relax\expandafter\engiconsecond\else\expandafter\engiconfirst\fi
+}
+\long\def\engicontestcolor#1color=#2\engiconstop{%
+  \if\relax\detokenize{#2}\relax\expandafter\engiconsecond\else\expandafter\engiconfirst\fi
+}
+\long\def\engicontestscale#1scale=#2\engiconstop{%
+  \if\relax\detokenize{#2}\relax\expandafter\engiconsecond\else\expandafter\engiconfirst\fi
+}
+\long\def\engiconifkv#1#2#3{%
+  \engicontestlabel#1label=\engiconstop{#2}{%
+    \engicontestcolor#1color=\engiconstop{#2}{%
+      \engicontestscale#1scale=\engiconstop{#2}{#3}%
+    }%
+  }%
+}
+\long\def\engiconparse#1{%
+  \def\engiconlabel{}%
+  \def\engiconcolor{}%
+  \def\engiconscale{1}%
+  \tikzset{engicon scope/.style={}}%
+  \engiconifkv{#1}%
+    {\pgfkeys{/tikz/engicon/.cd, #1}}%
+    {\def\engiconlabel{#1}}%
+}
+\newcommand{\engiconset}[2]{%
+  \if\relax\detokenize\expandafter{\engiconcolor}\relax
+    \def\engiconstroke{#1}%
+    \def\engiconfill{#2}%
+  \else
+    \let\engiconstroke\engiconcolor
+    \edef\engiconfill{\engiconcolor!12}%
+  \fi
+}
+
+\tikzset{  % ==========================================================================
+  % 1. CONTROL BLOCK DIAGRAM ELEMENTS
+  % ==========================================================================
+  sum junction/.pic={
+    \node[minimum width=0.85cm, minimum height=0.85cm] (-box) at (0,0) {};
+    \draw[draw=primaryBlue, fill=lightBlue, thick] (0,0) circle (0.3cm);
+    \draw[draw=primaryBlue, line width=0.6pt] (-0.21,-0.21) -- (0.21,0.21) (-0.21,0.21) -- (0.21,-0.21);
+    \node[font=\tiny\bfseries, text=primaryBlue] at (-0.47,0.14) {$+$};
+    \node[font=\tiny\bfseries, text=dangerRed] at (0.15,-0.46) {$-$};
+    \coordinate (-in) at (-0.3,0);  \coordinate (-out) at (0.3,0);
+    \coordinate (-north) at (0,0.3);  \coordinate (-south) at (0,-0.3);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  pid block/.pic={
+    \engiconparse{#1}\engiconset{primaryBlue}{lightBlue}
+    \begin{scope}[engicon scope]
+      \node[draw=\engiconstroke, fill=\engiconfill, thick, rounded corners=3pt,
+            minimum width=1.55cm, minimum height=1.0cm] (-box) at (0,0) {};
+      \node[font=\small\bfseries\sffamily, text=darkSlate] at (0,-0.05) {PID};
+      \draw[draw=accentTeal, line width=0.7pt]
+        (-0.62,0.22) -- (-0.52,0.22) -- (-0.44,0.38)
+        .. controls (-0.36,0.26) and (-0.28,0.32) .. (-0.18,0.30);
+      \coordinate (-in) at (-0.775,0);  \coordinate (-out) at (0.775,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  plant block/.pic={
+    \node[draw=darkSlate, fill=lightSlate, thick, rounded corners=3pt,
+          minimum width=1.6cm, minimum height=1.0cm] (-box) at (0,0) {};
+    \draw[draw=mechGray, line width=0.5pt, rounded corners=2pt] (-0.72,-0.42) rectangle (0.72,0.42);
+    \node[font=\small\bfseries, text=darkSlate] at (0,0) {$G(s)$};
+    \coordinate (-in) at (-0.8,0);  \coordinate (-out) at (0.8,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  saturation/.pic={
+    \node[draw=accentAmber, fill=lightAmber, thick, rounded corners=3pt,
+          minimum width=1.25cm, minimum height=1.0cm] (-box) at (0,0) {};
+    \draw[draw=mechGray, line width=0.5pt] (-0.42,0) -- (0.42,0) (0,-0.36) -- (0,0.36);
+    \draw[draw=accentAmber, line width=1.2pt] (-0.36,-0.24) -- (-0.16,-0.24) -- (0.16,0.24) -- (0.36,0.24);
+    \coordinate (-in) at (-0.625,0);  \coordinate (-out) at (0.625,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  adc dac/.pic={
+    \node[draw=primaryBlue, fill=lightBlue, thick, rounded corners=3pt,
+          minimum width=1.35cm, minimum height=1.0cm] (-box) at (0,0) {};
+    \draw[draw=primaryBlue, thick] (-0.58,-0.42) -- (0.58,0.42);
+    \draw[draw=accentTeal, line width=0.8pt]
+      (-0.48,0.16) sin (-0.36,0.28) cos (-0.24,0.16) sin (-0.12,0.04) cos (0,0.16);
+    \draw[draw=darkSlate, line width=0.8pt]
+      (0.08,-0.26) -- (0.18,-0.26) -- (0.18,-0.10) -- (0.32,-0.10) -- (0.32,-0.26) -- (0.46,-0.26);
+    \coordinate (-in) at (-0.675,0);  \coordinate (-out) at (0.675,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  gain/.pic={
+    \node[minimum width=1.0cm, minimum height=1.0cm] (-box) at (0,0) {};
+    \draw[draw=primaryBlue, fill=lightBlue, thick, line join=round]
+      (-0.4,-0.4) -- (-0.4,0.4) -- (0.45,0) -- cycle;
+    \node[font=\small, text=darkSlate] at (-0.17,0) {$K$};
+    \coordinate (-in) at (-0.4,0);  \coordinate (-out) at (0.45,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  % ==========================================================================
+  % 2. SENSORS AND FEEDBACK
+  % ==========================================================================
+  encoder/.pic={
+    \engiconparse{#1}\engiconset{accentTeal}{lightTeal}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.25cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=\engiconstroke, fill=\engiconfill, thick] (0,0) circle (0.42cm);
+      \draw[draw=\engiconstroke, fill=cardBg, line width=0.6pt] (0,0) circle (0.24cm);
+      \foreach \a in {0,30,...,330} {
+        \draw[draw=\engiconstroke, line width=0.8pt] (\a:0.27cm) -- (\a:0.39cm);
+      }
+      \fill[darkSlate] (0,0) circle (0.07cm);
+      \coordinate (-in) at (-0.42,0);  \coordinate (-out) at (0.42,0);
+      \coordinate (-mount) at (0,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  imu sensor/.pic={
+    \node[minimum width=1.3cm, minimum height=1.05cm] (-box) at (0,0) {};
+    \foreach \p in {-0.22,0,0.22} {
+      \draw[draw=mechGray, line width=1pt] (\p,0.34) -- (\p,0.46) (\p,-0.34) -- (\p,-0.46);
+      \draw[draw=mechGray, line width=1pt] (0.34,\p) -- (0.46,\p) (-0.34,\p) -- (-0.46,\p);
+    }
+    \draw[draw=accentTeal, fill=lightTeal, thick, rounded corners=2pt] (-0.34,-0.34) rectangle (0.34,0.34);
+    \draw[draw=primaryBlue, line width=0.8pt, -{Stealth[length=3pt]}] (-0.1,-0.1) -- (-0.1,0.22);
+    \draw[draw=dangerRed, line width=0.8pt, -{Stealth[length=3pt]}] (-0.1,-0.1) -- (0.22,-0.1);
+    \draw[draw=accentAmber, line width=0.8pt, -{Stealth[length=3pt]}] (-0.1,-0.1) -- (-0.25,-0.25);
+    \coordinate (-in) at (-0.46,0);  \coordinate (-out) at (0.46,0);
+    \coordinate (-mount) at (0,-0.46);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  load cell/.pic={
+    \node[minimum width=1.4cm, minimum height=1.05cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, fill=lightSlate, thick, rounded corners=2pt] (-0.45,-0.28) rectangle (0.45,0.28);
+    \draw[draw=accentTeal, line width=0.8pt]
+      (-0.25,0) -- (-0.18,0.12) -- (-0.10,-0.12) -- (-0.02,0.12) -- (0.06,-0.12) -- (0.14,0.12) -- (0.22,0);
+    \draw[draw=dangerRed, thick, -{Stealth[length=3.5pt]}] (-0.68,0) -- (-0.47,0);
+    \draw[draw=dangerRed, thick, -{Stealth[length=3.5pt]}] (0.68,0) -- (0.47,0);
+    \coordinate (-in) at (-0.68,0);  \coordinate (-out) at (0.68,0);
+    \coordinate (-mount) at (0,-0.28);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  proximity sensor/.pic={
+    \node[minimum width=1.4cm, minimum height=1.05cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, fill=lightSlate, thick, rounded corners=1.5pt] (-0.55,-0.22) rectangle (-0.05,0.22);
+    \draw[draw=accentTeal, fill=accentTeal] (-0.05,-0.16) rectangle (0.03,0.16);
+    \foreach \r in {0.18,0.32,0.46} {
+      \draw[draw=accentTeal, thick] (0.05,0) ++(-35:\r) arc (-35:35:\r);
+    }
+    \coordinate (-in) at (-0.55,0);  \coordinate (-out) at (0.51,0);
+    \coordinate (-mount) at (-0.30,-0.22);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  ultrasonic/.pic={
+    \node[minimum width=1.4cm, minimum height=1.05cm] (-box) at (0,0) {};
+    \draw[draw=accentTeal, fill=lightTeal, thick, rounded corners=1.5pt] (-0.6,-0.22) rectangle (-0.12,0.22);
+    \draw[draw=accentTeal, fill=cardBg, thick] (-0.12,0) circle (0.13cm);
+    \foreach \r in {0.26,0.4,0.54} {
+      \draw[draw=accentTeal, thick] (-0.12,0) ++(-38:\r) arc (-38:38:\r);
+    }
+    \coordinate (-in) at (-0.60,0);  \coordinate (-out) at (0.42,0);
+    \coordinate (-mount) at (-0.36,-0.22);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  % ==========================================================================
+  % 3. MOTORS AND ACTUATORS
+  % ==========================================================================
+  dc motor/.pic={
+    \engiconparse{#1}\engiconset{primaryBlue}{lightBlue}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.5cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=\engiconfill, thick] (-0.12,-0.07) rectangle (0.62,0.07);
+      \draw[draw=\engiconstroke, fill=darkSlate, line width=0.6pt] (-0.15,-0.45) rectangle (0.05,0.45);
+      \draw[draw=\engiconstroke, fill=cardBg, thick] (-0.05,0) circle (0.37cm);
+      \node[font=\small\bfseries\sffamily, text=\engiconstroke] at (-0.05,0) {M};
+      \coordinate (-shaft) at (0.62,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  servo actuator/.pic={
+    \node[minimum width=1.5cm, minimum height=1.05cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, fill=mechGray!20, thick, rounded corners=2pt] (-0.42,-0.30) rectangle (0.38,0.30);
+    \draw[draw=darkSlate, fill=lightSlate, thick] (-0.54,-0.16) rectangle (-0.42,0.16) (0.38,-0.16) rectangle (0.50,0.16);
+    \draw[draw=primaryBlue, fill=lightBlue, thick] (0.16,0.30) circle (0.15cm);
+    \fill[darkSlate] (0.16,0.30) circle (0.05cm);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  hydraulic cylinder/.pic={
+    \node[minimum width=1.65cm, minimum height=1.05cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, fill=lightSlate, thick] (-0.65,-0.25) rectangle (0.20,0.25);
+    \draw[draw=primaryBlue, fill=primaryBlue!30, thick] (-0.22,-0.23) rectangle (-0.08,0.23);
+    \draw[draw=darkSlate, fill=mechGray!30, thick] (-0.08,-0.07) rectangle (0.68,0.07);
+    \draw[draw=accentTeal, thick] (-0.50,0.25) -- (-0.50,0.38) (0.08,0.25) -- (0.08,0.38);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  inverter drive/.pic={
+    \node[draw=accentAmber, fill=lightAmber, thick, rounded corners=3pt,
+          minimum width=1.35cm, minimum height=1.0cm] (-box) at (0,0) {};
+    \draw[draw=accentAmber, thick] (-0.58,-0.42) -- (0.58,0.42);
+    \node[font=\footnotesize\bfseries, text=darkSlate] at (-0.28,0.18) {$=$};
+    \node[font=\footnotesize\bfseries, text=accentAmber] at (0.28,-0.18) {$\sim$};
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  % ==========================================================================
+  % 4. MECHANICAL SYSTEMS AND POWER TRANSMISSION
+  % ==========================================================================
+  mass block/.pic={
+    \node[minimum width=1.25cm, minimum height=1.05cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, fill=lightSlate, thick, rounded corners=2pt] (-0.48,-0.36) rectangle (0.48,0.36);
+    \node[font=\small\bfseries, text=darkSlate] at (0,0) {$m$};
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  spring/.pic={
+    \node[minimum width=1.5cm, minimum height=0.95cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, thick] (-0.68,0) -- (-0.42,0);
+    \draw[draw=primaryBlue, thick, decorate,
+          decoration={zigzag, segment length=5pt, amplitude=4.5pt}] (-0.42,0) -- (0.42,0);
+    \draw[draw=darkSlate, thick] (0.42,0) -- (0.68,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  damper/.pic={
+    \node[minimum width=1.5cm, minimum height=0.95cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, thick] (-0.68,0) -- (-0.05,0);
+    \draw[draw=accentTeal, line width=1.2pt] (-0.05,-0.16) -- (-0.05,0.16);
+    \draw[draw=darkSlate, thick] (-0.22,0.24) -- (0.24,0.24) -- (0.24,-0.24) -- (-0.22,-0.24);
+    \draw[draw=darkSlate, thick] (0.24,0) -- (0.68,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  gear pair/.pic={
+    \node[minimum width=1.5cm, minimum height=1.05cm] (-box) at (0,0) {};
+    \foreach \a in {0,36,...,324} {
+      \draw[draw=primaryBlue, line width=1.2pt] (-0.24,0.06) ++(\a:0.22cm) -- ++(\a:0.08cm);
+    }
+    \draw[draw=primaryBlue, fill=lightBlue, thick] (-0.24,0.06) circle (0.22cm);
+    \fill[darkSlate] (-0.24,0.06) circle (0.05cm);
+    \foreach \a in {15,45,...,345} {
+      \draw[draw=accentTeal, line width=1.2pt] (0.24,-0.08) ++(\a:0.28cm) -- ++(\a:0.08cm);
+    }
+    \draw[draw=accentTeal, fill=lightTeal, thick] (0.24,-0.08) circle (0.28cm);
+    \fill[darkSlate] (0.24,-0.08) circle (0.05cm);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  gear/.pic={
+    \node[minimum width=1.1cm, minimum height=1.05cm] (-box) at (0,0) {};
+    \foreach \a in {0,40,...,320} {
+      \draw[draw=mechGray, fill=mutedBg, line width=0.6pt, rotate=\a]
+        (0.28,-0.065) rectangle (0.43,0.065);
+    }
+    \draw[draw=mechGray, fill=mutedBg, thick] (0,0) circle (0.33cm);
+    \draw[draw=mechGray, fill=cardBg, line width=0.6pt] (0,0) circle (0.1cm);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  fixed wall/.pic={
+    \node[minimum width=0.7cm, minimum height=1.05cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, line width=1.3pt] (0.14,-0.42) -- (0.14,0.42);
+    \foreach \y in {-0.34,-0.20,-0.06,0.08,0.22,0.36} {
+      \draw[draw=mechGray, line width=0.7pt] (0.14,\y) -- (-0.06,\y-0.12);
+    }
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  % ==========================================================================
+  % 5. ELECTRONICS AND MICROCONTROLLERS
+  % ==========================================================================
+  opamp/.pic={
+    \node[minimum width=1.55cm, minimum height=1.2cm] (-box) at (0,0) {};
+    \draw[draw=primaryBlue, fill=lightBlue, thick, line join=round]
+      (-0.45,-0.48) -- (-0.45,0.48) -- (0.48,0) -- cycle;
+    \draw[draw=darkSlate, thick] (-0.72,0.22) -- (-0.45,0.22);
+    \draw[draw=darkSlate, thick] (-0.72,-0.22) -- (-0.45,-0.22);
+    \draw[draw=darkSlate, thick] (0.48,0) -- (0.74,0);
+    \node[font=\tiny\bfseries, text=primaryBlue] at (-0.31,0.22) {$+$};
+    \node[font=\tiny\bfseries, text=dangerRed] at (-0.31,-0.22) {$-$};
+    \coordinate (-inp) at (-0.72,0.22);
+    \coordinate (-inn) at (-0.72,-0.22);
+    \coordinate (-out) at (0.74,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  resistor/.pic={
+    \engiconparse{#1}\engiconset{accentAmber}{lightAmber}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.5cm, minimum height=0.95cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, thick] (-0.72,0) -- (-0.42,0);
+      \draw[draw=\engiconstroke, line width=1.1pt, line join=round]
+        (-0.42,0) -- (-0.35,0.16) -- (-0.21,-0.16) -- (-0.07,0.16)
+        -- (0.07,-0.16) -- (0.21,0.16) -- (0.35,-0.16) -- (0.42,0);
+      \draw[draw=darkSlate, thick] (0.42,0) -- (0.72,0);
+      \coordinate (-p1) at (-0.72,0);
+      \coordinate (-p2) at (0.72,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  capacitor/.pic={
+    \node[minimum width=1.35cm, minimum height=0.95cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, thick] (-0.65,0) -- (-0.11,0);
+    \draw[draw=primaryBlue, line width=1.5pt] (-0.11,-0.32) -- (-0.11,0.32);
+    \draw[draw=primaryBlue, line width=1.5pt] (0.11,-0.32) -- (0.11,0.32);
+    \draw[draw=darkSlate, thick] (0.11,0) -- (0.65,0);
+    \coordinate (-p1) at (-0.65,0);
+    \coordinate (-p2) at (0.65,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  mosfet/.pic={
+    \node[minimum width=1.45cm, minimum height=1.25cm] (-box) at (0,0) {};
+    \draw[draw=zoneBorder, fill=lightSlate, line width=0.6pt] (0.04,0) circle (0.48cm);
+    \draw[draw=darkSlate, thick] (-0.68,-0.18) -- (-0.22,-0.18);
+    \draw[draw=primaryBlue, line width=1.3pt] (-0.22,-0.26) -- (-0.22,0.26);
+    \draw[draw=primaryBlue, line width=1.3pt] (-0.10,0.15) -- (-0.10,0.28);
+    \draw[draw=primaryBlue, line width=1.3pt] (-0.10,-0.065) -- (-0.10,0.065);
+    \draw[draw=primaryBlue, line width=1.3pt] (-0.10,-0.28) -- (-0.10,-0.15);
+    \draw[draw=darkSlate, thick] (-0.10,0.21) -- (0.24,0.21) -- (0.24,0.58);
+    \draw[draw=darkSlate, thick] (-0.10,-0.21) -- (0.24,-0.21) -- (0.24,-0.58);
+    \draw[draw=accentTeal, line width=0.9pt, -{Stealth[length=3.5pt, width=3pt]}] (0.24,0) -- (-0.08,0);
+    \draw[draw=darkSlate, thick] (0.24,0) -- (0.24,-0.21);
+    \coordinate (-g) at (-0.68,-0.18);
+    \coordinate (-d) at (0.24,0.58);
+    \coordinate (-s) at (0.24,-0.58);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  mcu/.pic={
+    \node[minimum width=1.6cm, minimum height=1.35cm] (-box) at (0,0) {};
+    \foreach \p in {-0.28,-0.14,0,0.14,0.28} {
+      \draw[draw=mechGray, line width=1.1pt] (\p,0.40) -- (\p,0.56) (\p,-0.40) -- (\p,-0.56);
+      \draw[draw=mechGray, line width=1.1pt] (-0.42,\p) -- (-0.58,\p) (0.42,\p) -- (0.58,\p);
+    }
+    \draw[draw=darkSlate, fill=lightBlue, thick, rounded corners=2pt] (-0.42,-0.40) rectangle (0.42,0.40);
+    \draw[draw=primaryBlue, line width=0.5pt, rounded corners=1.2pt] (-0.35,-0.33) rectangle (0.35,0.33);
+    \fill[accentTeal] (-0.26,0.24) circle (0.045cm);
+    \node[font=\scriptsize\bfseries\sffamily, text=darkSlate] at (0,-0.02) {MCU};
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  % ==========================================================================
+  % 6. POWER, PROTECTION AND SWITCHING
+  % ==========================================================================
+  flyback diode/.pic={
+    \node[minimum width=1.4cm, minimum height=0.95cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, thick] (-0.68,0) -- (-0.22,0);
+    \draw[draw=primaryBlue, fill=lightBlue, thick, line join=round]
+      (-0.22,-0.24) -- (-0.22,0.24) -- (0.20,0) -- cycle;
+    \draw[draw=dangerRed, line width=1.5pt] (0.20,-0.24) -- (0.20,0.24);
+    \draw[draw=darkSlate, thick] (0.20,0) -- (0.68,0);
+    \coordinate (-a) at (-0.68,0);
+    \coordinate (-k) at (0.68,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  inductor/.pic={
+    \node[minimum width=1.5cm, minimum height=0.95cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, thick] (-0.72,0) -- (-0.48,0);
+    \draw[draw=accentTeal, line width=1.1pt]
+      (-0.48,0) arc (180:0:0.12) arc (180:0:0.12) arc (180:0:0.12) arc (180:0:0.12);
+    \draw[draw=mechGray, line width=0.9pt] (-0.44,0.20) -- (0.44,0.20);
+    \draw[draw=mechGray, line width=0.9pt] (-0.44,0.27) -- (0.44,0.27);
+    \draw[draw=darkSlate, thick] (0.48,0) -- (0.72,0);
+    \coordinate (-p1) at (-0.72,0);
+    \coordinate (-p2) at (0.72,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  power supply/.pic={
+    \node[draw=darkSlate, fill=lightSlate, thick, rounded corners=3pt,
+          minimum width=1.55cm, minimum height=1.2cm] (-box) at (0,0) {};
+    \fill[primaryBlue, rounded corners=1.5pt] (-0.68,0.28) rectangle (0.68,0.50);
+    \node[font=\tiny\bfseries\sffamily, text=cardBg] at (0,0.39) {DC PSU};
+    \draw[draw=accentAmber, fill=lightAmber, line width=0.6pt, rounded corners=1.5pt]
+      (-0.58,-0.40) rectangle (0.14,0.14);
+    \node[font=\scriptsize\bfseries\sffamily, text=darkSlate] at (-0.22,-0.13) {$+V_{CC}$};
+    \fill[dangerRed] (0.52,0.05) circle (0.06cm);
+    \node[font=\tiny\bfseries, text=dangerRed] at (0.33,0.05) {$+$};
+    \fill[darkSlate] (0.52,-0.27) circle (0.06cm);
+    \node[font=\tiny\bfseries, text=darkSlate] at (0.33,-0.27) {$-$};
+    \draw[draw=dangerRed, thick] (0.58,0.05) -- (0.90,0.05);
+    \draw[draw=darkSlate, thick] (0.58,-0.27) -- (0.90,-0.27);
+    \coordinate (-vout) at (0.90,0.05);
+    \coordinate (-gnd) at (0.90,-0.27);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  relay/.pic={
+    \node[draw=darkSlate, fill=lightSlate, thick, rounded corners=3pt,
+          minimum width=1.95cm, minimum height=1.45cm] (-box) at (0,0) {};
+    \draw[draw=primaryBlue, fill=lightBlue, thick, rounded corners=1pt]
+      (-0.66,-0.34) rectangle (-0.30,0.34);
+    \draw[draw=primaryBlue, line width=0.7pt] (-0.66,-0.22) -- (-0.30,0.22);
+    \draw[draw=darkSlate, thick] (-1.10,0.24) -- (-0.48,0.24) -- (-0.48,0.34);
+    \draw[draw=darkSlate, thick] (-1.10,-0.24) -- (-0.48,-0.24) -- (-0.48,-0.34);
+    \coordinate (-c1) at (-1.10,0.24);
+    \coordinate (-c2) at (-1.10,-0.24);
+    \draw[draw=mechGray, dashed, line width=0.7pt] (-0.30,0) -- (0.34,0.06);
+    \fill[accentTeal] (0.54,0.34) circle (0.05cm);
+    \draw[draw=darkSlate, thick] (0.54,0.34) -- (1.10,0.34);
+    \node[font=\tiny\sffamily, text=accentTeal] at (0.76,0.47) {NC};
+    \coordinate (-nc) at (1.10,0.34);
+    \fill[accentAmber] (0.54,0.04) circle (0.05cm);
+    \draw[draw=darkSlate, thick] (0.54,0.04) -- (1.10,0.04);
+    \node[font=\tiny\sffamily, text=accentAmber] at (0.76,0.17) {NO};
+    \coordinate (-no) at (1.10,0.04);
+    \fill[darkSlate] (0.20,-0.28) circle (0.055cm);
+    \draw[draw=darkSlate, thick] (0.20,-0.28) -- (1.10,-0.28);
+    \node[font=\tiny\sffamily, text=darkSlate] at (0.72,-0.42) {COM};
+    \coordinate (-com) at (1.10,-0.28);
+    \draw[draw=dangerRed, line width=1.2pt] (0.20,-0.28) -- (0.51,0.31);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  % ==========================================================================
+  % 7. ROBOTICS
+  % ==========================================================================
+  coord frame/.pic={
+    \node[minimum width=1.3cm, minimum height=1.1cm] (-box) at (0,0) {};
+    \draw[draw=dangerRed, line width=0.9pt, -{Stealth[length=3.5pt]}] (0,0) -- (0.6,0);
+    \draw[draw=safeGreen, line width=0.9pt, -{Stealth[length=3.5pt]}] (0,0) -- (0,0.5);
+    \draw[draw=primaryBlue, line width=0.9pt, -{Stealth[length=3.5pt]}] (0,0) -- (-0.32,-0.32);
+    \node[font=\scriptsize, text=dangerRed] at (0.72,-0.1) {$x$};
+    \node[font=\scriptsize, text=safeGreen] at (0.12,0.6) {$y$};
+    \node[font=\scriptsize, text=primaryBlue] at (-0.46,-0.44) {$z$};
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  revolute joint/.pic={
+    \node[minimum width=1.4cm, minimum height=1.05cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, fill=lightAmber, thick, rounded corners=1pt] (-0.68,-0.08) rectangle (-0.15,0.08);
+    \draw[draw=darkSlate, fill=lightAmber, thick, rounded corners=1pt] (0.15,-0.08) rectangle (0.68,0.08);
+    \draw[draw=darkSlate, fill=cardBg, thick] (0,0) circle (0.2cm);
+    \fill[darkSlate] (0,0) circle (0.04cm);
+    \coordinate (-in) at (-0.68,0);  \coordinate (-out) at (0.68,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  robotic arm/.pic={
+    \node[minimum width=1.75cm, minimum height=1.4cm] (-box) at (0,0) {};
+    % پایه ثابت ربات (Base & J1 Turret)
+    \draw[draw=darkSlate, fill=mechGray!35, thick, rounded corners=1pt]
+      (-0.62,-0.56) rectangle (0.04,-0.44);
+    \draw[draw=darkSlate, fill=lightSlate, thick]
+      (-0.46,-0.44) rectangle (-0.12,-0.25);
+    \draw[draw=primaryBlue, line width=0.7pt] (-0.46,-0.34) -- (-0.12,-0.34);
+    % بازوی اول (Link 1: Shoulder to Elbow)
+    \draw[draw=darkSlate, fill=lightBlue, line width=1.1pt, line cap=round]
+      (-0.29,-0.20) -- (-0.48,0.22);
+    \draw[draw=primaryBlue, line width=3.2pt, line cap=round]
+      (-0.29,-0.20) -- (-0.48,0.22);
+    \draw[draw=lightBlue, line width=1.2pt, line cap=round]
+      (-0.29,-0.20) -- (-0.48,0.22);
+    % ساعد و مچ (Link 2 & Wrist J4/J5/J6)
+    \draw[draw=primaryBlue, line width=2.6pt, line cap=round]
+      (-0.48,0.22) -- (0.14,0.34);
+    \draw[draw=lightBlue, line width=0.9pt, line cap=round]
+      (-0.48,0.22) -- (0.14,0.34);
+    % مفاصل چرخشی (Joints J2, J3, Wrist)
+    \draw[draw=darkSlate, fill=cardBg, thick] (-0.29,-0.20) circle (0.10cm);
+    \fill[accentAmber] (-0.29,-0.20) circle (0.04cm);
+    \draw[draw=darkSlate, fill=cardBg, thick] (-0.48,0.22) circle (0.09cm);
+    \fill[accentAmber] (-0.48,0.22) circle (0.035cm);
+    \draw[draw=darkSlate, fill=lightTeal, thick] (0.14,0.34) circle (0.085cm);
+    % مجری نهایی / گریپر موازی (End-Effector / Gripper)
+    \draw[draw=darkSlate, fill=mechGray!40, thick]
+      (0.22,0.27) rectangle (0.36,0.41);
+    \draw[draw=accentTeal, line width=1.2pt, line join=round]
+      (0.36,0.39) -- (0.56,0.39) -- (0.62,0.35);
+    \draw[draw=accentTeal, line width=1.2pt, line join=round]
+      (0.36,0.29) -- (0.56,0.29) -- (0.62,0.33);
+    % نقاط اتصال مرجع پایه و مجری نهایی
+    \coordinate (-base) at (-0.29,-0.56);
+    \coordinate (-ee) at (0.64,0.34);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  parallel gripper/.pic={
+    \node[minimum width=1.45cm, minimum height=1.1cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, fill=lightSlate, thick, rounded corners=1.5pt]
+      (-0.56,-0.22) rectangle (-0.06,0.22);
+    \draw[draw=primaryBlue, line width=0.7pt] (-0.44,-0.22) -- (-0.44,0.22);
+    \draw[draw=accentTeal, fill=lightTeal, thick, line join=round]
+      (-0.06,0.18) -- (0.38,0.18) -- (0.52,0.08) -- (0.34,0.08) -- (0.34,0.11) -- (-0.06,0.11) -- cycle;
+    \draw[draw=accentTeal, fill=lightTeal, thick, line join=round]
+      (-0.06,-0.18) -- (0.38,-0.18) -- (0.52,-0.08) -- (0.34,-0.08) -- (0.34,-0.11) -- (-0.06,-0.11) -- cycle;
+    \coordinate (-mount) at (-0.56,0);
+    \coordinate (-tip) at (0.52,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  mobile robot/.pic={
+    \node[minimum width=1.6cm, minimum height=1.15cm] (-box) at (0,0) {};
+    % برجک LiDAR روی شاسی
+    \draw[draw=accentTeal, fill=lightTeal, thick, rounded corners=1pt]
+      (-0.18,0.16) rectangle (0.18,0.34);
+    \draw[draw=accentTeal, line width=0.7pt] (0.18,0.25) -- (0.42,0.32) (0.18,0.25) -- (0.42,0.18);
+    % بدنه شاسی
+    \draw[draw=darkSlate, fill=lightBlue, thick, rounded corners=3pt]
+      (-0.58,-0.16) rectangle (0.58,0.16);
+    \draw[draw=primaryBlue, line width=0.8pt] (-0.46,0.04) -- (0.46,0.04);
+    % چرخ‌ها
+    \draw[draw=darkSlate, fill=mechGray!40, thick] (-0.34,-0.22) circle (0.18cm);
+    \fill[cardBg] (-0.34,-0.22) circle (0.07cm);
+    \draw[draw=darkSlate, fill=mechGray!40, thick] (0.34,-0.22) circle (0.18cm);
+    \fill[cardBg] (0.34,-0.22) circle (0.07cm);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  lidar sensor/.pic={
+    \node[minimum width=1.45cm, minimum height=1.1cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, fill=lightSlate, thick, rounded corners=2pt]
+      (-0.52,-0.28) rectangle (-0.08,0.28);
+    \draw[draw=accentTeal, fill=accentTeal!30, thick]
+      (-0.08,-0.20) rectangle (0.04,0.20);
+    \foreach \ang in {-32,-16,0,16,32} {
+      \draw[draw=dangerRed, line width=0.75pt, dashed] (0.04,0) -- ++(\ang:0.52cm);
+    }
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  coord frame 3d/.pic={
+    \node[minimum width=1.35cm, minimum height=1.2cm] (-box) at (0,0) {};
+    \coordinate (-origin) at (-0.18,-0.22);
+    % محور Z (آبی)
+    \draw[draw=primaryBlue, line width=1.2pt, -{Stealth[length=4pt, width=3.5pt]}]
+      (-0.18,-0.22) -- (-0.18,0.42) node[above, font=\tiny\bfseries\sffamily, text=primaryBlue] {$Z$};
+    % محور X (قرمز)
+    \draw[draw=dangerRed, line width=1.2pt, -{Stealth[length=4pt, width=3.5pt]}]
+      (-0.18,-0.22) -- (0.44,-0.22) node[right, font=\tiny\bfseries\sffamily, text=dangerRed] {$X$};
+    % محور Y (سبزآبی)
+    \draw[draw=accentTeal, line width=1.2pt, -{Stealth[length=4pt, width=3.5pt]}]
+      (-0.18,-0.22) -- (-0.48,-0.44) node[left, font=\tiny\bfseries\sffamily, text=accentTeal] {$Y$};
+    \fill[darkSlate] (-0.18,-0.22) circle (0.055cm);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  revolute joint 3d/.pic={
+    \node[minimum width=1.35cm, minimum height=1.15cm] (-box) at (0,0) {};
+    % محور چرخش
+    \draw[draw=mechGray, dashed, line width=0.8pt] (0,-0.46) -- (0,0.46);
+    % استوانه مفصل
+    \node[cylinder, draw=primaryBlue, fill=lightBlue, thick,
+          shape border rotate=90, minimum height=0.52cm, minimum width=0.62cm, aspect=0.32] at (0,0) {};
+    % فلش چرخش قوسی
+    \draw[draw=accentAmber, line width=1pt, -{Stealth[length=3.5pt, width=3pt]}]
+      (-0.34,0.28) arc (145:35:0.42cm and 0.16cm);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  % ==========================================================================
+  % 8. NETWORK, SECURITY AND SYSTEMS
+  % ==========================================================================
+  router/.pic={
+    \node[minimum width=1.4cm, minimum height=1.05cm] (-box) at (0,0) {};
+    \draw[draw=primaryBlue, fill=softBlue, thick, rounded corners=2pt] (-0.55,-0.2) rectangle (0.55,0.2);
+    \draw[white, line width=0.8pt, {Stealth[length=3pt]}-{Stealth[length=3pt]}] (-0.3,0) -- (0.3,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  switch l2/.pic={
+    \engiconparse{#1}\engiconset{primaryBlue}{lightBlue}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.4cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=\engiconstroke, fill=\engiconfill, thick, rounded corners=2pt] (-0.55,-0.17) rectangle (0.55,0.17);
+      \foreach \x in {-0.36,-0.12,0.12,0.36} {
+        \draw[draw=\engiconstroke, fill=cardBg, line width=0.4pt] (\x-0.07,-0.07) rectangle (\x+0.07,0.07);
+      }
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  firewall/.pic={
+    \node[minimum width=1.2cm, minimum height=1.05cm] (-box) at (0,0) {};
+    \draw[draw=dangerRed, fill=lightRed, thick, rounded corners=2pt] (-0.5,-0.35) rectangle (0.5,0.35);
+    \draw[draw=dangerRed, line width=0.4pt]
+      (-0.5,-0.117) -- (0.5,-0.117) (-0.5,0.117) -- (0.5,0.117)
+      (0,-0.35) -- (0,-0.117) (-0.25,-0.117) -- (-0.25,0.117)
+      (0.25,-0.117) -- (0.25,0.117) (0,0.117) -- (0,0.35);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  server/.pic={
+    \node[minimum width=0.9cm, minimum height=1.05cm] (-box) at (0,0) {};
+    \draw[draw=darkSlate, fill=mutedBg, thick, rounded corners=2pt] (-0.25,-0.45) rectangle (0.25,0.45);
+    \foreach \y in {0.25,0.05,-0.15} {
+      \draw[draw=mechGray, fill=cardBg, line width=0.4pt] (-0.18,\y) rectangle (0.18,\y+0.12);
+    }
+    \fill[safeGreen] (0,-0.32) circle (0.035cm);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  % ==========================================================================
+  % 9. ROS 2 ECOSYSTEM AND MIDDLEWARE
+  % ==========================================================================
+  ros2 node/.pic={
+    \node[draw=primaryBlue, fill=lightBlue, thick, rounded corners=9pt,
+          minimum width=1.7cm, minimum height=0.95cm] (-box) at (0,0) {};
+    % لوگوی ۹ نقطه‌ای (3x3) ROS 2 در سمت چپ گره
+    \foreach \ix in {-0.56,-0.44,-0.32} {
+      \foreach \iy in {-0.12,0,0.12} {
+        \fill[primaryBlue] (\ix,\iy) circle (0.032cm);
+      }
+    }
+    \draw[draw=primaryBlue!40, line width=0.5pt] (-0.21,-0.28) -- (-0.21,0.28);
+    \node[font=\scriptsize\bfseries\sffamily, text=darkSlate] at (0.24,0) {ROS 2};
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  ros2 topic/.pic={
+    \node[draw=accentTeal, fill=lightTeal, thick, rounded corners=11pt,
+          minimum width=1.7cm, minimum height=0.85cm] (-box) at (0,0) {};
+    % آیکون پاکت پیام (Pub/Sub Message)
+    \draw[draw=accentTeal, fill=cardBg, line width=0.75pt, rounded corners=1pt]
+      (-0.58,-0.13) rectangle (-0.24,0.13);
+    \draw[draw=accentTeal, line width=0.7pt]
+      (-0.58,0.13) -- (-0.41,-0.02) -- (-0.24,0.13);
+    \node[font=\tiny\bfseries\ttfamily, text=accentTeal] at (0.22,0) {/topic};
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  ros2 service/.pic={
+    \node[draw=accentAmber, fill=lightAmber, thick, rounded corners=4pt,
+          minimum width=1.7cm, minimum height=0.90cm] (-box) at (0,0) {};
+    % فلش‌های رفت و برگشت Request / Response
+    \draw[draw=primaryBlue, line width=0.95pt, -{Stealth[length=3.5pt, width=3pt]}]
+      (-0.62,0.11) -- (-0.24,0.11);
+    \draw[draw=accentAmber, line width=0.95pt, -{Stealth[length=3.5pt, width=3pt]}]
+      (-0.24,-0.11) -- (-0.62,-0.11);
+    \node[font=\tiny\bfseries\ttfamily, text=darkSlate] at (0.24,0) {SRV/ACT};
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  tf2 transform/.pic={
+    \node[draw=zoneBorder, fill=lightSlate, thick, rounded corners=4pt,
+          minimum width=1.6cm, minimum height=1.0cm] (-box) at (0,0) {};
+    % دستگاه مبدا (Parent Frame)
+    \draw[draw=primaryBlue, line width=0.9pt, ->] (-0.52,-0.28) -- (-0.52,0.02);
+    \draw[draw=dangerRed, line width=0.9pt, ->] (-0.52,-0.28) -- (-0.22,-0.28);
+    % دستگاه مقصد (Child Frame)
+    \draw[draw=primaryBlue, line width=0.9pt, ->] (0.22,0.02) -- (0.12,0.30);
+    \draw[draw=dangerRed, line width=0.9pt, ->] (0.22,0.02) -- (0.50,0.12);
+    % بردار تبدیل tf2
+    \draw[draw=accentTeal, dashed, line width=0.9pt, -{Stealth[length=3.5pt, width=3pt]}]
+      (-0.46,-0.22) to[bend left=22] (0.18,0.02);
+    \node[font=\tiny\bfseries\ttfamily, text=accentTeal] at (0.26,-0.24) {tf2};
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  urdf model/.pic={
+    \node[draw=darkSlate, fill=lightSlate, thick, rounded corners=4pt,
+          minimum width=1.55cm, minimum height=1.05cm] (-box) at (0,0) {};
+    % مکعب سه‌بعدی مش / هندسه ربات
+    \draw[draw=primaryBlue, fill=lightBlue, line width=0.8pt]
+      (-0.48,-0.12) -- (-0.22,-0.24) -- (-0.22,0.06) -- (-0.48,0.18) -- cycle;
+    \draw[draw=primaryBlue, fill=softBlue!25, line width=0.8pt]
+      (-0.22,-0.24) -- (0.04,-0.12) -- (0.04,0.18) -- (-0.22,0.06) -- cycle;
+    \draw[draw=primaryBlue, fill=cardBg, line width=0.8pt]
+      (-0.48,0.18) -- (-0.22,0.30) -- (0.04,0.18) -- (-0.22,0.06) -- cycle;
+    \node[font=\tiny\bfseries\ttfamily, text=darkSlate] at (0.38,0.04) {URDF};
+    \node[font=\tiny\ttfamily, text=mechGray] at (0.38,-0.16) {Xacro};
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  }
+}
+\endinput

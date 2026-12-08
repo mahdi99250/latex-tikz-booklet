@@ -1,0 +1,190 @@
+% ============================================================================
+% styles.tex  --  semantic palette, connector styles, zones, badges, cards
+% OWNS all package/library loading for TikZ + tcolorbox, so it MUST be
+% \input BEFORE xepersian (xepersian is always the last package).
+% Order in main.tex:  geometry, amsmath, amssymb  ->  \input{styles}
+%                     ->  \input{icons}  ->  xepersian  ->  fonts
+% ============================================================================
+
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{
+  positioning, shapes.geometric, shapes.misc, arrows.meta, calc,
+  decorations.pathmorphing, decorations.markings, angles, quotes, matrix,
+  fit, backgrounds, shadows
+}
+
+% ============================================================================
+% 1. SEMANTIC COLOR PALETTE
+% ============================================================================
+% blue: control blocks, processors, command signals, network gear
+\definecolor{primaryBlue}{HTML}{1D4ED8}
+\definecolor{softBlue}{HTML}{3B82F6}
+\definecolor{lightBlue}{HTML}{EFF6FF}
+% teal: sensors, feedback path, communication
+\definecolor{accentTeal}{HTML}{0F766E}
+\definecolor{softTeal}{HTML}{14B8A6}
+\definecolor{lightTeal}{HTML}{F0FDFA}
+% amber: drives, passive elements, saturation, power, robot links
+\definecolor{accentAmber}{HTML}{B45309}
+\definecolor{softAmber}{HTML}{F59E0B}
+\definecolor{lightAmber}{HTML}{FFFBEB}
+% red: positive supply, protection, force, danger, firewall
+\definecolor{dangerRed}{HTML}{B91C1C}
+\definecolor{softRed}{HTML}{EF4444}
+\definecolor{lightRed}{HTML}{FEF2F2}
+% green: safe / OK / status LEDs / y-axis            (added in v2.2)
+\definecolor{safeGreen}{HTML}{15803D}
+\definecolor{softGreen}{HTML}{22C55E}
+\definecolor{lightGreen}{HTML}{F0FDF4}
+% purple: tunnels, VPN, encrypted links, middleware, Gazebo (added in v2.2)
+\definecolor{tunnelPurple}{HTML}{6D28D9}
+\definecolor{accentPurple}{HTML}{6D28D9}
+\definecolor{softPurple}{HTML}{8B5CF6}
+\definecolor{lightPurple}{HTML}{F5F3FF}
+% neutral / mechanical: bodies, shafts, frames, backgrounds
+\definecolor{darkSlate}{HTML}{1E293B}
+\definecolor{mechGray}{HTML}{475569}
+\definecolor{zoneBorder}{HTML}{94A3B8}
+\definecolor{mutedBg}{HTML}{F1F5F9}
+\definecolor{lightSlate}{HTML}{F8FAFC}
+\definecolor{cardBg}{HTML}{FFFFFF}
+
+% ============================================================================
+% 2. CONNECTORS, WIRES, MECHANICS
+% ============================================================================
+\tikzset{
+  >=Stealth,
+  node distance=1.4cm and 1.6cm,
+  % --- signal and control ---
+  solid link/.style={draw=darkSlate, thick, -{Stealth[length=5pt, width=4pt]}},
+  feedback link/.style={draw=accentTeal, thick, -{Stealth[length=5pt, width=4pt]}},
+  dashed link/.style={draw=mechGray, thick, dashed, -{Stealth[length=5pt, width=4pt]}},
+  bus link/.style={draw=primaryBlue, thick, double, double distance=1.4pt,
+                   -{Stealth[length=5.5pt, width=4.5pt]}},
+  wave link/.style={draw=accentTeal, thick,
+                    decorate, decoration={snake, amplitude=1.4pt, segment length=5.5pt}},
+  data link/.style={draw=accentTeal, thick, dashed,
+                    -{Stealth[length=5pt, width=4pt]}},            % v2.2
+  tunnel link/.style={draw=tunnelPurple, line width=1.6pt,
+                      -{Stealth[length=6pt, width=5pt]}},          % v2.2
+  % --- ROS 2 middleware communication ---
+  topic link/.style={draw=accentTeal, line width=1.1pt, -{Stealth[length=5pt, width=4pt]}},
+  service link/.style={draw=accentAmber, line width=1pt, dashed,
+                       {Stealth[length=4.5pt, width=3.5pt]}-{Stealth[length=4.5pt, width=3.5pt]}},
+  tf link/.style={draw=accentPurple, line width=1pt, densely dotted,
+                  -{Stealth[length=4.5pt, width=3.5pt]}},
+  % --- circuit and power wiring ---
+  vcc wire/.style={draw=dangerRed, line width=1.1pt},
+  gnd wire/.style={draw=darkSlate, line width=1.1pt},
+  signal wire/.style={draw=darkSlate, thick},
+  junction dot/.style={circle, fill=darkSlate, inner sep=1.3pt, outer sep=0pt},
+  power dot/.style={circle, fill=dangerRed, inner sep=1.3pt, outer sep=0pt},
+  % --- mechanics, kinematics and force ---
+  mech link/.style={draw=darkSlate, line width=1.6pt},
+  kinematic link/.style={draw=primaryBlue, line width=2.4pt, line cap=round},
+  force arrow/.style={draw=dangerRed, line width=1.2pt,
+                      -{Stealth[length=6pt, width=4.5pt]}},
+  angle arc/.style={draw=accentAmber, line width=0.9pt,
+                    -{Stealth[length=4pt, width=3pt]}}
+}
+
+% ============================================================================
+% 3. ZONES, BADGES, LABELS
+% ============================================================================
+\tikzset{
+  zone box/.style={draw=zoneBorder, dashed, thick, rounded corners=5pt,
+                   fill=lightSlate, fill opacity=0.55, inner sep=12pt},
+  zone blue/.style={draw=softBlue, dashed, thick, rounded corners=5pt,
+                    fill=lightBlue, fill opacity=0.45, inner sep=12pt},
+  zone teal/.style={draw=softTeal, dashed, thick, rounded corners=5pt,
+                    fill=lightTeal, fill opacity=0.45, inner sep=12pt},
+  zone amber/.style={draw=softAmber, dashed, thick, rounded corners=5pt,
+                     fill=lightAmber, fill opacity=0.45, inner sep=12pt},
+  zone red/.style={draw=softRed, dashed, thick, rounded corners=5pt,
+                   fill=lightRed, fill opacity=0.45, inner sep=12pt},
+  zone green/.style={draw=softGreen, dashed, thick, rounded corners=5pt,
+                     fill=lightGreen, fill opacity=0.45, inner sep=12pt},   % v2.2
+  zone purple/.style={draw=softPurple, dashed, thick, rounded corners=5pt,
+                      fill=lightPurple, fill opacity=0.45, inner sep=12pt}, % v2.2
+  zone badge/.style={font=\tiny\bfseries\sffamily, text=cardBg,
+                     rounded corners=2.5pt, inner xsep=6pt, inner ysep=2.5pt},
+  badge blue/.style={zone badge, fill=primaryBlue},
+  badge teal/.style={zone badge, fill=accentTeal},
+  badge amber/.style={zone badge, fill=accentAmber},
+  badge red/.style={zone badge, fill=dangerRed},
+  badge green/.style={zone badge, fill=safeGreen},
+  badge purple/.style={zone badge, fill=tunnelPurple},
+  badge dark/.style={zone badge, fill=darkSlate},
+  sig label/.style={font=\tiny\sffamily, text=darkSlate, inner sep=2pt},
+  ros label/.style={font=\tiny\ttfamily, text=accentTeal,
+                    fill=cardBg, fill opacity=0.92, text opacity=1,
+                    inner sep=1.5pt, rounded corners=1.5pt},
+  pin label/.style={font=\tiny\ttfamily, text=mechGray, inner sep=1.5pt},
+  val label/.style={font=\scriptsize\sffamily, text=darkSlate,
+                    fill=cardBg, fill opacity=0.9, text opacity=1,
+                    inner sep=1.5pt, rounded corners=1.5pt}
+}
+
+% ============================================================================
+% 4. tcolorbox CARDS
+% ============================================================================
+\newtcolorbox{diagramcard}[2][]{
+  enhanced, colback=cardBg, colframe=zoneBorder, boxrule=0.7pt, arc=4pt,
+  title={#2}, coltitle=darkSlate, colbacktitle=lightBlue,
+  fonttitle=\small\bfseries\sffamily,
+  toptitle=4pt, bottomtitle=4pt, lefttitle=8pt, righttitle=8pt,
+  top=8pt, bottom=8pt, left=8pt, right=8pt, #1
+}
+\newtcolorbox{subcard}[2][]{
+  enhanced, colback=cardBg, colframe=zoneBorder!70, boxrule=0.5pt, arc=3pt,
+  title={#2}, coltitle=cardBg, colbacktitle=primaryBlue,
+  fonttitle=\scriptsize\bfseries\sffamily, halign title=center,
+  toptitle=2.5pt, bottomtitle=2.5pt,
+  top=6pt, bottom=6pt, left=4pt, right=4pt, #1
+}
+\newtcolorbox{engnote}[1][]{
+  enhanced, colback=lightSlate, colframe=zoneBorder,
+  borderline west={2.5pt}{0pt}{accentTeal},
+  boxrule=0.4pt, arc=2.5pt, top=5pt, bottom=5pt, left=8pt, right=8pt,
+  fontupper=\small, #1
+}
+\NewTColorBox{endiagramcard}{ O{} m }{
+  enhanced, colback=cardBg, colframe=zoneBorder, boxrule=0.7pt, arc=4pt,
+  title={\ifdefined\lr\lr{#2}\else#2\fi}, coltitle=darkSlate, colbacktitle=lightBlue,
+  fonttitle=\small\bfseries\sffamily,
+  toptitle=4pt, bottomtitle=4pt, lefttitle=8pt, righttitle=8pt,
+  top=8pt, bottom=8pt, left=8pt, right=8pt, #1
+}
+\newtcolorbox{ensubcard}[2][]{
+  enhanced, colback=cardBg, colframe=zoneBorder!70, boxrule=0.5pt, arc=3pt,
+  title={\ifdefined\lr\lr{#2}\else#2\fi}, coltitle=cardBg, colbacktitle=primaryBlue,
+  fonttitle=\scriptsize\bfseries\sffamily, halign title=center,
+  toptitle=2.5pt, bottomtitle=2.5pt,
+  top=6pt, bottom=6pt, left=4pt, right=4pt, #1
+}
+
+% ============================================================================
+% 5. WIRE JUMPS (semi-circular bridge for intersecting electrical wires)
+% ============================================================================
+\tikzset{
+  wire jump/.style={
+    to path={
+      let \p1=(\tikztostart), \p2=(\tikztotarget),
+          \n1={atan2(\y2-\y1,\x2-\x1)} in
+      (\tikztostart)
+      -- ($0.5*(\p1)+0.5*(\p2)+(\n1+180:#1)$)
+      arc[start angle=\n1+180, delta angle=-180, radius=#1]
+      -- (\tikztotarget) \tikztonodes
+    }
+  },
+  wire jump/.default=3.5pt
+}
+\newcommand{\wirejump}[4][signal wire]{%
+  \draw[#1] let \p1=(#2), \p2=(#4), \p3=(#3),
+                \n1={atan2(\y2-\y1,\x2-\x1)} in
+    (#2) -- ($(\p3)+(\n1+180:3.5pt)$)
+    arc[start angle=\n1+180, delta angle=-180, radius=3.5pt]
+    -- (#4);%
+}
+\endinput
