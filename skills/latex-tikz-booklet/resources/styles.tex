@@ -154,17 +154,18 @@
 % ============================================================================
 % 4. tcolorbox CARDS
 % ============================================================================
+\providecommand{\cardtitlefamily}{\ifdefined\persiansffamily\persiansffamily\else\sffamily\fi}
 \newtcolorbox{diagramcard}[2][]{
   enhanced, colback=cardBg, colframe=zoneBorder, boxrule=0.7pt, arc=4pt,
   title={#2}, coltitle=darkSlate, colbacktitle=lightBlue,
-  fonttitle=\small\bfseries\sffamily,
+  fonttitle=\small\bfseries\cardtitlefamily,
   toptitle=4pt, bottomtitle=4pt, lefttitle=8pt, righttitle=8pt,
   top=8pt, bottom=8pt, left=8pt, right=8pt, #1
 }
 \newtcolorbox{subcard}[2][]{
   enhanced, colback=cardBg, colframe=zoneBorder!70, boxrule=0.5pt, arc=3pt,
   title={#2}, coltitle=cardBg, colbacktitle=primaryBlue,
-  fonttitle=\scriptsize\bfseries\sffamily, halign title=center,
+  fonttitle=\scriptsize\bfseries\cardtitlefamily, halign title=center,
   toptitle=2.5pt, bottomtitle=2.5pt,
   top=6pt, bottom=6pt, left=4pt, right=4pt, #1
 }
