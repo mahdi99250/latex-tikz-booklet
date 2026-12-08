@@ -383,4 +383,13 @@
     \filldraw[#4] (0,0) circle (#3);
   \end{scope}%
 }
+
+% ============================================================================
+% 8. SECTION-CUT, BROKEN-EDGE & VIRTUAL-TOOTH HELPERS (added in v2.7)
+% ============================================================================
+\tikzset{
+  cut line/.style={draw=darkSlate, dash pattern=on 9pt off 2.5pt on 1.8pt off 2.5pt, line width=0.95pt},
+  break edge/.style={draw=darkSlate, thick, decorate, decoration={random steps, segment length=3.5pt, amplitude=1.2pt}},
+  virtual tooth/.style={draw=tunnelPurple, densely dashed, fill=lightPurple, fill opacity=0.45, line width=0.75pt}
+}
 \endinput
