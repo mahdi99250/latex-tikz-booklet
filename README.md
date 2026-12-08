@@ -1,6 +1,11 @@
-# Bilingual Engineering Notes Agent (LaTeX + TikZ v2.6)
+# Bilingual Engineering Notes Agent (LaTeX + TikZ v2.7)
 
-An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v2.6.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v2.7.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+
+## What's New in v2.7
+- **Section-Cut, Broken-Edge & Virtual-Tooth Helpers (`styles.tex`):** Added `cut line` (cutting planes `A-A`, `B-B`), `break edge` (wavy broken cylinder/shaft ends), and `virtual tooth` (Tredgold back-cone virtual teeth).
+- **Solid Opaque 3D Body & Back-Face Culling Rule (`AGENT_RULES.md`, `latex-tikz-builder.md`, `SKILL.md`):** Prohibits transparent wireframes (`fill opacity < 1`) on solid 3D mechanical bodies and mandates 3-layer opaque construction (shaded core body + front-half teeth $\theta \in [-90^\circ, +90^\circ]$ only + front rim/web/hub/shaft).
+- **External Orthographic Dimensioning, Staggered Arcs & Hard PNG Rejection Checklist:** Reserves interior pitch cones/sectors strictly for angle arcs (staggered by $\Delta r \ge 0.45\text{cm}$), projects all linear dimensions externally via `ext line`/`dim line`/`val label`, mandates separate hatched walls around clear central bores, and enforces a strict high-zoom PNG rejection gate before reporting.
 
 ## What's New in v2.6
 - **`xepersian` & Persian Card Title Shaping (`styles.tex` + docs):** Replaced undefined `\textpersian{...}` references with `\rl{...}` and added `\cardtitlefamily` (`\persiansffamily`) to `diagramcard` and `subcard` so Persian card titles render with properly connected glyphs.
@@ -34,7 +39,7 @@ An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`lat
 - **Automated Log + PNG Visual QA Loop:** Runs `./build.sh` (`latexmk` + `pdftoppm -r 100 -png`), inspects logs for errors/`Overfull \hbox`, and visually reviews rendered PNGs via `read_file` up to 5 rounds.
 
 ## Components
-- `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v2.6.
+- `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v2.7.
 - `skills/latex-tikz-booklet/SKILL.md` — Skill entry point and workflow guardrails.
-- `skills/latex-tikz-booklet/resources/` — Verified v2.6 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`, `tests/test-v25-gearbox.tex`).
-- `plugin.json` — Plugin manifest (v2.6.0).
+- `skills/latex-tikz-booklet/resources/` — Verified v2.7 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`, `tests/test-v25-gearbox.tex`).
+- `plugin.json` — Plugin manifest (v2.7.0).
