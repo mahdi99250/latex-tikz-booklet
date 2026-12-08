@@ -1,6 +1,14 @@
-# Bilingual Engineering Notes Agent (LaTeX + TikZ v2.5)
+# Bilingual Engineering Notes Agent (LaTeX + TikZ v2.6)
 
-An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v2.5.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v2.6.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+
+## What's New in v2.6
+- **`xepersian` & Persian Card Title Shaping (`styles.tex` + docs):** Replaced undefined `\textpersian{...}` references with `\rl{...}` and added `\cardtitlefamily` (`\persiansffamily`) to `diagramcard` and `subcard` so Persian card titles render with properly connected glyphs.
+- **Unified Build & Test Paths (`build.sh` + `tests/`):** Added `TEXINPUTS` root resolution and `latexmk`/`pdftoppm` availability checks in `build.sh`, kept all PDF/PNG outputs strictly inside `out/`, and normalized `tests/*.tex` to root-relative `\input` paths.
+- **Dynamic Catalog Row Spacing (`build_catalog.py`):** Added `label_lines()` greedy word-wrap estimation so tall multi-line icon labels (e.g. `angular contact bearing`) never overlap the next row.
+- **Robust `engicon` Key-Value Parser & Full-Library Support (`icons.tex`):** Replaced the fragile delimited macro parser with an `expl3` `\regex_match:nVTF` parser (matching only leading `label=`, `color=`, or `scale=`) and rolled out `label=`/`scale=` support across all 81 `.pic` icons.
+- **Pin Completeness & Gearbox/Planetary Geometry Fixes (`icons.tex` + `diagrams/`):** Added missing `(-top)`/`(-bottom)` pins on 5 bearings and `revolute joint 3d`, corrected `internal ring gear` `(-pinionCenter)`, fixed `planetary gearset` tooth count/phasing ($N_R=26$) and `planetary gearset 3d` painter Z-order, resolved housing/bearing/seal clearances and `OMS/lmss` BOM legend font warning in `diagrams/gearbox_assembly.tex`, and updated `diagrams/planetary_gearbox_3d.tex` to assemblable $N_S=12, N_P=9, N_R=30$ with complete 3D flank extrusion.
+- **Helper Robustness & Docs Sync (`styles.tex` + `AGENT_RULES.md`):** Added `jump pos` positioning key to `wire jump`, made `\drawIsoCylinder` independent of `z_start`/`z_end` argument order, and synchronized `AGENT_RULES.md`, `latex-tikz-builder.md`, and `README.md`.
 
 ## What's New in v2.5
 - **Cast-Iron Palette, Section Hatching & BOM Balloons (`styles.tex`):** Added `castIron`/`softIron`/`lightIron`, `iso iron`, `hatch steel`, `hatch hub`, `hatch housing`, and `bom balloon` callout styles.
@@ -26,7 +34,7 @@ An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`lat
 - **Automated Log + PNG Visual QA Loop:** Runs `./build.sh` (`latexmk` + `pdftoppm -r 100 -png`), inspects logs for errors/`Overfull \hbox`, and visually reviews rendered PNGs via `read_file` up to 5 rounds.
 
 ## Components
-- `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v2.5.
+- `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v2.6.
 - `skills/latex-tikz-booklet/SKILL.md` — Skill entry point and workflow guardrails.
-- `skills/latex-tikz-booklet/resources/` — Verified v2.5 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`, `tests/test-v25-gearbox.tex`).
-- `plugin.json` — Plugin manifest (v2.5.0).
+- `skills/latex-tikz-booklet/resources/` — Verified v2.6 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`, `tests/test-v25-gearbox.tex`).
+- `plugin.json` — Plugin manifest (v2.6.0).

@@ -1,7 +1,7 @@
 ---
 name: latex-tikz-booklet
 description: >-
-  Bilingual Engineering Notes Agent (v2.5): builds Persian/English XeLaTeX
+  Bilingual Engineering Notes Agent (v2.6): builds Persian/English XeLaTeX
   lecture notes and pure-TikZ 2D/3D vector diagrams using the strict 3-layer
   architecture (styles.tex, single-file 81-icon icons.tex, main.tex +
   diagrams/*.tex), expanded material palettes (including castIron), section
@@ -12,7 +12,7 @@ description: >-
   loops.
 ---
 
-# LaTeX & TikZ Booklet Architect (v2.5)
+# LaTeX & TikZ Booklet Architect (v2.6)
 
 Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and composite circuit/control/mechatronics/network diagrams to the bundled `latex-tikz-builder` subagent.
 
@@ -24,7 +24,7 @@ Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and co
 ## Bundled Starter Kit (`./resources/`)
 When a workspace does not yet contain a `LaTeX/` (or existing `latex/`) folder, seed it from `./resources/`:
 - `.gitignore` (excludes transient TeX build artifacts)
-- `AGENT_RULES.md` (v2.5 rules, Git rollback protocol, 3D rules, gearbox assembly composition, and changelog)
+- `AGENT_RULES.md` (v2.6 rules, Git rollback protocol, 3D rules, gearbox assembly composition, and changelog)
 - `styles.tex` (packages including `tikz-3dplot`, TikZ libraries `patterns`, `3d`, `shadings`, 13 semantic + material palettes including `castIron`, section hatching & `bom balloon` callouts, connectors, machine design styles, parametric involute gear macros, 3D & isometric extrusion styles + `\drawIsoCylinder`, zones, badges, `tcolorbox` cards)
 - `icons.tex` (single-file master library with 81 verified 2D/3D `\pic` icons across 12 categories, including shafts, keys, seals, bearings, gears & planetary gearsets)
 - `diagrams/gearbox_assembly.tex` & `diagrams/planetary_gearbox_3d.tex` (reusable full-width gearbox assembly and 2D/3D planetary gearset templates)
