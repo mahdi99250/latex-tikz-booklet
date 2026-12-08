@@ -2,6 +2,16 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
+ROOT="$PWD"
+export TEXINPUTS="$ROOT:${TEXINPUTS:-}"
+
+for cmd in latexmk pdftoppm; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Missing required tool: $cmd" >&2
+    echo "Install on Debian/Ubuntu: sudo apt install latexmk poppler-utils texlive-xetex texlive-lang-arabic" >&2
+    exit 1
+  fi
+done
 
 ENGINE="${1:-xelatex}"
 TARGET="${2:-main.tex}"
@@ -22,7 +32,6 @@ BASENAME="$(basename "$TARGET" .tex)"
 latexmk "$ENGINE_FLAG" -synctex=1 -interaction=nonstopmode -file-line-error -outdir=out "$TARGET"
 
 if [ -f "out/${BASENAME}.pdf" ]; then
-  cp "out/${BASENAME}.pdf" "./${BASENAME}.pdf"
   rm -f out/"${BASENAME}"-*.png
   pdftoppm -r 100 -png "out/${BASENAME}.pdf" "out/${BASENAME}"
 fi
