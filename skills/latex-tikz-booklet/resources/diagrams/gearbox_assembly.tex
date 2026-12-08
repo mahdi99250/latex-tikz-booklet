@@ -4,9 +4,9 @@
 \begin{latin}\centering
 \begin{tikzpicture}[scale=0.98, every node/.style={transform shape}]
   % --- 1. Cast-iron housing walls (upper, lower, left & right bearing bores) ---
-  \fill[lightIron] (-3.55,-2.35) rectangle (3.55,2.35);
+  \fill[lightIron] (-3.55,-2.75) rectangle (3.55,2.35);
   % Oil bath reservoir at bottom
-  \fill[lightCyan, opacity=0.65] (-3.15,-2.05) rectangle (3.15,-1.32);
+  \fill[lightCyan, opacity=0.65] (-3.15,-2.45) rectangle (3.15,-1.32);
   \draw[draw=aeroCyan, dashed, line width=0.65pt] (-3.15,-1.32) -- (3.15,-1.32);
   \node[font=\tiny\sffamily, text=aeroCyan] at (1.85,-1.72) {Oil Bath (ISO VG 220)};
   % Inner housing cavity
@@ -15,20 +15,31 @@
   \draw[draw=castIron, fill=lightIron, thick] (-3.55,2.05) rectangle (3.55,2.35);
   \fill[hatch housing] (-3.55,2.05) rectangle (3.55,2.35);
   \draw[draw=castIron, thick] (-3.55,2.05) rectangle (3.55,2.35);
-  \draw[draw=castIron, fill=lightIron, thick] (-3.55,-2.35) rectangle (3.55,-2.05);
-  \fill[hatch housing] (-3.55,-2.35) rectangle (3.55,-2.05);
-  \draw[draw=castIron, thick] (-3.55,-2.35) rectangle (3.55,-2.05);
+  \draw[draw=castIron, fill=lightIron, thick] (-3.55,-2.75) rectangle (3.55,-2.45);
+  \fill[hatch housing] (-3.55,-2.75) rectangle (3.55,-2.45);
+  \draw[draw=castIron, thick] (-3.55,-2.75) rectangle (3.55,-2.45);
   % Left & right vertical housing walls with bearing bore cutouts
   \foreach \wx in {-3.55, 3.15} {
     \draw[draw=castIron, fill=lightIron, thick] (\wx,1.52) rectangle (\wx+0.40,2.05);
     \fill[hatch housing] (\wx,1.52) rectangle (\wx+0.40,2.05);
     \draw[draw=castIron, thick] (\wx,1.52) rectangle (\wx+0.40,2.05);
-    \draw[draw=castIron, fill=lightIron, thick] (\wx,-0.52) rectangle (\wx+0.40,0.48);
-    \fill[hatch housing] (\wx,-0.52) rectangle (\wx+0.40,0.48);
-    \draw[draw=castIron, thick] (\wx,-0.52) rectangle (\wx+0.40,0.48);
-    \draw[draw=castIron, fill=lightIron, thick] (\wx,-2.05) rectangle (\wx+0.40,-1.52);
-    \fill[hatch housing] (\wx,-2.05) rectangle (\wx+0.40,-1.52);
-    \draw[draw=castIron, thick] (\wx,-2.05) rectangle (\wx+0.40,-1.52);
+    \draw[draw=castIron, fill=lightIron, thick] (\wx,-0.48) rectangle (\wx+0.40,0.48);
+    \fill[hatch housing] (\wx,-0.48) rectangle (\wx+0.40,0.48);
+    \draw[draw=castIron, thick] (\wx,-0.48) rectangle (\wx+0.40,0.48);
+    \draw[draw=castIron, fill=lightIron, thick] (\wx,-2.45) rectangle (\wx+0.40,-1.52);
+    \fill[hatch housing] (\wx,-2.45) rectangle (\wx+0.40,-1.52);
+    \draw[draw=castIron, thick] (\wx,-2.45) rectangle (\wx+0.40,-1.52);
+  }
+  % Cast-iron end caps outside walls around input & output oil seals
+  \foreach \yLo/\yHi in {0.45/0.81, 1.19/1.55} {
+    \draw[draw=castIron, fill=lightIron, thick] (-3.92,\yLo) rectangle (-3.55,\yHi);
+    \fill[hatch housing] (-3.92,\yLo) rectangle (-3.55,\yHi);
+    \draw[draw=castIron, thick] (-3.92,\yLo) rectangle (-3.55,\yHi);
+  }
+  \foreach \yLo/\yHi in {-1.55/-1.19, -0.81/-0.45} {
+    \draw[draw=castIron, fill=lightIron, thick] (3.55,\yLo) rectangle (3.92,\yHi);
+    \fill[hatch housing] (3.55,\yLo) rectangle (3.92,\yHi);
+    \draw[draw=castIron, thick] (3.55,\yLo) rectangle (3.92,\yHi);
   }
 
   % --- 2. Input Shaft (Top, y = 1.00) ---
@@ -131,17 +142,17 @@
   \node[bom balloon] (BOM7) at (2.40, 2.75) {7};
   \draw[callout dot] (BOM7.south) -- (2.40, 2.20);
 
-  \node[bom balloon] (BOM8) at (-3.35, -2.85) {8};
+  \node[bom balloon] (BOM8) at (-3.35, -3.25) {8};
   \draw[callout dot] (BOM8.north) -- (-3.35, -1.50);
-  \node[bom balloon] (BOM9) at (-0.05, -2.85) {9};
-  \draw[callout dot] (BOM9.north) -- (-0.05, -2.28);
-  \node[bom balloon] (BOM10) at (3.69, -2.85) {10};
+  \node[bom balloon] (BOM9) at (-0.05, -3.25) {9};
+  \draw[callout dot] (BOM9.north) -- (-0.05, -2.20);
+  \node[bom balloon] (BOM10) at (3.69, -3.25) {10};
   \draw[callout dot] (BOM10.north) -- (3.69, -1.32);
 
   % --- 5. Compact BOM Legend Strip ---
-  \node[font=\tiny\sffamily, text=darkSlate, anchor=north, align=center] at (0,-3.20)
-    {\textbf{BOM:} \textcircled{1} Woodruff Key \;\textbar\; \textcircled{2} Input Oil Seal \;\textcircled{3} Deep-Groove Ball Bearing \;\textcircled{4} Stepped Input Shaft \;\textcircled{5} Pinion + Parallel Key \\
-     \textcircled{6} Retaining Ring \;\textcircled{7} Cast-Iron Housing \;\textcircled{8} Tapered Roller Bearing \;\textcircled{9} Driven Gear \;\textcircled{10} Output Oil Seal};
+  \node[font=\tiny\sffamily, text=darkSlate, anchor=north, align=center] at (0,-3.60)
+    {\textbf{BOM:} \textbf{1}~Woodruff Key \quad \textbf{2}~Input Oil Seal \quad \textbf{3}~Deep-Groove Ball Bearing \quad \textbf{4}~Stepped Input Shaft \quad \textbf{5}~Pinion + Parallel Key \\
+     \textbf{6}~Retaining Ring \quad \textbf{7}~Cast-Iron Housing \quad \textbf{8}~Tapered Roller Bearing \quad \textbf{9}~Driven Gear \quad \textbf{10}~Output Oil Seal};
 \end{tikzpicture}
 \end{latin}
 \end{endiagramcard}
