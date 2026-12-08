@@ -1192,25 +1192,25 @@
     \engiconparse{#1}
     \begin{scope}[engicon scope]
       \node[minimum width=1.55cm, minimum height=1.55cm] (-box) at (0,0) {};
-      % Outer Ring Gear (R)
+      % Outer Ring Gear (R): N_R = N_S + 2*N_P = 10 + 16 = 26, rp_R = 0.468
       \fill[lightIron] (0,0) circle (0.68cm);
       \draw[draw=castIron, thick] (0,0) circle (0.68cm);
-      \fill[cardBg] (0,0) circle (0.55cm);
-      \foreach \k in {0,...,19} {
-        \begin{scope}[rotate={\k*18}]
+      \fill[cardBg] (0,0) circle (0.513cm);
+      \foreach \k in {0,...,25} {
+        \begin{scope}[rotate={\k*360/26}]
           \draw[draw=castIron, fill=lightSteel, line width=0.45pt]
-            (-0.036,0.555) -- (-0.022,0.48) -- (0.022,0.48) -- (0.036,0.555) -- cycle;
+            (-0.034,0.513) -- (-0.020,0.432) -- (0.020,0.432) -- (0.034,0.513) -- cycle;
         \end{scope}
       }
-      \draw[pitch circle] (0,0) circle (0.52cm);
+      \draw[pitch circle] (0,0) circle (0.468cm);
       % Central Sun Gear (S)
       \drawInvoluteSector{0.036}{10}{20}{90}{-5}{4}{draw=primaryBlue, fill=lightBlue, line width=0.5pt}
       \draw[pitch circle] (0,0) circle (0.18cm);
       \draw[draw=darkSlate, fill=cardBg, line width=0.55pt] (0,0) circle (0.065cm);
-      % 3 Planet Gears (P) at 90, 210, 330 deg (rp_planet = 0.144, orbit = 0.324)
+      % 3 Planet Gears (P) at 90, 210, 330 deg (rp_planet = 0.144, orbit = 0.324, theta0 = 22.5)
       \foreach \ang in {90,210,330} {
         \begin{scope}[shift={(\ang:0.324)}]
-          \drawInvoluteSector{0.036}{8}{20}{0}{-4}{3}{draw=brassGold, fill=lightBrass, line width=0.45pt}
+          \drawInvoluteSector{0.036}{8}{20}{22.5}{-4}{3}{draw=brassGold, fill=lightBrass, line width=0.45pt}
           \draw[pitch circle] (0,0) circle (0.144cm);
           \draw[draw=brassGold, fill=cardBg, line width=0.5pt] (0,0) circle (0.05cm);
         \end{scope}
@@ -1229,7 +1229,7 @@
     \begin{scope}[engicon scope]
       \node[minimum width=1.75cm, minimum height=1.65cm] (-box) at (0,0) {};
       \begin{scope}[iso view, shift={(-0.10,-0.04,0)}]
-        % 1. Rear internal ring gear cylinder (z=0.38 -> z=0.06, 270 deg cutaway or full rear ring)
+        % 1. Rear internal ring gear cylinder (z=0.38 -> z=0.06, 270 deg cutaway)
         \begin{scope}[canvas is xy plane at z=0.38]
           \filldraw[iso iron, line width=0.75pt]
             (0,0.64) arc[start angle=90, end angle=360, radius=0.64cm]
@@ -1243,17 +1243,7 @@
           -- ({0.64*cos(320)}, {0.64*sin(320)}, 0.38)
           -- plot[domain=0:1, samples=12, variable=\u]
              ({0.64*cos(320 - 185*\u)}, {0.64*sin(320 - 185*\u)}, 0.38) -- cycle;
-        % 2. 3 Shaded Planet gears & brass pins (z=0.14 -> z=-0.04)
-        \foreach \ang in {90,210,330} {
-          \begin{scope}[shift={({0.35*cos(\ang)}, {0.35*sin(\ang)}, 0)}]
-            \drawIsoCylinder{-0.04}{0.14}{0.15}{iso brass}
-            \begin{scope}[canvas is xy plane at z=-0.04]
-              \draw[draw=brassGold, fill=lightBrass, line width=0.55pt] (0,0) circle (0.15cm);
-              \filldraw[draw=darkSlate, fill=cardBg, line width=0.5pt] (0,0) circle (0.05cm);
-            \end{scope}
-          \end{scope}
-        }
-        % 3. Front Ring cutaway face (z=0.06)
+        % 2. Front Ring cutaway face (z=0.06) + cut faces (drawn before planets at z=-0.04)
         \begin{scope}[canvas is xy plane at z=0.06]
           \filldraw[iso side face, line width=0.8pt]
             (0,0.64) arc[start angle=90, end angle=360, radius=0.64cm]
@@ -1263,14 +1253,26 @@
           (0,0.50,0.06) -- (0,0.64,0.06) -- (0,0.64,0.38) -- (0,0.50,0.38) -- cycle;
         \filldraw[draw=castIron, fill=lightIron, thick]
           (0.50,0,0.06) -- (0.64,0,0.06) -- (0.64,0,0.38) -- (0.50,0,0.38) -- cycle;
+        % 3. 3 Shaded Planet gears & brass pins (z=0.14 -> z=-0.04)
+        \foreach \ang in {90,210,330} {
+          \begin{scope}[shift={({0.35*cos(\ang)}, {0.35*sin(\ang)}, 0)}]
+            \drawIsoCylinder{-0.04}{0.14}{0.15}{iso brass}
+            \begin{scope}[canvas is xy plane at z=-0.04]
+              \draw[draw=brassGold, fill=lightBrass, line width=0.55pt] (0,0) circle (0.15cm);
+              \filldraw[draw=darkSlate, fill=cardBg, line width=0.5pt] (0,0) circle (0.05cm);
+            \end{scope}
+          \end{scope}
+        }
         % 4. Front Carrier Y-spider (z=-0.06)
         \draw[draw=accentTeal, line width=2.2pt, line cap=round]
           (0,0,-0.06) -- ({0.35*cos(90)}, {0.35*sin(90)}, -0.06)
           (0,0,-0.06) -- ({0.35*cos(210)}, {0.35*sin(210)}, -0.06)
           (0,0,-0.06) -- ({0.35*cos(330)}, {0.35*sin(330)}, -0.06);
-        \foreach \ang in {90,210,330} {
-          \fill[accentTeal] ({0.35*cos(\ang)}, {0.35*sin(\ang)}, -0.06) circle (0.045cm);
-        }
+        \begin{scope}[canvas is xy plane at z=-0.06]
+          \foreach \ang in {90,210,330} {
+            \fill[accentTeal] ({0.35*cos(\ang)}, {0.35*sin(\ang)}) circle (0.045cm);
+          }
+        \end{scope}
         % 5. Central Sun gear shaft protruding forward (z=-0.24 -> z=0.02)
         \drawIsoCylinder{-0.24}{-0.04}{0.14}{iso curved blue}
         \begin{scope}[canvas is xy plane at z=-0.24]
