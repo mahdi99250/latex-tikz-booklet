@@ -24,6 +24,7 @@
 %   flyback diode (-a -k), power supply (-vout -gnd),
 %   relay (-c1 -c2 -nc -no -com), robotic arm (-base -ee),
 %   parallel gripper (-mount -tip), coord frame 3d (-origin),
+%   revolute joint 3d (-top -bottom),
 %   gears (spur gear side, helical gear rh/lh, herringbone gear:
 %   -shaftL -shaftR -meshTop -meshBot; bevel gear side, bevel gear 3d:
 %   -shaft -apex -meshTop -meshBot; worm screw: -shaftL -shaftR -mesh;
@@ -690,9 +691,12 @@
       % استوانه مفصل
       \node[cylinder, draw=primaryBlue, fill=lightBlue, thick,
             shape border rotate=90, minimum height=0.52cm, minimum width=0.62cm, aspect=0.32] at (0,0) {};
+      \draw[draw=mechGray, dashed, line width=0.8pt] (0,0.30) -- (0,0.46) (0,-0.46) -- (0,-0.30);
       % فلش چرخش قوسی
       \draw[draw=accentAmber, line width=1pt, -{Stealth[length=3.5pt, width=3pt]}]
         (-0.34,0.28) arc (145:35:0.42cm and 0.16cm);
+      \coordinate (-top) at (0,0.46);
+      \coordinate (-bottom) at (0,-0.46);
     \end{scope}
     \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
   },
@@ -1177,7 +1181,7 @@
       \draw[pitch circle] (0,0) circle (0.42cm);
       \draw[center line] (-0.70,0) -- (0.70,0) (0,-0.70) -- (0,0.70);
       \coordinate (-ringCenter) at (0,0);
-      \coordinate (-pinionCenter) at (0,0);
+      \coordinate (-pinionCenter) at (0.21,0); % suggested center for a pinion with r_p = r_p_ring/2
       \coordinate (-left) at (-0.64,0);
       \coordinate (-right) at (0.64,0);
       \coordinate (-mesh) at (0.42,0);
@@ -1362,6 +1366,8 @@
       \draw[center line] (-0.54,0) -- (0.54,0);
       \coordinate (-left) at (-0.36,0);
       \coordinate (-right) at (0.36,0);
+      \coordinate (-top) at (0,0.64);
+      \coordinate (-bottom) at (0,-0.64);
     \end{scope}
     \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
   },
@@ -1390,6 +1396,8 @@
       \draw[center line] (-0.54,0) -- (0.54,0);
       \coordinate (-left) at (-0.36,0);
       \coordinate (-right) at (0.36,0);
+      \coordinate (-top) at (0,0.64);
+      \coordinate (-bottom) at (0,-0.64);
     \end{scope}
     \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
   },
@@ -1419,6 +1427,8 @@
       \draw[center line] (-0.56,0) -- (0.56,0);
       \coordinate (-left) at (-0.38,0);
       \coordinate (-right) at (0.38,0);
+      \coordinate (-top) at (0,0.64);
+      \coordinate (-bottom) at (0,-0.64);
     \end{scope}
     \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
   },
@@ -1441,6 +1451,8 @@
       \draw[center line] (-0.52,0) -- (0.52,0);
       \coordinate (-left) at (-0.34,0);
       \coordinate (-right) at (0.34,0);
+      \coordinate (-top) at (0,0.64);
+      \coordinate (-bottom) at (0,-0.64);
     \end{scope}
     \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
   },
@@ -1455,6 +1467,8 @@
       \draw[center line] (-0.42,0) -- (0.42,0);
       \coordinate (-left) at (-0.22,0);
       \coordinate (-right) at (0.22,0);
+      \coordinate (-top) at (0,0.52);
+      \coordinate (-bottom) at (0,-0.52);
     \end{scope}
     \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
   },

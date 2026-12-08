@@ -86,7 +86,7 @@ LaTeX/
   - مفصل دورانی (`revolute joint`): `(-in)`، `(-out)`
   - بازوی رباتیک (`robotic arm`): `(-base)`، `(-ee)`
   - گریپر موازی (`parallel gripper`): `(-mount)`، `(-tip)`
-  - دستگاه مختصات سه‌بعدی (`coord frame 3d`): `(-origin)`
+  - دستگاه مختصات سه‌بعدی (`coord frame 3d`): `(-origin)`؛ مفصل دورانی سه‌بعدی (`revolute joint 3d`): `(-top)`، `(-bottom)`
   - چرخدنده‌ها و گیربکس‌ها (`spur gear side`، `helical gear rh`، `helical gear lh`، `herringbone gear`، `spur gear 3d`): `(-shaftL)`، `(-shaftR)`، `(-meshTop)`، `(-meshBot)`؛ (`bevel gear side`، `bevel gear 3d`): `(-shaft)`، `(-apex)`، `(-meshTop)`، `(-meshBot)`؛ (`worm screw`): `(-shaftL)`، `(-shaftR)`، `(-mesh)`؛ (`rack and pinion`): `(-shaft)`، `(-left)`، `(-right)`، `(-mesh)`؛ (`internal gear`، `internal ring gear`): `(-ringCenter)`، `(-pinionCenter)`، `(-left)`، `(-right)`، `(-mesh)`؛ (`worm and wheel`): `(-shaftL)`، `(-shaftR)`، `(-wheelCenter)`، `(-mesh)`؛ (`planetary gearset`، `planetary gearset 3d`): `(-sun)`، `(-carrier)`، `(-ring)`؛ (`gearbox assembly`): `(-in)`، `(-out)`
   - یاتاقان‌های غلتشی دوبعدی و سه‌بعدی (`ball bearing`، `angular contact bearing`، `cylindrical roller bearing`، `tapered roller bearing`، `thrust ball bearing`، `bearing symbol`، `self aligning ball bearing`، `double row ball bearing`، `ball bearing 3d`، `spherical roller bearing`، `needle roller bearing`، `thrust roller bearing`، `roller bearing 3d`): `(-left)`، `(-right)`، `(-top)`، `(-bottom)`
   - اجزای شفت، خار و آب‌بند (`stepped shaft`): `(-left)`، `(-right)`، `(-seatL)`، `(-seatM)`، `(-seatR)`؛ (`parallel key`، `woodruff key`): `(-in)`، `(-out)`؛ (`splined shaft`، `retaining ring`، `oil seal`): `(-left)`، `(-right)`
