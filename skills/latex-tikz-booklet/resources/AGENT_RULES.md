@@ -16,7 +16,7 @@ If an older `AGENT_RULES*.md` exists in the workspace, read it, merge this docum
 1. Check if `LaTeX/` (or the workspace root) is inside a Git repository (`git rev-parse --is-inside-work-tree`). If not, initialize one inside `LaTeX/` (`git init`).
 2. Ensure `.gitignore` excludes transient TeX build artifacts (`*.aux`, `*.log`, `*.synctex.gz`, `*.fls`, `*.fdb_latexmk`, `*.toc`, `*.out`).
 3. Create a clean baseline snapshot commit and tag (`pre-v...`) **before** modifying any file:
-   `git add -A && git commit -m "chore: baseline snapshot before <upgrade>" --allow-empty && git tag -f pre-v2.4-backup`
+   `git add -A && git commit -m "chore: baseline snapshot before <upgrade>" --allow-empty && git tag -f pre-v<NEXT>-backup`
 4. Commit verified changes after build + PNG QA pass, and **ALWAYS** print the exact `git reset --hard <tag>` rollback command in the report.
 
 ---
@@ -24,16 +24,23 @@ If an older `AGENT_RULES*.md` exists in the workspace, read it, merge this docum
 ## 1. File Architecture (strict 3 layers)
 ```
 LaTeX/
+├── .gitignore
 ├── AGENT_RULES.md   ← this file
 ├── styles.tex       ← packages + TikZ libraries, palette, link styles, zones, badges, cards
 ├── icons.tex        ← MASTER ICON LIBRARY: every icon, all categories, one file
 ├── main.tex         ← document setup, text, assembled diagrams
 ├── diagrams/        ← large composite diagrams, one file each (\input from main.tex)
-├── tests/test-icon.tex
+│   ├── gearbox_assembly.tex
+│   └── planetary_gearbox_3d.tex
+├── tests/
+│   ├── test-icon.tex
+│   ├── test-3d-bearings-gears.tex
+│   └── test-v25-gearbox.tex
+├── build_catalog.py
 ├── build.sh
 └── out/             ← PDF and PNG output
 ```
-- **`styles.tex`** owns ALL `\usepackage{tikz}`, `\usepackage[most]{tcolorbox}` and `\usetikzlibrary{...}` lines, the semantic palette, connector styles, zone/badge/label styles and the `tcolorbox` card environments (`diagramcard`, `subcard`, `engnote`).
+- **`styles.tex`** owns ALL `\usepackage{tikz}`, `\usepackage[most]{tcolorbox}` and `\usetikzlibrary{...}` lines, the semantic palette, connector styles, zone/badge/label styles and the `tcolorbox` card environments (`diagramcard`, `subcard`, `endiagramcard`, `ensubcard`, `engnote`).
 - **`icons.tex`** is the single master icon library. Its header holds usage, anchor conventions, editing rules and the REGISTRY (category : icons). It needs `styles.tex` loaded first. Never create a second icon file.
 - **`main.tex`** holds text and high-level topology. No monolithic TikZ inside it; big diagrams go in `diagrams/`.
 
@@ -42,7 +49,7 @@ LaTeX/
 2. `\input{styles}`
 3. `\input{icons}`
 4. `xepersian` (only when Persian text is present), as the **absolute last package**
-5. Fonts (`\settextfont`, `\setlatintextfont`, `\setmonofont`), after fontspec/xepersian is loaded
+5. Fonts (`\settextfont`, `\setpersiansansfont`, `\setlatintextfont`, `\setsansfont`, `\setmonofont`), after fontspec/xepersian is loaded
 
 Starter files `styles.tex` and `icons.tex` (81 verified icons) are provided. Read them before changing anything and never rewrite them from scratch.
 
@@ -52,8 +59,8 @@ Starter files `styles.tex` and `icons.tex` (81 verified icons) are provided. Rea
 - Define icons only as `\tikzset{ <icon name>/.pic={ ... } }` inside the matching category section of `icons.tex`.
 - **Never leave a blank line inside the big `\tikzset{...}`.** A blank line becomes a `\par` token, which silently breaks the key that follows it (error `I do not know the key '/tikz/pics/...'`). Separate sections with `%` comment lines only.
 - Every pic has an anchor node `(-box)` and a caption below it, with a 3pt gap:
-  `\node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};`
-  The caption comes from `#1`; an empty `{name={}}` means no label.
+  `\node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};`
+  Positional `{Caption}` is used unless the argument starts with `label=`, `color=`, or `scale=` (empty `{}` or `{label=}` means no label). In the `pgfkeys` interface (`/tikz/engicon/.cd`), `label=` and `scale=` work on all 81 icons, while `color=` restyles only `pid block`, `encoder`, `dc motor`, `resistor` (stroke only), and `switch l2` (ignored on other icons).
 - The box fits the visible body of the icon. Icons with pins also define **named pin coordinates**, and connectors attach to the pins, not to the box edge:
   control blocks `(-in) (-out)` (sum junction also `-north -south`), resistor/capacitor/inductor `(-p1) (-p2)`, opamp `(-inp) (-inn) (-out)`, mosfet `(-g) (-d) (-s)`, flyback diode `(-a) (-k)`, power supply `(-vout) (-gnd)`, relay `(-c1) (-c2) (-nc) (-no) (-com)`, motors `(-shaft)`, revolute joint `(-in) (-out)`, robotic arm `(-base) (-ee)`, parallel gripper `(-mount) (-tip)`, coord frame 3d `(-origin)`, revolute joint 3d `(-top) (-bottom)`, gear icons `(-shaftL) (-shaftR) (-shaft) (-meshTop) (-meshBot) (-apex) (-mesh) (-left) (-right) (-ringCenter) (-pinionCenter) (-wheelCenter) (-sun) (-carrier) (-ring) (-in) (-out)`, rolling-element bearings (2D & 3D) `(-left) (-right) (-top) (-bottom)`, shaft & key elements `(-left) (-right) (-seatL) (-seatM) (-seatR) (-in) (-out)`.
 - Keep local coordinates centered on `(0,0)`; use only palette names from `styles.tex`, never raw color mixes like `blue!70!black` for icon identity (tints like `mechGray!20` are fine).
@@ -84,8 +91,8 @@ Still to add when a note needs them (same category sections): tf block, differen
 - No global magic coordinates. The first node of a diagram may sit at `(0,0)`; every other pic is placed relative to an existing `-box` using the `positioning` library (and `anchor=center`, see section 2).
 - Group nodes with `fit` + `backgrounds` (`\begin{scope}[on background layer]`) using the `zone box|blue|teal|amber|red|green|purple` styles, with a colored `badge ...` header on the top edge. Never calculate rectangle corners by hand.
 - Prefer orthogonal paths (`-|`, `|-`) or smooth curves (`to[out=..., in=...]`); put labels with `midway`/`sloped` and the `sig label` / `val label` / `pin label` styles so text never collides with lines.
-- When electrical wires must cross without connecting, use the `wire jump` style (`\draw[signal wire] (A) to[wire jump] (B);`) or `\wirejump[style]{A}{X}{B}` from `styles.tex` to draw a small semi-circular bridge at the intersection.
-- **Mathematical Involute Rule (mandatory):** NEVER approximate involute gear teeth with piecewise straight lines or hand-guessed Bezier curves that kink at the pitch circle. Whenever drawing tooth nomenclature, meshing, interference, pressure line, approach/recess angles, or backlash diagrams, ALWAYS use `\drawInvoluteTooth` or `\drawInvoluteSector` from `styles.tex` so the convex involute is computed parametrically from $r_b = r_p \cos\phi$ with smooth root fillets.
+- When electrical wires must cross without connecting, use the `wire jump` style (`\draw[signal wire] (A) to[wire jump] (B);`, optionally with `jump pos=<t>` for off-center crossings) or `\wirejump[style]{A}{X}{B}` from `styles.tex` to draw a small semi-circular bridge at the intersection.
+- **Mathematical Involute Rule (mandatory):** NEVER approximate external spur or helical gear teeth with piecewise straight lines or hand-guessed Bezier curves that kink at the pitch circle. Whenever drawing external tooth nomenclature, meshing, interference, pressure line, approach/recess angles, or backlash diagrams, ALWAYS use `\drawInvoluteTooth` or `\drawInvoluteSector` from `styles.tex` so the convex involute is computed parametrically from $r_b = r_p \cos\phi$ with smooth root fillets. Racks are straight-flanked by definition, and internal ring teeth or the `gear`/`gear pair` schematic symbols may use simplified trapezoids at icon scale.
 
 ### 3.1 3D & Isometric Illustration Rules
 - **Tool Selection:** Use `iso view` (2.5D extrusion) for 3D mechanical parts (gears, stepped shafts, cutaway bearings, planetary sets) and `tikz-3dplot` (`\tdplotsetmaincoords{theta}{phi}`) for 3D DH kinematic frames, joints, and rotated assemblies.
@@ -102,14 +109,14 @@ Still to add when a note needs them (same category sections): tf block, differen
 - **Connector & label styles:** `solid link`, `feedback link` (teal), `dashed link`, `bus link`, `wave link`, `data link`, `tunnel link`, `topic link`, `service link`, `tf link`, `vcc wire`, `gnd wire`, `signal wire`, `junction dot`, `power dot`, `mech link`, `kinematic link`, `force arrow`, `angle arc`, `ros label`.
 - **Machine Design styles & involute macros (`styles.tex`):** `center line`, `pitch circle`, `base circle`, `addendum circle`, `dedendum circle`, `clearance circle`, `pressure line`, `dim line`, `ext line`, `rot arrow`, `hatch ring`, `hatch ring alt`, `hatch steel`, `hatch hub`, `hatch housing`, `bom balloon`, plus `invdeg`, `\drawInvoluteTooth`, and `\drawInvoluteSector`.
 - **3D & isometric extrusion styles (`styles.tex`):** `iso view`, `axon view`, `iso front face`, `iso top face`, `iso side face`, `iso curved blue`, `iso curved amber`, `iso curved teal`, `iso steel`, `iso brass`, `iso iron`, `iso copper`, `iso cyan`, `iso indigo`, `hidden edge`, `callout line`, `callout dot`, `axis x`, `axis y`, `axis z`, `rot arc 3d`, and `\drawIsoCylinder{z_start}{z_end}{radius}{style}`.
-- **Cards:** wrap full-width diagrams in `diagramcard`, grid items in `subcard`, equations and notes in `engnote`.
+- **Cards:** wrap full-width diagrams in `diagramcard` (Persian titles) or `endiagramcard` (English titles), grid items in `subcard` (Persian titles) or `ensubcard` (English titles), and equations and notes in `engnote`.
 - Never hard-code colors in `main.tex`, `diagrams/*.tex` or `icons.tex`; add a semantic name to `styles.tex` instead.
 
 ---
 
 ## 5. Bilingual Persian + English (`xepersian`) Safety
 1. `xepersian` is the **absolute last package** (section 1).
-2. **Font detection first:** run `fc-list :lang=fa family` in the terminal, pick installed fonts (Vazirmatn, XB Niloofar, Nazanin, DejaVu Sans, ...), and set `\settextfont`, `\setlatintextfont`, `\setmonofont` only with installed fonts so `xelatex` never fails with a missing-font error. If a command is undefined, use the fontspec equivalent.
+2. **Font detection first:** run `fc-list :lang=fa family` in the terminal, pick installed fonts (Vazirmatn, XB Niloofar, Nazanin, DejaVu Sans, ...), and set `\settextfont`, `\setpersiansansfont`, `\setlatintextfont`, `\setsansfont`, and `\setmonofont` only with installed fonts so `xelatex` never fails with a missing-font error. If a command is undefined, use the fontspec equivalent.
 3. Body, headings and technical explanations are Persian (RTL).
 4. Wrap EVERY `tikzpicture` in `\begin{latin} ... \end{latin}`.
 5. English card titles MUST use `endiagramcard` and `ensubcard` instead of manual `\lr{...}`: `\begin{endiagramcard}{Closed-Loop Control}`, `\begin{ensubcard}{Control Blocks}` (they automatically wrap the title in `\lr{...}` when `xepersian` is loaded, so parentheses, colons and symbols like `G(s)` or `N:1` are not inverted). Use `diagramcard` and `subcard` only for Persian titles.
@@ -118,7 +125,7 @@ Still to add when a note needs them (same category sections): tf block, differen
 
 ## 6. Compile and Verify
 - Persian/bilingual: `xelatex -synctex=1 -interaction=nonstopmode -file-line-error main.tex`. English-only or heavy vector documents may use `lualatex` with the same flags. Put `% !TEX program = xelatex` (or `lualatex`) as the first line of `main.tex`.
-- `build.sh [xelatex|lualatex]` runs the engine through `latexmk`, writes to `out/`, and converts every page with `pdftoppm -r 100 -png`.
+- `./build.sh [xelatex|lualatex] [target.tex]` (e.g., `./build.sh xelatex tests/test-v25-gearbox.tex`) runs the engine through `latexmk`, writes PDF/PNG outputs to `out/`, and converts every page with `pdftoppm -r 100 -png`.
 - Read the log and fix every `Undefined control sequence`, `Package pgf Error`, `pgfkeys ... do not know the key`, missing-font error and severe `Overfull \hbox` until the build is clean.
 - **Always inspect the PNG yourself**: overlapping text, clipped lines, labels outside boxes, mirrored arrows, wrong parentheses. Fix with structural changes (`node distance`, `inner sep`, anchors), never with coordinate hacks.
 - Test a single new icon in `tests/test-icon.tex` (`\documentclass[tikz]{standalone}`, same libraries) before using it in a note.
