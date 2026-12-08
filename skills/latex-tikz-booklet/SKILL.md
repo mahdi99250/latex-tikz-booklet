@@ -1,16 +1,18 @@
 ---
 name: latex-tikz-booklet
 description: >-
-  Bilingual Engineering Notes Agent (v2.4): builds Persian/English XeLaTeX
+  Bilingual Engineering Notes Agent (v2.5): builds Persian/English XeLaTeX
   lecture notes and pure-TikZ 2D/3D vector diagrams using the strict 3-layer
-  architecture (styles.tex, single-file 71-icon icons.tex, main.tex +
-  diagrams/*.tex), expanded material palettes & 3D extrusion engine
-  (tikz-3dplot, iso view, \drawIsoCylinder), parametric involute gear engine,
-  Git checkpoint/rollback safety, pin-accurate routing, xepersian RTL/LTR
-  isolation, and automated compile + PNG visual QA loops.
+  architecture (styles.tex, single-file 81-icon icons.tex, main.tex +
+  diagrams/*.tex), expanded material palettes (including castIron), section
+  hatching & BOM callouts, 3D extrusion engine (tikz-3dplot, iso view,
+  \drawIsoCylinder), planetary & single-stage gearbox assembly templates,
+  parametric involute gear engine, Git checkpoint/rollback safety, pin-accurate
+  routing, xepersian RTL/LTR isolation, and automated compile + PNG visual QA
+  loops.
 ---
 
-# LaTeX & TikZ Booklet Architect (v2.4)
+# LaTeX & TikZ Booklet Architect (v2.5)
 
 Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and composite circuit/control/mechatronics/network diagrams to the bundled `latex-tikz-builder` subagent.
 
@@ -22,13 +24,13 @@ Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and co
 ## Bundled Starter Kit (`./resources/`)
 When a workspace does not yet contain a `LaTeX/` (or existing `latex/`) folder, seed it from `./resources/`:
 - `.gitignore` (excludes transient TeX build artifacts)
-- `AGENT_RULES.md` (v2.4 rules, Git rollback protocol, 3D rules, and changelog)
-- `styles.tex` (packages including `tikz-3dplot`, TikZ libraries `patterns`, `3d`, `shadings`, 12 semantic + material palettes, connectors, machine design styles, parametric involute gear macros, 3D & isometric extrusion styles + `\drawIsoCylinder`, zones, badges, `tcolorbox` cards)
-- `icons.tex` (single-file master library with 71 verified 2D/3D `\pic` icons across 11 categories)
+- `AGENT_RULES.md` (v2.5 rules, Git rollback protocol, 3D rules, gearbox assembly composition, and changelog)
+- `styles.tex` (packages including `tikz-3dplot`, TikZ libraries `patterns`, `3d`, `shadings`, 13 semantic + material palettes including `castIron`, section hatching & `bom balloon` callouts, connectors, machine design styles, parametric involute gear macros, 3D & isometric extrusion styles + `\drawIsoCylinder`, zones, badges, `tcolorbox` cards)
+- `icons.tex` (single-file master library with 81 verified 2D/3D `\pic` icons across 12 categories, including shafts, keys, seals, bearings, gears & planetary gearsets)
+- `diagrams/gearbox_assembly.tex` & `diagrams/planetary_gearbox_3d.tex` (reusable full-width gearbox assembly and 2D/3D planetary gearset templates)
 - `build_catalog.py` (auto-generates `catalog_grid.tex` from `icons.tex` using `ensubcard`)
 - `build.sh` (`latexmk` + `pdftoppm -r 100 -png`)
-- `tests/test-icon.tex` (standalone single-icon test harness)
-- `tests/test-3d-bearings-gears.tex` (standalone showcase for 2D/3D bearings, gears, and material palettes)
+- `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`, and `tests/test-v25-gearbox.tex` (standalone verification harnesses)
 
 ## Execution Workflow
 1. Invoke `invoke_subagent` with `TypeName: "latex-tikz-builder"` and `Workspace: "inherit"`.

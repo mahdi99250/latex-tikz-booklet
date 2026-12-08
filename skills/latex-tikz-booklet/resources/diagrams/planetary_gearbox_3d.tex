@@ -1,0 +1,96 @@
+% Reusable Diagram: 2D Kinematic & 3D Isometric Planetary Gearbox Comparison (v2.5)
+% Enforces Painter's algorithm and N <= 20 / samples=12 budget for 3D involutes.
+\begin{endiagramcard}{Planetary Gearbox: 2D Kinematic Schematic vs. 3D Isometric Extrusion}
+\begin{latin}\centering
+\begin{tikzpicture}
+  % === LEFT PANEL: 2D KINEMATIC & INVOLUTE PLANETARY GEARSET ===
+  \begin{scope}[shift={(-3.75, 0)}]
+    \node[font=\small\bfseries\sffamily, text=darkSlate] at (0, 2.45)
+      {A. 2D Kinematic Planetary Gearset};
+    % Outer Ring Gear (R): N_R = N_S + 2*N_P = 12 + 16 = 28, m=0.105 -> rp_R=1.47
+    \fill[lightIron] (0,0) circle (1.98cm);
+    \draw[draw=castIron, thick] (0,0) circle (1.98cm);
+    \fill[cardBg] (0,0) circle (1.60cm);
+    \foreach \k in {0,...,27} {
+      \begin{scope}[rotate={\k*12.857 + 6.428}]
+        \draw[draw=castIron, fill=lightSteel, line width=0.5pt]
+          (-0.070,1.605) -- (-0.044,1.37) -- (0.044,1.37) -- (0.070,1.605) -- cycle;
+      \end{scope}
+    }
+    \draw[pitch circle] (0,0) circle (1.47cm);
+    % Central Sun Gear (S): N=12, m=0.105 -> rp=0.63 (space at 90 deg)
+    \drawInvoluteSector{0.105}{12}{20}{75}{-6}{5}{draw=primaryBlue, fill=lightBlue, thick}
+    \draw[pitch circle] (0,0) circle (0.63cm);
+    \draw[draw=darkSlate, fill=cardBg, thick] (0,0) circle (0.20cm);
+    % 3 Planet Gears (P) at 90, 210, 330 deg (N=8, m=0.105 -> rp=0.42, orbit=1.05)
+    \foreach \ang in {90,210,330} {
+      \begin{scope}[shift={(\ang:1.05)}]
+        \drawInvoluteSector{0.105}{8}{20}{0}{-4}{3}{draw=brassGold, fill=lightBrass, thick}
+        \draw[pitch circle] (0,0) circle (0.42cm);
+        \draw[draw=brassGold, fill=cardBg, thick] (0,0) circle (0.14cm);
+      \end{scope}
+      \draw[draw=accentTeal, line width=1.6pt] (0,0) -- (\ang:1.05);
+      \fill[accentTeal] (\ang:1.05) circle (0.06cm);
+    }
+    \draw[draw=accentTeal, dashed, line width=0.8pt] (0,0) circle (1.05cm);
+    \draw[rot arrow] (0.45,0.22) arc[start angle=25, end angle=155, radius=0.48cm];
+    % Callouts
+    \node[sig label, text=primaryBlue, fill=cardBg] (LS) at (-1.85, -2.15) {Sun Gear ($S$)};
+    \draw[callout dot] (LS.north) -- (-0.28, -0.25);
+    \node[sig label, text=brassGold, fill=cardBg] (LP) at (1.85, 2.00) {Planet Gear ($P$)};
+    \draw[callout dot] (LP.south west) -- (0.35, 1.25);
+    \node[sig label, text=accentTeal, fill=cardBg] (LC) at (0.0, -2.30) {Carrier ($C$)};
+    \draw[callout dot] (LC.north) -- (0.0, -1.05);
+    \node[sig label, text=castIron, fill=cardBg] (LR) at (-1.95, 1.95) {Ring Gear ($R$)};
+    \draw[callout dot] (LR.south east) -- (-1.30, 1.30);
+  \end{scope}
+
+  % === RIGHT PANEL: 3D ISOMETRIC PLANETARY + KEYED INVOLUTE SPUR GEAR ===
+  \begin{scope}[shift={(3.25, 0)}]
+    \node[font=\small\bfseries\sffamily, text=darkSlate] at (0.60, 2.45)
+      {B. 3D Isometric Planetary \& Keyed Spur Gear};
+    % Left: 3D planetary cutaway
+    \begin{scope}[shift={(-0.75, 0.25)}]
+      \pic[scale=1.45] (PG3D) at (0,0) {planetary gearset 3d={}};
+    \end{scope}
+    \node[sig label, text=darkSlate] at (-0.75, -1.55) {3D Planetary Cutaway};
+
+    % Right: 3D keyed involute spur gear on stepped shaft
+    \begin{scope}[shift={(2.25, 0.15)}, iso view, scale=1.22]
+      % Rear stepped shaft (z=0.35..0.95)
+      \drawIsoCylinder{0.35}{0.95}{0.18}{iso steel}
+      % Rear involute face (z=0.35, N=12 <= 20)
+      \begin{scope}[canvas is xy plane at z=0.35]
+        \drawInvoluteSector{0.095}{12}{20}{0}{-6}{5}{draw=steelBlue, fill=lightSteel, line width=0.8pt}
+      \end{scope}
+      % Visible extruded tooth flanks
+      \foreach \k in {-2,-1,0,1,2,3,4,5} {
+        \pgfmathsetmacro{\aOne}{\k*30 - 5.2}
+        \pgfmathsetmacro{\aTwo}{\k*30 + 5.2}
+        \draw[iso curved blue, line width=0.6pt]
+          ({0.665*cos(\aOne)}, {0.665*sin(\aOne)}, 0.35)
+          -- ({0.665*cos(\aOne)}, {0.665*sin(\aOne)}, 0)
+          -- ({0.665*cos(\aTwo)}, {0.665*sin(\aTwo)}, 0)
+          -- ({0.665*cos(\aTwo)}, {0.665*sin(\aTwo)}, 0.35) -- cycle;
+      }
+      % Front involute face (z=0)
+      \begin{scope}[canvas is xy plane at z=0]
+        \drawInvoluteSector{0.095}{12}{20}{0}{-6}{5}{draw=primaryBlue, fill=lightBlue, line width=0.95pt}
+      \end{scope}
+      % Front stepped shaft + parallel key
+      \drawIsoCylinder{-0.55}{0}{0.18}{iso steel}
+      \filldraw[iso brass, line width=0.6pt]
+        (-0.04,0.17,-0.45) -- (0.04,0.17,-0.45) -- (0.04,0.23,-0.45) -- (-0.04,0.23,-0.45) -- cycle;
+      \filldraw[iso brass, line width=0.6pt]
+        (0.04,0.17,-0.45) -- (0.04,0.17,-0.02) -- (0.04,0.23,-0.02) -- (0.04,0.23,-0.45) -- cycle;
+      \filldraw[iso brass, line width=0.6pt]
+        (-0.04,0.23,-0.45) -- (0.04,0.23,-0.45) -- (0.04,0.23,-0.02) -- (-0.04,0.23,-0.02) -- cycle;
+      \draw[axis z] (0,0,-0.60) -- (0,0,-1.05) node[below left, font=\tiny\sffamily] {$z$};
+    \end{scope}
+    \node[sig label, text=brassGold] (PK) at (2.15, 1.35) {Parallel Key};
+    \draw[callout dot] (PK.south) -- (2.00, 0.25);
+    \node[sig label, text=darkSlate] at (2.20, -1.55) {3D Keyed Involute Gear ($N=12$)};
+  \end{scope}
+\end{tikzpicture}
+\end{latin}
+\end{endiagramcard}

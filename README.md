@@ -1,6 +1,11 @@
-# Bilingual Engineering Notes Agent (LaTeX + TikZ v2.4)
+# Bilingual Engineering Notes Agent (LaTeX + TikZ v2.5)
 
-An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v2.4.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v2.5.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+
+## What's New in v2.5
+- **Cast-Iron Palette, Section Hatching & BOM Balloons (`styles.tex`):** Added `castIron`/`softIron`/`lightIron`, `iso iron`, `hatch steel`, `hatch hub`, `hatch housing`, and `bom balloon` callout styles.
+- **10 New Shaft, Key, Seal & Planetary Gearbox Icons (`icons.tex`):** Added `internal ring gear`, `planetary gearset`, `planetary gearset 3d`, and `gearbox assembly` (Category 10) plus new Category 12 (`SHAFT & KEY ELEMENTS`: `stepped shaft`, `parallel key`, `woodruff key`, `splined shaft`, `retaining ring`, `oil seal`) for **81 verified `\pic` icons across 12 categories**.
+- **Reusable Gearbox Assembly & Planetary Diagrams (`diagrams/` + `tests/test-v25-gearbox.tex`):** Added `diagrams/gearbox_assembly.tex` (complete single-stage gearbox cross-section with BOM balloons `1..10`) and `diagrams/planetary_gearbox_3d.tex` (2D kinematic vs. 3D isometric planetary + keyed spur gear), plus Section 3.2 rules in `AGENT_RULES.md`.
 
 ## What's New in v2.4
 - **Git Checkpoint & Rollback Protocol (`AGENT_RULES.md` Section 0.1 + `.gitignore`):** Mandates a baseline Git snapshot + `pre-v...` tag before major upgrades, excludes transient TeX artifacts via `.gitignore`, and always reports the exact `git reset --hard <tag>` command.
@@ -21,7 +26,7 @@ An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`lat
 - **Automated Log + PNG Visual QA Loop:** Runs `./build.sh` (`latexmk` + `pdftoppm -r 100 -png`), inspects logs for errors/`Overfull \hbox`, and visually reviews rendered PNGs via `read_file` up to 5 rounds.
 
 ## Components
-- `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v2.4.
+- `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v2.5.
 - `skills/latex-tikz-booklet/SKILL.md` — Skill entry point and workflow guardrails.
-- `skills/latex-tikz-booklet/resources/` — Verified v2.4 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`).
-- `plugin.json` — Plugin manifest (v2.4.0).
+- `skills/latex-tikz-booklet/resources/` — Verified v2.5 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`, `tests/test-v25-gearbox.tex`).
+- `plugin.json` — Plugin manifest (v2.5.0).

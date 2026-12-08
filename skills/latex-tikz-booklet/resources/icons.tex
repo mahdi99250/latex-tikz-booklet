@@ -1,5 +1,5 @@
 % ============================================================================
-% icons.tex  --  MASTER ICON LIBRARY (single file, all icons, 71 pics)
+% icons.tex  --  MASTER ICON LIBRARY (single file, all icons, 81 pics)
 % Needs styles.tex to be \input first (palette + libraries + 3D styles).
 %
 % USAGE (inside \begin{tikzpicture}; wrap it in \begin{latin} for Persian docs)
@@ -24,10 +24,15 @@
 %   gears (spur gear side, helical gear rh/lh, herringbone gear:
 %   -shaftL -shaftR -meshTop -meshBot; bevel gear side, bevel gear 3d:
 %   -shaft -apex -meshTop -meshBot; worm screw: -shaftL -shaftR -mesh;
-%   rack and pinion: -shaft -left -right -mesh; internal gear: -ringCenter
-%   -pinionCenter -left -right -mesh; worm and wheel: -shaftL -shaftR
-%   -wheelCenter -mesh; spur gear 3d: -shaftL -shaftR -meshTop -meshBot),
-%   bearings (all 2D & 3D rolling-element bearings: -left -right -top -bottom).
+%   rack and pinion: -shaft -left -right -mesh; internal gear / internal ring gear:
+%   -ringCenter -pinionCenter -left -right -mesh; worm and wheel: -shaftL
+%   -shaftR -wheelCenter -mesh; spur gear 3d: -shaftL -shaftR -meshTop -meshBot;
+%   planetary gearset / planetary gearset 3d: -sun -carrier -ring;
+%   gearbox assembly: -in -out),
+%   bearings (all 2D & 3D rolling-element bearings: -left -right -top -bottom),
+%   shaft & key elements (stepped shaft: -left -right -seatL -seatM -seatR;
+%   parallel key / woodruff key: -in -out; splined shaft / retaining ring /
+%   oil seal: -left -right).
 %
 % PLACEMENT RULE  with the positioning library ALWAYS add  anchor=center  and
 %   measure from "<ref>-box.center"; without it the drawn paths and the anchor
@@ -52,12 +57,15 @@
 %   10 GEAR TYPES  spur gear side, helical gear rh, helical gear lh,
 %                  bevel gear side, worm screw, herringbone gear,
 %                  rack and pinion, internal gear, worm and wheel,
-%                  spur gear 3d, bevel gear 3d
+%                  spur gear 3d, bevel gear 3d, internal ring gear,
+%                  planetary gearset, planetary gearset 3d, gearbox assembly
 %   11 BEARINGS    ball bearing, angular contact bearing, cylindrical roller bearing,
 %                  tapered roller bearing, thrust ball bearing, bearing symbol,
 %                  self aligning ball bearing, double row ball bearing,
 %                  ball bearing 3d, spherical roller bearing,
 %                  needle roller bearing, thrust roller bearing, roller bearing 3d
+%   12 SHAFT & KEY stepped shaft, parallel key, woodruff key, splined shaft,
+%                  retaining ring, oil seal
 % ============================================================================
 
 \tikzset{engicon scope/.style={}}
@@ -1001,6 +1009,146 @@
     \coordinate (-meshBot) at (-0.10,-0.58);
     \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
   },
+  internal ring gear/.pic={
+    \node[minimum width=1.45cm, minimum height=1.45cm] (-box) at (0,0) {};
+    \fill[lightIron] (0,0) circle (0.64cm);
+    \draw[draw=castIron, thick] (0,0) circle (0.64cm);
+    \fill[cardBg] (0,0) circle (0.48cm);
+    \foreach \k in {0,...,15} {
+      \begin{scope}[rotate={\k*22.5}]
+        \fill[lightSteel] (-0.045,0.485) -- (-0.028,0.37) -- (0.028,0.37) -- (0.045,0.485) -- cycle;
+        \draw[draw=steelBlue, line width=0.65pt]
+          (-0.072,0.48) -- (-0.045,0.48) -- (-0.028,0.37) -- (0.028,0.37) -- (0.045,0.48) -- (0.072,0.48);
+      \end{scope}
+    }
+    % Mounting bolt holes on outer ring flange
+    \foreach \ang in {45,135,225,315} {
+      \draw[draw=castIron, fill=cardBg, line width=0.55pt] ({\ang}:0.56) circle (0.04cm);
+    }
+    \draw[pitch circle] (0,0) circle (0.42cm);
+    \draw[center line] (-0.70,0) -- (0.70,0) (0,-0.70) -- (0,0.70);
+    \coordinate (-ringCenter) at (0,0);
+    \coordinate (-pinionCenter) at (0,0);
+    \coordinate (-left) at (-0.64,0);
+    \coordinate (-right) at (0.64,0);
+    \coordinate (-mesh) at (0.42,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  planetary gearset/.pic={
+    \node[minimum width=1.55cm, minimum height=1.55cm] (-box) at (0,0) {};
+    % Outer Ring Gear (R)
+    \fill[lightIron] (0,0) circle (0.68cm);
+    \draw[draw=castIron, thick] (0,0) circle (0.68cm);
+    \fill[cardBg] (0,0) circle (0.55cm);
+    \foreach \k in {0,...,19} {
+      \begin{scope}[rotate={\k*18}]
+        \draw[draw=castIron, fill=lightSteel, line width=0.45pt]
+          (-0.036,0.555) -- (-0.022,0.48) -- (0.022,0.48) -- (0.036,0.555) -- cycle;
+      \end{scope}
+    }
+    \draw[pitch circle] (0,0) circle (0.52cm);
+    % Central Sun Gear (S)
+    \drawInvoluteSector{0.036}{10}{20}{90}{-5}{4}{draw=primaryBlue, fill=lightBlue, line width=0.5pt}
+    \draw[pitch circle] (0,0) circle (0.18cm);
+    \draw[draw=darkSlate, fill=cardBg, line width=0.55pt] (0,0) circle (0.065cm);
+    % 3 Planet Gears (P) at 90, 210, 330 deg (rp_planet = 0.144, orbit = 0.324)
+    \foreach \ang in {90,210,330} {
+      \begin{scope}[shift={(\ang:0.324)}]
+        \drawInvoluteSector{0.036}{8}{20}{0}{-4}{3}{draw=brassGold, fill=lightBrass, line width=0.45pt}
+        \draw[pitch circle] (0,0) circle (0.144cm);
+        \draw[draw=brassGold, fill=cardBg, line width=0.5pt] (0,0) circle (0.05cm);
+      \end{scope}
+      \draw[draw=accentTeal, line width=1.1pt] (0,0) -- (\ang:0.324);
+      \fill[accentTeal] (\ang:0.324) circle (0.028cm);
+    }
+    \draw[draw=accentTeal, dashed, line width=0.65pt] (0,0) circle (0.324cm);
+    \coordinate (-sun) at (0,0);
+    \coordinate (-carrier) at (0,-0.324);
+    \coordinate (-ring) at (0.68,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  planetary gearset 3d/.pic={
+    \node[minimum width=1.75cm, minimum height=1.65cm] (-box) at (0,0) {};
+    \begin{scope}[iso view, shift={(-0.10,-0.04,0)}]
+      % 1. Rear internal ring gear cylinder (z=0.38 -> z=0.06, 270 deg cutaway or full rear ring)
+      \begin{scope}[canvas is xy plane at z=0.38]
+        \filldraw[iso iron, line width=0.75pt]
+          (0,0.64) arc[start angle=90, end angle=360, radius=0.64cm]
+          -- (0.50,0) arc[start angle=360, end angle=90, radius=0.50cm] -- cycle;
+      \end{scope}
+      \draw[iso iron, line width=0.8pt]
+        ({0.64*cos(135)}, {0.64*sin(135)}, 0.38)
+        -- ({0.64*cos(135)}, {0.64*sin(135)}, 0.06)
+        -- plot[domain=0:1, samples=12, variable=\u]
+           ({0.64*cos(135 + 185*\u)}, {0.64*sin(135 + 185*\u)}, 0.06)
+        -- ({0.64*cos(320)}, {0.64*sin(320)}, 0.38)
+        -- plot[domain=0:1, samples=12, variable=\u]
+           ({0.64*cos(320 - 185*\u)}, {0.64*sin(320 - 185*\u)}, 0.38) -- cycle;
+      % 2. 3 Shaded Planet gears & brass pins (z=0.14 -> z=-0.04)
+      \foreach \ang in {90,210,330} {
+        \begin{scope}[shift={({0.35*cos(\ang)}, {0.35*sin(\ang)}, 0)}]
+          \drawIsoCylinder{-0.04}{0.14}{0.15}{iso brass}
+          \begin{scope}[canvas is xy plane at z=-0.04]
+            \draw[draw=brassGold, fill=lightBrass, line width=0.55pt] (0,0) circle (0.15cm);
+            \filldraw[draw=darkSlate, fill=cardBg, line width=0.5pt] (0,0) circle (0.05cm);
+          \end{scope}
+        \end{scope}
+      }
+      % 3. Front Ring cutaway face (z=0.06)
+      \begin{scope}[canvas is xy plane at z=0.06]
+        \filldraw[iso side face, line width=0.8pt]
+          (0,0.64) arc[start angle=90, end angle=360, radius=0.64cm]
+          -- (0.50,0) arc[start angle=360, end angle=90, radius=0.50cm] -- cycle;
+      \end{scope}
+      \filldraw[draw=castIron, fill=lightIron, thick]
+        (0,0.50,0.06) -- (0,0.64,0.06) -- (0,0.64,0.38) -- (0,0.50,0.38) -- cycle;
+      \filldraw[draw=castIron, fill=lightIron, thick]
+        (0.50,0,0.06) -- (0.64,0,0.06) -- (0.64,0,0.38) -- (0.50,0,0.38) -- cycle;
+      % 4. Front Carrier Y-spider (z=-0.06)
+      \draw[draw=accentTeal, line width=2.2pt, line cap=round]
+        (0,0,-0.06) -- ({0.35*cos(90)}, {0.35*sin(90)}, -0.06)
+        (0,0,-0.06) -- ({0.35*cos(210)}, {0.35*sin(210)}, -0.06)
+        (0,0,-0.06) -- ({0.35*cos(330)}, {0.35*sin(330)}, -0.06);
+      \foreach \ang in {90,210,330} {
+        \fill[accentTeal] ({0.35*cos(\ang)}, {0.35*sin(\ang)}, -0.06) circle (0.045cm);
+      }
+      % 5. Central Sun gear shaft protruding forward (z=-0.24 -> z=0.02)
+      \drawIsoCylinder{-0.24}{-0.04}{0.14}{iso curved blue}
+      \begin{scope}[canvas is xy plane at z=-0.24]
+        \filldraw[draw=primaryBlue, fill=lightBlue, thick] (0,0) circle (0.14cm);
+        \filldraw[draw=darkSlate, fill=darkSlate!20, line width=0.55pt] (0,0) circle (0.055cm);
+      \end{scope}
+    \end{scope}
+    \coordinate (-sun) at (-0.23,-0.14);
+    \coordinate (-carrier) at (-0.10,-0.41);
+    \coordinate (-ring) at (0.52,-0.04);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  gearbox assembly/.pic={
+    \node[minimum width=1.80cm, minimum height=1.45cm] (-box) at (0,0) {};
+    % Cast-iron gearbox housing & oil bath
+    \draw[draw=castIron, fill=lightIron, thick, rounded corners=3pt] (-0.72,-0.58) rectangle (0.72,0.58);
+    \fill[lightCyan, opacity=0.7] (-0.66,-0.54) rectangle (0.66,-0.24);
+    \draw[draw=aeroCyan, dashed, line width=0.55pt] (-0.66,-0.24) -- (0.66,-0.24);
+    \draw[draw=castIron, fill=cardBg, rounded corners=1.5pt, line width=0.6pt] (-0.64,-0.50) rectangle (0.64,0.50);
+    \fill[lightCyan, opacity=0.55] (-0.64,-0.50) rectangle (0.64,-0.24);
+    % Input shaft (top) + bearings + pinion
+    \draw[draw=steelBlue, fill=lightSteel, thick] (-0.84,0.16) rectangle (0.50,0.28);
+    \draw[draw=primaryBlue, fill=lightBlue, thick] (-0.10,0.03) rectangle (0.14,0.41);
+    \foreach \bx in {-0.62,0.46} {
+      \draw[draw=darkSlate, fill=lightSteel, line width=0.55pt] (\bx,0.11) rectangle (\bx+0.12,0.33);
+    }
+    % Output shaft (bottom) + bearings + larger driven gear
+    \draw[draw=steelBlue, fill=lightSteel, thick] (-0.50,-0.28) rectangle (0.84,-0.16);
+    \draw[draw=brassGold, fill=lightBrass, thick] (-0.10,-0.44) rectangle (0.14,0.03);
+    \foreach \bx in {-0.58,0.50} {
+      \draw[draw=darkSlate, fill=lightSteel, line width=0.55pt] (\bx,-0.33) rectangle (\bx+0.12,-0.11);
+    }
+    \draw[center line] (-0.88,0.22) -- (0.64,0.22) (-0.64,-0.22) -- (0.88,-0.22);
+    \coordinate (-in) at (-0.84,0.22);
+    \coordinate (-out) at (0.84,-0.22);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
   % ==========================================================================
   % 11. ROLLING-ELEMENT BEARINGS
   % ==========================================================================
@@ -1399,6 +1547,130 @@
     \coordinate (-right) at (0.58,-0.04);
     \coordinate (-top) at (-0.05,0.64);
     \coordinate (-bottom) at (-0.10,-0.66);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  % ==========================================================================
+  % 12. SHAFT & KEY ELEMENTS
+  % ==========================================================================
+  stepped shaft/.pic={
+    \node[minimum width=1.95cm, minimum height=1.10cm] (-box) at (0,0) {};
+    % Left chamfered step
+    \draw[draw=steelBlue, fill=lightSteel, thick, line join=round]
+      (-0.88,-0.14) -- (-0.84,-0.18) -- (-0.42,-0.18) -- (-0.42,0.18)
+      -- (-0.84,0.18) -- (-0.88,0.14) -- cycle;
+    % Middle shoulder step
+    \draw[draw=steelBlue, fill=lightSteel, thick] (-0.42,-0.30) rectangle (-0.02,0.30);
+    % Largest central gear seat
+    \draw[draw=steelBlue, fill=lightBlue!55!lightSteel, thick] (-0.02,-0.40) rectangle (0.44,0.40);
+    % Right chamfered step
+    \draw[draw=steelBlue, fill=lightSteel, thick, line join=round]
+      (0.44,-0.22) -- (0.84,-0.22) -- (0.88,-0.18) -- (0.88,0.18)
+      -- (0.84,0.22) -- (0.44,0.22) -- cycle;
+    % Subtle fillet transitions & centerline
+    \draw[draw=darkSlate, line width=0.5pt] (-0.84,-0.18) -- (-0.84,0.18) (0.84,-0.22) -- (0.84,0.22);
+    \draw[center line] (-0.94,0) -- (0.94,0);
+    \coordinate (-left) at (-0.88,0);
+    \coordinate (-right) at (0.88,0);
+    \coordinate (-seatL) at (-0.63,0.18);
+    \coordinate (-seatM) at (0.21,0.40);
+    \coordinate (-seatR) at (0.66,0.22);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  parallel key/.pic={
+    \node[minimum width=1.55cm, minimum height=1.15cm] (-box) at (0,0) {};
+    % Top plan view: rounded-end feather key inside shaft top
+    \draw[draw=steelBlue, fill=lightSteel, thick] (-0.64,0.16) rectangle (0.64,0.48);
+    \draw[draw=brassGold, fill=lightBrass, thick, rounded corners=4pt] (-0.36,0.25) rectangle (0.36,0.39);
+    % Side cross-section view: key seated in shaft keyseat
+    \draw[draw=steelBlue, fill=lightSteel, thick] (-0.64,-0.46) rectangle (0.64,-0.10);
+    \fill[hatch steel] (-0.64,-0.46) rectangle (0.64,-0.10);
+    \draw[draw=steelBlue, thick] (-0.64,-0.46) rectangle (0.64,-0.10);
+    \draw[draw=brassGold, fill=lightBrass, thick] (-0.34,-0.20) rectangle (0.34,-0.02);
+    \draw[center line] (-0.70,-0.28) -- (0.70,-0.28);
+    \coordinate (-in) at (-0.64,-0.28);
+    \coordinate (-out) at (0.64,-0.28);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  woodruff key/.pic={
+    \node[minimum width=1.50cm, minimum height=1.15cm] (-box) at (0,0) {};
+    % Shaft body with hatched section
+    \draw[draw=steelBlue, fill=lightSteel, thick] (-0.64,-0.34) rectangle (0.64,0.22);
+    \fill[hatch steel] (-0.64,-0.34) rectangle (0.64,0.22);
+    \draw[draw=steelBlue, thick] (-0.64,-0.34) rectangle (0.64,0.22);
+    % Semicircular half-moon key seated in curved pocket
+    \draw[draw=copperOrange, fill=lightCopper, thick, line join=round]
+      (-0.30,0.28) -- (0.30,0.28) -- (0.30,0.18)
+      arc[start angle=0, end angle=-180, radius=0.30cm] -- cycle;
+    \draw[draw=darkSlate, dashed, line width=0.55pt] (-0.30,0.22) -- (0.30,0.22);
+    \draw[center line] (-0.70,-0.06) -- (0.70,-0.06);
+    \coordinate (-in) at (-0.64,-0.06);
+    \coordinate (-out) at (0.64,-0.06);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  splined shaft/.pic={
+    \node[minimum width=1.70cm, minimum height=1.15cm] (-box) at (0,0) {};
+    % Side view of splined shaft end (left)
+    \draw[draw=steelBlue, fill=lightSteel, thick] (-0.76,-0.24) rectangle (-0.28,0.24);
+    \draw[draw=primaryBlue, fill=lightBlue, thick] (-0.28,-0.32) rectangle (0.28,0.32);
+    \foreach \y in {-0.22,-0.11,0,0.11,0.22} {
+      \draw[draw=primaryBlue, line width=0.7pt] (-0.28,\y) -- (0.28,\y);
+    }
+    \draw[center line] (-0.82,0) -- (0.34,0);
+    % End-on spline cross-section detail (right)
+    \begin{scope}[shift={(0.56,0)}]
+      \fill[lightBlue] (0,0) circle (0.26cm);
+      \foreach \k in {0,...,7} {
+        \begin{scope}[rotate={\k*45}]
+          \draw[draw=primaryBlue, fill=lightBlue, line width=0.6pt]
+            (-0.045,0.20) -- (-0.045,0.30) -- (0.045,0.30) -- (0.045,0.20);
+        \end{scope}
+      }
+      \draw[draw=primaryBlue, line width=0.65pt] (0,0) circle (0.20cm);
+      \draw[draw=darkSlate, fill=cardBg, line width=0.5pt] (0,0) circle (0.07cm);
+    \end{scope}
+    \coordinate (-left) at (-0.76,0);
+    \coordinate (-right) at (0.86,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  retaining ring/.pic={
+    \node[minimum width=1.50cm, minimum height=1.25cm] (-box) at (0,0) {};
+    % Shaft groove side view (left)
+    \draw[draw=steelBlue, fill=lightSteel, thick]
+      (-0.66,-0.24) -- (-0.26,-0.24) -- (-0.26,-0.18) -- (-0.18,-0.18)
+      -- (-0.18,-0.24) -- (0.04,-0.24) -- (0.04,0.24)
+      -- (-0.18,0.24) -- (-0.18,0.18) -- (-0.26,0.18) -- (-0.26,0.24)
+      -- (-0.66,0.24) -- cycle;
+    \draw[draw=copperOrange, fill=lightCopper, thick] (-0.26,0.18) rectangle (-0.18,0.38);
+    \draw[draw=copperOrange, fill=lightCopper, thick] (-0.26,-0.38) rectangle (-0.18,-0.18);
+    \draw[center line] (-0.72,0) -- (0.10,0);
+    % Frontal C-clip view with lug holes (right)
+    \begin{scope}[shift={(0.46,0)}]
+      \draw[draw=copperOrange, fill=lightCopper, thick, line join=round]
+        (105:0.34) arc[start angle=105, end angle=435, radius=0.34cm]
+        -- (435:0.22) arc[start angle=435, end angle=105, radius=0.22cm] -- cycle;
+      \fill[cardBg] (105:0.28) circle (0.032cm) (75:0.28) circle (0.032cm);
+      \draw[draw=copperOrange, line width=0.55pt] (105:0.28) circle (0.032cm) (75:0.28) circle (0.032cm);
+    \end{scope}
+    \coordinate (-left) at (-0.66,0);
+    \coordinate (-right) at (0.80,0);
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
+  },
+  oil seal/.pic={
+    \node[minimum width=1.15cm, minimum height=1.35cm] (-box) at (0,0) {};
+    \foreach \s in {1,-1} {
+      % Outer metal L-case
+      \draw[draw=castIron, fill=lightIron, thick, line join=round]
+        (-0.32,\s*0.24) -- (-0.32,\s*0.58) -- (0.32,\s*0.58) -- (0.32,\s*0.48)
+        -- (-0.20,\s*0.48) -- (-0.20,\s*0.24) -- cycle;
+      % Elastomer sealing lip & garter spring
+      \draw[draw=aeroCyan, fill=lightCyan, thick, line join=round]
+        (-0.20,\s*0.48) -- (0.28,\s*0.48) -- (0.28,\s*0.32)
+        -- (0.14,\s*0.16) -- (-0.06,\s*0.26) -- (-0.20,\s*0.26) -- cycle;
+      \draw[draw=brassGold, fill=lightBrass, line width=0.65pt] (0.13,\s*0.28) circle (0.055cm);
+    }
+    \draw[center line] (-0.48,0) -- (0.48,0);
+    \coordinate (-left) at (-0.32,0);
+    \coordinate (-right) at (0.32,0);
     \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {#1};
   }
 }

@@ -70,6 +70,10 @@
 \definecolor{deepIndigo}{HTML}{3730A3}
 \definecolor{softIndigo}{HTML}{6366F1}
 \definecolor{lightIndigo}{HTML}{E0E7FF}
+% cast iron / gearbox housings (added in v2.5)
+\definecolor{castIron}{HTML}{1F2937}
+\definecolor{softIron}{HTML}{6B7280}
+\definecolor{lightIron}{HTML}{F3F4F6}
 
 % ============================================================================
 % 2. CONNECTORS, WIRES, MECHANICS
@@ -224,7 +228,12 @@
   ext line/.style={draw=mechGray, line width=0.45pt},
   rot arrow/.style={draw=darkSlate, line width=0.85pt, -{Stealth[length=4.5pt, width=3.5pt]}},
   hatch ring/.style={pattern=north east lines, pattern color=mechGray!75},
-  hatch ring alt/.style={pattern=north west lines, pattern color=mechGray!75}
+  hatch ring alt/.style={pattern=north west lines, pattern color=mechGray!75},
+  hatch steel/.style={pattern=north east lines, pattern color=softSteel},
+  hatch hub/.style={pattern=north west lines, pattern color=mechGray},
+  hatch housing/.style={pattern=crosshatch dots, pattern color=softIron},
+  bom balloon/.style={circle, draw=darkSlate, fill=cardBg, thick, inner sep=1.2pt,
+                      minimum size=0.42cm, font=\tiny\bfseries\sffamily, text=darkSlate}
 }
 
 % تابع ریاضی اینوولوت بر حسب درجه: inv(alpha) = (180/pi)*tan(alpha) - alpha
@@ -339,6 +348,7 @@
   iso copper/.style={draw=copperOrange, top color=softCopper!40, bottom color=softCopper!40, middle color=lightCopper, thick},
   iso cyan/.style={draw=aeroCyan, top color=softCyan!35, bottom color=softCyan!35, middle color=lightCyan, thick},
   iso indigo/.style={draw=deepIndigo, top color=softIndigo!35, bottom color=softIndigo!35, middle color=lightIndigo, thick},
+  iso iron/.style={draw=castIron, top color=softIron!40, bottom color=softIron!40, middle color=lightIron, thick},
   hidden edge/.style={draw=darkSlate, dashed, line width=0.55pt},
   callout line/.style={draw=darkSlate, line width=0.6pt, -{Stealth[length=3.5pt, width=2.5pt]}},
   callout dot/.style={draw=darkSlate, line width=0.6pt, -{Circle[length=2.8pt]}},

@@ -1,0 +1,46 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=1.6cm,bottom=1.6cm,left=1.5cm,right=1.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\input{../styles}
+\input{../icons}
+\ifdefined\latin\else\newenvironment{latin}{}{}\fi
+
+\begin{document}
+\begin{center}
+  {\Large\bfseries\sffamily v2.5 Verification: Shafts, Keys, Seals, 2D/3D Bearings \& Planetary Gearboxes}
+\end{center}
+\vspace{4pt}
+
+\begin{ensubcard}{v2.5 New \& 3D Machine Design Icons (Shafts, Keys, Seals, Bearings \& Planetary Gears)}
+\begin{latin}\centering
+\begin{tikzpicture}
+  % Row 1: Shaft, Key, Retaining & Seal Elements (6 icons)
+  \pic (S1) at (0,0) {stepped shaft={Stepped Shaft}};
+  \pic (S2) [right=2.85cm of S1-box.center, anchor=center] {parallel key={Parallel Key}};
+  \pic (S3) [right=2.85cm of S2-box.center, anchor=center] {woodruff key={Woodruff Key}};
+  \pic (S4) [right=2.85cm of S3-box.center, anchor=center] {splined shaft={Splined Shaft}};
+  \pic (S5) [right=2.85cm of S4-box.center, anchor=center] {retaining ring={Retaining Ring}};
+  \pic (S6) [right=2.65cm of S5-box.center, anchor=center] {oil seal={Oil Seal}};
+
+  % Row 2: Planetary, Ring, Gearbox & 3D Cutaway Icons (8 icons in 2 rows of 4)
+  \pic (G1) [below=2.35cm of S1-box.center, anchor=center] {internal ring gear={Internal Ring Gear}};
+  \pic (G2) [right=3.55cm of G1-box.center, anchor=center] {planetary gearset={Planetary Gearset}};
+  \pic (G3) [right=3.55cm of G2-box.center, anchor=center] {planetary gearset 3d={Planetary 3D}};
+  \pic (G4) [right=3.55cm of G3-box.center, anchor=center] {gearbox assembly={Gearbox Assembly}};
+
+  \pic (D1) [below=2.55cm of G1-box.center, anchor=center] {ball bearing 3d={Ball Bearing 3D}};
+  \pic (D2) [right=3.55cm of D1-box.center, anchor=center] {roller bearing 3d={Roller Bearing 3D}};
+  \pic (D3) [right=3.55cm of D2-box.center, anchor=center] {spur gear 3d={Spur Gear 3D}};
+  \pic (D4) [right=3.55cm of D3-box.center, anchor=center] {bevel gear 3d={Bevel Gear 3D}};
+\end{tikzpicture}
+\end{latin}
+\end{ensubcard}
+
+\vspace{6pt}
+\input{../diagrams/gearbox_assembly}
+
+\newpage
+\input{../diagrams/planetary_gearbox_3d}
+
+\end{document}

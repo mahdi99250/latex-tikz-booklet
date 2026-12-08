@@ -1,0 +1,147 @@
+% Reusable Diagram: Complete Single-Stage Gearbox Assembly Cross-Section (v2.5)
+% Uses styles.tex semantic palettes, section hatching, and bom balloon callouts.
+\begin{endiagramcard}{Single-Stage Spur/Helical Gearbox Assembly Cross-Section (BOM Callouts)}
+\begin{latin}\centering
+\begin{tikzpicture}[scale=0.98, every node/.style={transform shape}]
+  % --- 1. Cast-iron housing walls (upper, lower, left & right bearing bores) ---
+  \fill[lightIron] (-3.55,-2.35) rectangle (3.55,2.35);
+  % Oil bath reservoir at bottom
+  \fill[lightCyan, opacity=0.65] (-3.15,-2.05) rectangle (3.15,-1.32);
+  \draw[draw=aeroCyan, dashed, line width=0.65pt] (-3.15,-1.32) -- (3.15,-1.32);
+  \node[font=\tiny\sffamily, text=aeroCyan] at (1.85,-1.72) {Oil Bath (ISO VG 220)};
+  % Inner housing cavity
+  \fill[cardBg] (-3.15,-1.32) rectangle (3.15,2.05);
+  % Housing section walls (top & bottom)
+  \draw[draw=castIron, fill=lightIron, thick] (-3.55,2.05) rectangle (3.55,2.35);
+  \fill[hatch housing] (-3.55,2.05) rectangle (3.55,2.35);
+  \draw[draw=castIron, thick] (-3.55,2.05) rectangle (3.55,2.35);
+  \draw[draw=castIron, fill=lightIron, thick] (-3.55,-2.35) rectangle (3.55,-2.05);
+  \fill[hatch housing] (-3.55,-2.35) rectangle (3.55,-2.05);
+  \draw[draw=castIron, thick] (-3.55,-2.35) rectangle (3.55,-2.05);
+  % Left & right vertical housing walls with bearing bore cutouts
+  \foreach \wx in {-3.55, 3.15} {
+    \draw[draw=castIron, fill=lightIron, thick] (\wx,1.52) rectangle (\wx+0.40,2.05);
+    \fill[hatch housing] (\wx,1.52) rectangle (\wx+0.40,2.05);
+    \draw[draw=castIron, thick] (\wx,1.52) rectangle (\wx+0.40,2.05);
+    \draw[draw=castIron, fill=lightIron, thick] (\wx,-0.52) rectangle (\wx+0.40,0.48);
+    \fill[hatch housing] (\wx,-0.52) rectangle (\wx+0.40,0.48);
+    \draw[draw=castIron, thick] (\wx,-0.52) rectangle (\wx+0.40,0.48);
+    \draw[draw=castIron, fill=lightIron, thick] (\wx,-2.05) rectangle (\wx+0.40,-1.52);
+    \fill[hatch housing] (\wx,-2.05) rectangle (\wx+0.40,-1.52);
+    \draw[draw=castIron, thick] (\wx,-2.05) rectangle (\wx+0.40,-1.52);
+  }
+
+  % --- 2. Input Shaft (Top, y = 1.00) ---
+  % Stepped input shaft profile
+  \draw[draw=steelBlue, fill=lightSteel, thick]
+    (-4.85,0.82) -- (-3.65,0.82) -- (-3.65,0.75) -- (-2.85,0.75)
+    -- (-2.85,0.68) -- (0.85,0.68) -- (0.85,0.75) -- (3.65,0.75)
+    -- (3.65,1.25) -- (0.85,1.25) -- (0.85,1.32) -- (-2.85,1.32)
+    -- (-2.85,1.25) -- (-3.65,1.25) -- (-3.65,1.18) -- (-4.85,1.18) -- cycle;
+  % Woodruff key on input coupling stub
+  \draw[draw=copperOrange, fill=lightCopper, thick]
+    (-4.55,1.23) -- (-4.05,1.23) -- (-4.05,1.18)
+    arc[start angle=0, end angle=-180, radius=0.25cm] -- cycle;
+  % Oil seal at input left housing cap
+  \foreach \sy in {1,-1} {
+    \draw[draw=aeroCyan, fill=lightCyan, thick]
+      (-3.82,{1.00+\sy*0.19}) rectangle (-3.56,{1.00+\sy*0.36});
+    \draw[draw=brassGold, fill=lightBrass, line width=0.55pt]
+      (-3.69,{1.00+\sy*0.23}) circle (0.04cm);
+  }
+  % Deep-groove ball bearings (input left & right)
+  \foreach \bx in {-3.35, 3.35} {
+    \foreach \sy in {1,-1} {
+      \draw[draw=darkSlate, fill=lightBlue, thick]
+        (\bx-0.20,{1.00+\sy*0.37}) rectangle (\bx+0.20,{1.00+\sy*0.52});
+      \fill[hatch steel] (\bx-0.20,{1.00+\sy*0.37}) rectangle (\bx+0.20,{1.00+\sy*0.52});
+      \draw[draw=darkSlate, thick] (\bx-0.20,{1.00+\sy*0.37}) rectangle (\bx+0.20,{1.00+\sy*0.52});
+      \draw[draw=darkSlate, fill=lightSteel, thick]
+        (\bx-0.20,{1.00+\sy*0.25}) rectangle (\bx+0.20,{1.00+\sy*0.33});
+      \draw[draw=primaryBlue, fill=cardBg, thick] (\bx,{1.00+\sy*0.35}) circle (0.095cm);
+    }
+  }
+  % Input pinion gear (x=-0.55..0.45, y=0.32..1.68) with parallel key & retaining ring
+  \foreach \sy in {1,-1} {
+    \draw[draw=primaryBlue, fill=lightBlue, thick]
+      (-0.55,{1.00+\sy*0.32}) rectangle (0.45,{1.00+\sy*0.68});
+    \fill[hatch hub] (-0.55,{1.00+\sy*0.32}) rectangle (0.45,{1.00+\sy*0.68});
+    \draw[draw=primaryBlue, thick] (-0.55,{1.00+\sy*0.32}) rectangle (0.45,{1.00+\sy*0.68});
+    \draw[draw=primaryBlue, line width=0.55pt] (-0.55,{1.00+\sy*0.58}) -- (0.45,{1.00+\sy*0.58});
+  }
+  \draw[draw=brassGold, fill=lightBrass, thick] (-0.42,1.27) rectangle (0.32,1.39);
+  % External retaining ring (circlip) beside pinion
+  \draw[draw=copperOrange, fill=lightCopper, thick] (0.50,1.25) rectangle (0.60,1.42);
+  \draw[draw=copperOrange, fill=lightCopper, thick] (0.50,0.58) rectangle (0.60,0.75);
+  \draw[center line] (-5.10,1.00) -- (3.95,1.00);
+
+  % --- 3. Output Shaft (Bottom, y = -1.00) ---
+  \draw[draw=steelBlue, fill=lightSteel, thick]
+    (-3.65,-1.25) -- (-0.85,-1.25) -- (-0.85,-1.34) -- (0.85,-1.34)
+    -- (0.85,-1.25) -- (3.65,-1.25) -- (3.65,-1.18) -- (4.85,-1.18)
+    -- (4.85,-0.82) -- (3.65,-0.82) -- (3.65,-0.75) -- (0.85,-0.75)
+    -- (0.85,-0.66) -- (-0.85,-0.66) -- (-0.85,-0.75) -- (-3.65,-0.75) -- cycle;
+  % Driven spur/helical gear meshing at (0, 0.32)
+  \foreach \sy in {1,-1} {
+    \draw[draw=brassGold, fill=lightBrass, thick]
+      (-0.55,{-1.00+\sy*0.34}) rectangle (0.45,{-1.00+\sy*1.32});
+    \fill[hatch hub] (-0.55,{-1.00+\sy*0.34}) rectangle (0.45,{-1.00+\sy*1.32});
+    \draw[draw=brassGold, thick] (-0.55,{-1.00+\sy*0.34}) rectangle (0.45,{-1.00+\sy*1.32});
+    \draw[draw=brassGold, line width=0.55pt] (-0.55,{-1.00+\sy*1.18}) -- (0.45,{-1.00+\sy*1.18});
+  }
+  % Parallel key on output gear
+  \draw[draw=brassGold, fill=lightCopper, thick] (-0.42,-0.72) rectangle (0.32,-0.59);
+  % Tapered roller bearings (output left & right)
+  \foreach \bx in {-3.35, 3.35} {
+    \foreach \sy in {1,-1} {
+      \draw[draw=darkSlate, fill=lightAmber, thick]
+        (\bx-0.20,{-1.00+\sy*0.52}) -- (\bx+0.20,{-1.00+\sy*0.52})
+        -- (\bx+0.20,{-1.00+\sy*0.38}) -- (\bx-0.20,{-1.00+\sy*0.44}) -- cycle;
+      \draw[draw=darkSlate, fill=lightSteel, thick]
+        (\bx-0.20,{-1.00+\sy*0.25}) rectangle (\bx+0.20,{-1.00+\sy*0.33});
+      \draw[draw=accentAmber, fill=cardBg, thick, rounded corners=0.8pt]
+        (\bx-0.14,{-1.00+\sy*0.33}) -- (\bx+0.14,{-1.00+\sy*0.30})
+        -- (\bx+0.14,{-1.00+\sy*0.38}) -- (\bx-0.14,{-1.00+\sy*0.42}) -- cycle;
+    }
+  }
+  % Output oil seal on right cap
+  \foreach \sy in {1,-1} {
+    \draw[draw=aeroCyan, fill=lightCyan, thick]
+      (3.56,{-1.00+\sy*0.19}) rectangle (3.82,{-1.00+\sy*0.36});
+    \draw[draw=brassGold, fill=lightBrass, line width=0.55pt]
+      (3.69,{-1.00+\sy*0.23}) circle (0.04cm);
+  }
+  \draw[center line] (-3.95,-1.00) -- (5.10,-1.00);
+  % Mesh pitch line
+  \draw[pitch circle] (-0.75,0.32) -- (0.65,0.32);
+
+  % --- 4. Numbered BOM Balloons (1..10) ---
+  \node[bom balloon] (BOM1) at (-4.30, 2.75) {1};
+  \draw[callout dot] (BOM1.south) -- (-4.30, 1.22);
+  \node[bom balloon] (BOM2) at (-3.68, 2.75) {2};
+  \draw[callout dot] (BOM2.south) -- (-3.68, 1.32);
+  \node[bom balloon] (BOM3) at (-2.75, 2.75) {3};
+  \draw[callout dot] (BOM3.south) -- (-3.25, 1.48);
+  \node[bom balloon] (BOM4) at (-1.50, 2.75) {4};
+  \draw[callout dot] (BOM4.south) -- (-1.50, 1.32);
+  \node[bom balloon] (BOM5) at (-0.05, 2.75) {5};
+  \draw[callout dot] (BOM5.south) -- (-0.05, 1.66);
+  \node[bom balloon] (BOM6) at (0.80, 2.75) {6};
+  \draw[callout dot] (BOM6.south) -- (0.55, 1.40);
+  \node[bom balloon] (BOM7) at (2.40, 2.75) {7};
+  \draw[callout dot] (BOM7.south) -- (2.40, 2.20);
+
+  \node[bom balloon] (BOM8) at (-3.35, -2.85) {8};
+  \draw[callout dot] (BOM8.north) -- (-3.35, -1.50);
+  \node[bom balloon] (BOM9) at (-0.05, -2.85) {9};
+  \draw[callout dot] (BOM9.north) -- (-0.05, -2.28);
+  \node[bom balloon] (BOM10) at (3.69, -2.85) {10};
+  \draw[callout dot] (BOM10.north) -- (3.69, -1.32);
+
+  % --- 5. Compact BOM Legend Strip ---
+  \node[font=\tiny\sffamily, text=darkSlate, anchor=north, align=center] at (0,-3.20)
+    {\textbf{BOM:} \textcircled{1} Woodruff Key \;\textbar\; \textcircled{2} Input Oil Seal \;\textcircled{3} Deep-Groove Ball Bearing \;\textcircled{4} Stepped Input Shaft \;\textcircled{5} Pinion + Parallel Key \\
+     \textcircled{6} Retaining Ring \;\textcircled{7} Cast-Iron Housing \;\textcircled{8} Tapered Roller Bearing \;\textcircled{9} Driven Gear \;\textcircled{10} Output Oil Seal};
+\end{tikzpicture}
+\end{latin}
+\end{endiagramcard}
