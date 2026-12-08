@@ -7,32 +7,32 @@
   \begin{scope}[shift={(-3.75, 0)}]
     \node[font=\small\bfseries\sffamily, text=darkSlate] at (0, 2.45)
       {A. 2D Kinematic Planetary Gearset};
-    % Outer Ring Gear (R): N_R = N_S + 2*N_P = 12 + 16 = 28, m=0.105 -> rp_R=1.47
+    % Outer Ring Gear (R): N_R = N_S + 2*N_P = 12 + 18 = 30, m=0.105 -> rp_R=1.575
     \fill[lightIron] (0,0) circle (1.98cm);
     \draw[draw=castIron, thick] (0,0) circle (1.98cm);
-    \fill[cardBg] (0,0) circle (1.60cm);
-    \foreach \k in {0,...,27} {
-      \begin{scope}[rotate={\k*12.857 + 6.428}]
+    \fill[cardBg] (0,0) circle (1.706cm);
+    \foreach \k in {0,...,29} {
+      \begin{scope}[rotate={\k*12}]
         \draw[draw=castIron, fill=lightSteel, line width=0.5pt]
-          (-0.070,1.605) -- (-0.044,1.37) -- (0.044,1.37) -- (0.070,1.605) -- cycle;
+          (-0.085,1.706) -- (-0.05,1.47) -- (0.05,1.47) -- (0.085,1.706) -- cycle;
       \end{scope}
     }
-    \draw[pitch circle] (0,0) circle (1.47cm);
-    % Central Sun Gear (S): N=12, m=0.105 -> rp=0.63 (space at 90 deg)
+    \draw[pitch circle] (0,0) circle (1.575cm);
+    % Central Sun Gear (S): N=12, m=0.105 -> rp=0.63 (space at 90, 210, 330 deg)
     \drawInvoluteSector{0.105}{12}{20}{75}{-6}{5}{draw=primaryBlue, fill=lightBlue, thick}
     \draw[pitch circle] (0,0) circle (0.63cm);
     \draw[draw=darkSlate, fill=cardBg, thick] (0,0) circle (0.20cm);
-    % 3 Planet Gears (P) at 90, 210, 330 deg (N=8, m=0.105 -> rp=0.42, orbit=1.05)
+    % 3 Planet Gears (P) at 90, 210, 330 deg (N=9, m=0.105 -> rp=0.4725, orbit=1.1025)
     \foreach \ang in {90,210,330} {
-      \begin{scope}[shift={(\ang:1.05)}]
-        \drawInvoluteSector{0.105}{8}{20}{0}{-4}{3}{draw=brassGold, fill=lightBrass, thick}
-        \draw[pitch circle] (0,0) circle (0.42cm);
+      \begin{scope}[shift={(\ang:1.1025)}]
+        \drawInvoluteSector{0.105}{9}{20}{30}{-4}{4}{draw=brassGold, fill=lightBrass, thick}
+        \draw[pitch circle] (0,0) circle (0.4725cm);
         \draw[draw=brassGold, fill=cardBg, thick] (0,0) circle (0.14cm);
       \end{scope}
-      \draw[draw=accentTeal, line width=1.6pt] (0,0) -- (\ang:1.05);
-      \fill[accentTeal] (\ang:1.05) circle (0.06cm);
+      \draw[draw=accentTeal, line width=1.6pt] (0,0) -- (\ang:1.1025);
+      \fill[accentTeal] (\ang:1.1025) circle (0.06cm);
     }
-    \draw[draw=accentTeal, dashed, line width=0.8pt] (0,0) circle (1.05cm);
+    \draw[draw=accentTeal, dashed, line width=0.8pt] (0,0) circle (1.1025cm);
     \draw[rot arrow] (0.45,0.22) arc[start angle=25, end angle=155, radius=0.48cm];
     % Callouts
     \node[sig label, text=primaryBlue, fill=cardBg] (LS) at (-1.85, -2.15) {Sun Gear ($S$)};
@@ -40,7 +40,7 @@
     \node[sig label, text=brassGold, fill=cardBg] (LP) at (1.85, 2.00) {Planet Gear ($P$)};
     \draw[callout dot] (LP.south west) -- (0.35, 1.25);
     \node[sig label, text=accentTeal, fill=cardBg] (LC) at (0.0, -2.30) {Carrier ($C$)};
-    \draw[callout dot] (LC.north) -- (0.0, -1.05);
+    \draw[callout dot] (LC.north) -- (0.0, -1.1025);
     \node[sig label, text=castIron, fill=cardBg] (LR) at (-1.95, 1.95) {Ring Gear ($R$)};
     \draw[callout dot] (LR.south east) -- (-1.30, 1.30);
   \end{scope}
@@ -63,10 +63,16 @@
       \begin{scope}[canvas is xy plane at z=0.35]
         \drawInvoluteSector{0.095}{12}{20}{0}{-6}{5}{draw=steelBlue, fill=lightSteel, line width=0.8pt}
       \end{scope}
-      % Visible extruded tooth flanks
+      % Visible extruded tooth flanks & root bridges
       \foreach \k in {-2,-1,0,1,2,3,4,5} {
         \pgfmathsetmacro{\aOne}{\k*30 - 5.2}
         \pgfmathsetmacro{\aTwo}{\k*30 + 5.2}
+        \pgfmathsetmacro{\aFlank}{\k*30 + 11.5}
+        \draw[iso curved blue, line width=0.6pt]
+          ({0.451*cos(\aFlank)}, {0.451*sin(\aFlank)}, 0.35)
+          -- ({0.451*cos(\aFlank)}, {0.451*sin(\aFlank)}, 0)
+          -- ({0.665*cos(\aTwo)}, {0.665*sin(\aTwo)}, 0)
+          -- ({0.665*cos(\aTwo)}, {0.665*sin(\aTwo)}, 0.35) -- cycle;
         \draw[iso curved blue, line width=0.6pt]
           ({0.665*cos(\aOne)}, {0.665*sin(\aOne)}, 0.35)
           -- ({0.665*cos(\aOne)}, {0.665*sin(\aOne)}, 0)
@@ -85,7 +91,7 @@
         (0.04,0.17,-0.45) -- (0.04,0.17,-0.02) -- (0.04,0.23,-0.02) -- (0.04,0.23,-0.45) -- cycle;
       \filldraw[iso brass, line width=0.6pt]
         (-0.04,0.23,-0.45) -- (0.04,0.23,-0.45) -- (0.04,0.23,-0.02) -- (-0.04,0.23,-0.02) -- cycle;
-      \draw[axis z] (0,0,-0.60) -- (0,0,-1.05) node[below left, font=\tiny\sffamily] {$z$};
+      \draw[axis z] (0,0,0.95) -- (0,0,1.40) node[above right, font=\tiny\sffamily] {$z$};
     \end{scope}
     \node[sig label, text=brassGold] (PK) at (2.15, 1.35) {Parallel Key};
     \draw[callout dot] (PK.south) -- (2.00, 0.25);
