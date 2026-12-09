@@ -15,6 +15,8 @@ done
 
 ENGINE="${1:-xelatex}"
 TARGET="${2:-main.tex}"
+HTML_FLAG="${3:-}"
+HTML_OUT="${4:-}"
 
 case "$ENGINE" in
   xelatex) ENGINE_FLAG="-xelatex" ;;
@@ -34,4 +36,12 @@ latexmk "$ENGINE_FLAG" -synctex=1 -interaction=nonstopmode -file-line-error -out
 if [ -f "out/${BASENAME}.pdf" ]; then
   rm -f out/"${BASENAME}"-*.png
   pdftoppm -r 100 -png "out/${BASENAME}.pdf" "out/${BASENAME}"
+fi
+
+if [ "$HTML_FLAG" = "--html" ] || [ "${ONENOTE_HTML:-0}" = "1" ]; then
+  if [ -n "$HTML_OUT" ]; then
+    python3 "$ROOT/tex_to_onenote.py" "$TARGET" -o "$HTML_OUT"
+  else
+    python3 "$ROOT/tex_to_onenote.py" "$TARGET"
+  fi
 fi
