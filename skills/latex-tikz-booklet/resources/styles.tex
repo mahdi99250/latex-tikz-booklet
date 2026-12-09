@@ -157,7 +157,11 @@
 % ============================================================================
 % 4. tcolorbox CARDS
 % ============================================================================
-\AtBeginDocument{\ifdefined\SepMark\SepMark{-}\fi}
+\AtBeginDocument{%
+  \ifdefined\SepMark\SepMark{-}\fi
+  \ifdefined\lr\tcbset{endiagram align/.style={halign title=right}}\else\tcbset{endiagram align/.style={halign title=left}}\fi
+}
+\tcbset{endiagram align/.style={halign title=left}}
 \providecommand{\cardtitlefamily}{\ifdefined\persiansffamily\persiansffamily\else\sffamily\fi}
 \newtcolorbox{diagramcard}[2][]{
   enhanced, colback=cardBg, colframe=zoneBorder, boxrule=0.7pt, arc=4pt,
@@ -181,7 +185,7 @@
 }
 \NewTColorBox{endiagramcard}{ O{} m }{
   enhanced, colback=cardBg, colframe=zoneBorder, boxrule=0.7pt, arc=4pt,
-  title={\ifdefined\lr\lr{#2}\else#2\fi}, halign title=left, coltitle=darkSlate, colbacktitle=lightBlue,
+  title={\ifdefined\lr\lr{#2}\else#2\fi}, endiagram align, coltitle=darkSlate, colbacktitle=lightBlue,
   fonttitle=\small\bfseries\sffamily,
   toptitle=4pt, bottomtitle=4pt, lefttitle=8pt, righttitle=8pt,
   top=8pt, bottom=8pt, left=8pt, right=8pt, #1
