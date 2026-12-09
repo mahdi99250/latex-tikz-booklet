@@ -1,6 +1,11 @@
-# Bilingual Engineering Notes Agent (LaTeX + TikZ v2.8)
+# Bilingual Engineering Notes Agent (LaTeX + TikZ v2.9)
 
-An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v2.8.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v2.9.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+
+## What's New in v2.9
+- **Deterministic OneNote HTML5 Exporter (`tex_to_onenote.py` + `build.sh --html`):** Parses `main.tex` directly (eliminating manual HTML rewrites and dropped text/equations), compiles all diagrams (`icons.tex` `\pic`, `endiagramcard`/`diagramcard`, `pgfplots`), numbered display equations, and complex inline formulas (`\frac`, `\sqrt`, `\xrightarrow`) in one 300 DPI XeLaTeX batch without `PIL`/`Pillow`, and renders callouts with dedicated accent `<td>` strips (instead of `<table>` `border-right`) for faithful copy-paste into Microsoft OneNote.
+- **`xepersian` RTL & Card Alignment Fixes (`styles.tex`):** Replaced `sidebyside` inside `givenfindgrid` with a clean dual-`minipage` layout (eliminating `\endL or \endR problem`), added `\SepMark{-}` at document begin so subsections render cleanly as `۲-۱` instead of `۱.۲`, and fixed physical-left title alignment on `endiagramcard`.
+- **Hardened Drafting, Font & QA Rules (`AGENT_RULES.md`, `latex-tikz-builder.md`, `SKILL.md`):** Enforces PSU/GND wire horizontal separation ($\ge 0.55\text{cm}$), $\ge 8$-slice smooth 3D helical extrusion, `\engiconstroke` + $\ge 5.5\text{pt}$ legible pin labels in new icons, no `\emph` on italic-less Persian fonts (`Vazirmatn`), LTR grouping of inline parameter lists, and strict log + HTML validation gates.
 
 ## What's New in v2.8
 - **`pgfplots`, `multicol` & Pedagogical Callout Boxes (`styles.tex`):** Added `pgfplots` (`compat=1.18`), `multicol`, 5 domain-aware Persian/bilingual `tcolorbox` environments (`visualbox`, `insightbox`, `trapbox`, `erratabox`, `resultbox`), and 5-step solved-example helpers (`examplecard`, `givenfindgrid`) verified by `tests/test-v28-styles.tex`.
@@ -46,5 +51,5 @@ An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`lat
 ## Components
 - `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v2.8.
 - `skills/latex-tikz-booklet/SKILL.md` — Skill entry point and workflow guardrails.
-- `skills/latex-tikz-booklet/resources/` — Verified v2.8 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`, `tests/test-v25-gearbox.tex`, `tests/test-v28-styles.tex`).
-- `plugin.json` — Plugin manifest (v2.8.0).
+- `skills/latex-tikz-booklet/resources/` — Verified v2.9 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `tex_to_onenote.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`, `tests/test-v25-gearbox.tex`, `tests/test-v28-styles.tex`).
+- `plugin.json` — Plugin manifest (v2.9.0).

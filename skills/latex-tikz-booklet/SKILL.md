@@ -1,7 +1,7 @@
 ---
 name: latex-tikz-booklet
 description: >-
-  Bilingual Engineering Notes Agent (v2.8): builds Persian/English XeLaTeX
+  Bilingual Engineering Notes Agent (v2.9): builds Persian/English XeLaTeX
   lecture notes and pure-TikZ 2D/3D vector diagrams using the strict 3-layer
   architecture (styles.tex, single-file 81-icon icons.tex, main.tex +
   diagrams/*.tex), expanded material palettes (including castIron), section
@@ -12,7 +12,7 @@ description: >-
   loops.
 ---
 
-# LaTeX & TikZ Booklet Architect (v2.8)
+# LaTeX & TikZ Booklet Architect (v2.9)
 
 Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and composite circuit/control/mechatronics/network diagrams to the bundled `latex-tikz-builder` subagent.
 
@@ -25,7 +25,7 @@ Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and co
 ## Bundled Starter Kit (`./resources/`)
 When a workspace does not yet contain a `LaTeX/` (or existing `latex/`) folder, seed it from `./resources/`:
 - `.gitignore` (excludes transient TeX build artifacts)
-- `AGENT_RULES.md` (v2.8 rules, Git rollback protocol, solid-opaque 3D rules, external dimensioning, PNG rejection checklist, `pgfplots`, multi-mode profiles, OneNote HTML export, gearbox assembly composition, and changelog)
+- `AGENT_RULES.md` (v2.9 rules, Git rollback protocol, solid-opaque 3D rules, external dimensioning, PNG rejection checklist, `pgfplots`, multi-mode profiles, automated `tex_to_onenote.py` HTML export, gearbox assembly composition, and changelog)
 - `styles.tex` (packages including `tikz-3dplot`, `pgfplots` `compat=1.18`, `multicol`, TikZ libraries `patterns`, `3d`, `shadings`, 13 semantic + material palettes including `castIron`, section hatching, `cut line`/`break edge`/`virtual tooth` & `bom balloon` callouts, connectors, machine design styles, parametric involute gear macros, 3D & isometric extrusion styles + `\drawIsoCylinder`, zones, badges, `tcolorbox` cards & v2.8 pedagogical callout/example boxes)
 - `icons.tex` (single-file master library with 81 verified 2D/3D `\pic` icons across 12 categories, including shafts, keys, seals, bearings, gears & planetary gearsets)
 - `diagrams/gearbox_assembly.tex` & `diagrams/planetary_gearbox_3d.tex` (reusable full-width gearbox assembly and 2D/3D planetary gearset templates)

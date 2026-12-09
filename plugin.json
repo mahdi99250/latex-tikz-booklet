@@ -1,8 +1,8 @@
 {
   "name": "latex-tikz-booklet",
-  "displayName": "Bilingual Engineering Notes Agent (LaTeX + TikZ v2.8)",
-  "version": "2.8.0",
-  "description": "Bilingual Persian/English LaTeX + TikZ engineering lecture-note and visual catalog builder (v2.8) using a strict 3-layer architecture (styles.tex, 81-icon 2D/3D icons.tex across 12 categories, expanded material palettes, section hatching, cut/break/virtual-tooth & BOM helpers, pedagogical callout/example boxes, pgfplots & multicol, 3D solid-opaque extrusion engine, planetary & single-stage gearbox assemblies, parametric involute gear engine, multi-mode DEEP/CHEATSHEET/QUIZ & OneNote HTML export rules, Git checkpoint/rollback safety, pin-accurate routing, xepersian RTL/LTR isolation, and automated compile + PNG visual QA).",
+  "displayName": "Bilingual Engineering Notes Agent (LaTeX + TikZ v2.9)",
+  "version": "2.9.0",
+  "description": "Bilingual Persian/English LaTeX + TikZ engineering lecture-note and visual catalog builder (v2.9) using a strict 3-layer architecture (styles.tex, 81-icon 2D/3D icons.tex across 12 categories, expanded material palettes, section hatching, cut/break/virtual-tooth & BOM helpers, pedagogical callout/example boxes, pgfplots & multicol, 3D solid-opaque extrusion engine, planetary & single-stage gearbox assemblies, parametric involute gear engine, multi-mode DEEP/CHEATSHEET/QUIZ & automated tex_to_onenote.py OneNote HTML5 exporter, Git checkpoint/rollback safety, pin-accurate routing, xepersian RTL/LTR isolation, and automated compile + PNG/HTML visual QA).",
   "suggestedPrompts": [
     "یک جزوه‌ی دوزبانه‌ی مهندسی کنترل و مکاترونیک در پوشه LaTeX با آیکون‌های icons.tex و دیاگرام‌های ترکیبی بساز",
     "آیکون‌های جدید (مثل bldc motor یا transformer) را به دسته‌ی مربوطه در icons.tex اضافه و با test-icon.tex بررسی کن",
