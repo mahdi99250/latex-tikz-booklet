@@ -1044,28 +1044,35 @@ class OneNoteConverter:
             title_html = self.convert_inline(raw_t)
 
         if is_hero:
-            # Extract a sensible document title from first line of hero banner
-            first_line = re.sub(r"\\[A-Za-z]+|\{|\}", "", body.splitlines()[0] if body.splitlines() else "").strip()
-            if first_line:
-                self.doc_title = first_line[:80]
-            if "colback=primaryBlue" in opts:
+            dark_bg = "colback=primaryBlue" in opts
+            hero_html = self._convert_hero_body(body, dark_bg=dark_bg)
+            # Extract a sensible document <title> from the first non-empty rendered line
+            hero_lines = re.sub(r"<(?:br\s*/?|/div|/p)>", "\n", hero_html)
+            plain_hero = html.unescape(re.sub(r"<[^>]+>", "", hero_lines))
+            for cand_line in plain_hero.splitlines():
+                cand_line = cand_line.strip()
+                if cand_line:
+                    self.doc_title = cand_line[:90]
+                    break
+            if dark_bg:
                 self.stats["boxes"] += 1
                 return (
                     '<table width="100%" cellpadding="0" cellspacing="0" border="0" '
                     'style="border-collapse: collapse; margin-bottom: 14px;">'
                     '<tr><td style="background-color: #1D4ED8; color: #FFFFFF; padding: 14px 18px; '
                     'border-bottom: 4px solid #F59E0B;">'
-                    f'{self._convert_hero_body(body, dark_bg=True)}'
+                    f'{hero_html}'
                     '</td></tr></table>'
                 )
             else:
+                self.stats["boxes"] += 1
                 return (
                     '<table width="100%" cellpadding="0" cellspacing="0" border="0" '
                     'style="border-collapse: collapse; margin-bottom: 14px;">'
                     '<tr>'
                     '<td width="6" style="width: 6px; background-color: #1D4ED8; padding: 0; font-size: 1px;">&nbsp;</td>'
                     '<td style="background-color: #EFF6FF; border: 1px solid #3B82F6; padding: 14px 18px; color: #1E293B;">'
-                    f'{self._convert_hero_body(body, dark_bg=False)}'
+                    f'{hero_html}'
                     '</td></tr></table>'
                 )
 
