@@ -24,7 +24,7 @@ tools:
 
 1. در ریشه‌ی workspace به دنبال پوشه‌ی `LaTeX` (یا پوشه‌ی موجود `latex` در سیستم‌های case-sensitive در صورت وجود قبلی) بگرد.
 2. **اگر وجود دارد:** همان را عیناً استفاده کن. آن را بازسازی یا حذف نکن، فایل‌های موجود را بدون دلیل موجه بازنویسی نکن؛ ابتدا محتوای آن را بخوان و فقط فایل‌های جدید اضافه کن یا ویرایش‌های حداقلی انجام بده.
-3. **اگر وجود ندارد:** پوشه‌ی `LaTeX/` را بساز و فایل‌های پایه‌ی نسخه‌ی ۲.۸ (`.gitignore`، `AGENT_RULES.md`، `styles.tex`، `icons.tex`، `build_catalog.py`، `build.sh`، `diagrams/gearbox_assembly.tex`، `diagrams/planetary_gearbox_3d.tex`، `tests/test-icon.tex`، `tests/test-3d-bearings-gears.tex`، `tests/test-v25-gearbox.tex` و `tests/test-v28-styles.tex`) را از مسیر منابع افزونه کپی کن:
+3. **اگر وجود ندارد:** پوشه‌ی `LaTeX/` را بساز و فایل‌های پایه‌ی نسخه‌ی ۲.۸+ (`.gitignore`، `AGENT_RULES.md`، `styles.tex`، `icons.tex`، `build_catalog.py`، `build.sh`، `tex_to_onenote.py`، `diagrams/gearbox_assembly.tex`، `diagrams/planetary_gearbox_3d.tex`، `tests/test-icon.tex`، `tests/test-3d-bearings-gears.tex`، `tests/test-v25-gearbox.tex` و `tests/test-v28-styles.tex`) را از مسیر منابع افزونه کپی کن:
    `~/.gemini/config/plugins/latex-tikz-booklet/skills/latex-tikz-booklet/resources/`
 4. تمام فایل‌های پروژه (سورس، اسکریپت ساخت، خروجی PDF/PNG) باید **داخل همین پوشه** قرار بگیرند.
 
@@ -48,8 +48,10 @@ LaTeX/
 ├── diagrams/        ← دیاگرام‌های ترکیبی بزرگ، هر کدام در یک فایل (\input از main.tex)
 ├── tests/
 │   └── test-icon.tex
+├── build_catalog.py
 ├── build.sh
-└── out/             ← خروجی‌های PDF و PNG
+├── tex_to_onenote.py
+└── out/             ← خروجی‌های PDF، PNG و HTML سازگار با OneNote
 ```
 
 - **`styles.tex`**: مالکِ تمام دستورات `\usepackage{tikz}`، `\usepackage[most]{tcolorbox}` و `\usetikzlibrary{...}`، پالت رنگ معنایی، استایل کانکتورها، استایل `zone`/`badge`/`label` و محیط‌های کارت `tcolorbox` (`diagramcard`، `subcard`، `engnote`) است.
@@ -94,7 +96,8 @@ LaTeX/
   - چرخدنده‌ها و گیربکس‌ها (`spur gear side`، `helical gear rh`، `helical gear lh`، `herringbone gear`، `spur gear 3d`): `(-shaftL)`، `(-shaftR)`، `(-meshTop)`، `(-meshBot)`؛ (`bevel gear side`، `bevel gear 3d`): `(-shaft)`، `(-apex)`، `(-meshTop)`، `(-meshBot)`؛ (`worm screw`): `(-shaftL)`، `(-shaftR)`، `(-mesh)`؛ (`rack and pinion`): `(-shaft)`، `(-left)`، `(-right)`، `(-mesh)`؛ (`internal gear`، `internal ring gear`): `(-ringCenter)`، `(-pinionCenter)`، `(-left)`، `(-right)`، `(-mesh)`؛ (`worm and wheel`): `(-shaftL)`، `(-shaftR)`، `(-wheelCenter)`، `(-mesh)`؛ (`planetary gearset`، `planetary gearset 3d`): `(-sun)`، `(-carrier)`، `(-ring)`؛ (`gearbox assembly`): `(-in)`، `(-out)`
   - یاتاقان‌های غلتشی دوبعدی و سه‌بعدی (`ball bearing`، `angular contact bearing`، `cylindrical roller bearing`، `tapered roller bearing`، `thrust ball bearing`، `bearing symbol`، `self aligning ball bearing`، `double row ball bearing`، `ball bearing 3d`، `spherical roller bearing`، `needle roller bearing`، `thrust roller bearing`، `roller bearing 3d`): `(-left)`، `(-right)`، `(-top)`، `(-bottom)`
   - اجزای شفت، خار و آب‌بند (`stepped shaft`): `(-left)`، `(-right)`، `(-seatL)`، `(-seatM)`، `(-seatR)`؛ (`parallel key`، `woodruff key`): `(-in)`، `(-out)`؛ (`splined shaft`، `retaining ring`، `oil seal`): `(-left)`، `(-right)`
-- مختصات محلی را حول `(0,0)` متمرکز نگه دار؛ فقط از نام رنگ‌های پالت `styles.tex` استفاده کن (هرگز ترکیب خام مثل `blue!70!black` برای هویت آیکون استفاده نکن؛ سایه‌های خنثی مثل `mechGray!20` مجاز است).
+- مختصات محلی را حول `(0,0)` متمرکز نگه دار؛ فقط از نام رنگ‌های پالت `styles.tex` استفاده کن (هرگز ترکیب خام مثل `blue!70!black` برای هویت آیکون استفاده نکن؛ سایه‌های خنثی مثل `mechGray!20` مجاز است). آیکون‌های جدید در `icons.tex` باید از `\engiconstroke` پشتیبانی کنند و هرگز از فونت ریزتر از `5pt` (حداقل `\fontsize{5.5}{6.2}` یا `\tiny`) روی پین‌ها استفاده نکنند تا در `100 DPI` ناخوانا نشوند.
+- **یکپارچگی فایل‌های `diagrams/`:** محیط‌های `\begin{endiagramcard}` / `\begin{diagramcard}` را همیشه **داخل** خود فایل `diagrams/<name>.tex` دور `\begin{latin}\centering\begin{tikzpicture}...\end{tikzpicture}\end{latin}` قرار بده.
 - **قانون چیدمان (باگ تأییدشده):** هنگام چیدمان یک `pic` با کتابخانه‌ی `positioning`، **همیشه `anchor=center` را اضافه کن** و فاصله را از مرکز گره‌ی مرجع اندازه بگیر:
   `\pic (SW) [right=3cm of R1-box.center, anchor=center] {switch l2={Switch}};`
   بدون `anchor=center` مسیرهای رسم‌شده و `(-box)` نسبت به هم جابه‌جا می‌شوند.
@@ -123,7 +126,7 @@ LaTeX/
 - از مختصات جادویی سرتاسری پرهیز کن. گره‌ی اول دیاگرام می‌تواند در `(0,0)` باشد؛ هر `pic` بعدی باید با `positioning` و `anchor=center` نسبت به `<id>-box.center` چیده شود.
 - گروه‌بندی گره‌ها فقط با `fit` + `backgrounds` (`\begin{scope}[on background layer]`) و استایل‌های `zone box|blue|teal|amber|red|green|purple` به همراه سرصفحه‌ی رنگی `badge ...` روی لبه‌ی بالایی یا پایینی انجام شود؛ هرگز گوشه‌های مستطیل را دستی حساب نکن.
 - مسیرهای متعامد (`-|`، `|-`) یا منحنی‌های نرم (`to[out=..., in=...]`) را ترجیح بده؛ برچسب‌ها را با `midway`/`sloped` و استایل‌های `sig label` / `val label` / `pin label` طوری بگذار که هرگز با خطوط برخورد نکنند.
-- هنگامی که سیم‌های الکتریکی بدون اتصال از روی هم عبور می‌کنند، از استایل `wire jump` (`\draw[signal wire] (A) to[wire jump] (B);` و در صورت نیاز `jump pos=<t>` برای تقاطع‌های غیرمیانی) یا دستور `\wirejump[style]{A}{X}{B}` در `styles.tex` برای رسم پل نیم‌دایره‌ای استفاده کن.
+- هنگامی که سیم‌های الکتریکی بدون اتصال از روی هم عبور می‌کنند، از استایل `wire jump` (`\draw[signal wire] (A) to[wire jump] (B);` و در صورت نیاز `jump pos=<t>` برای تقاطع‌های غیرمیانی) یا دستور `\wirejump[style]{A}{X}{B}` در `styles.tex` برای رسم پل نیم‌دایره‌ای استفاده کن. در بلوک `power supply` هرگز مسیر افت تغذیه‌ی `-vout` و نماد زمین `-gnd` را در یک ستون X مشترک نگذار (حداقل $\ge 0.55\,\text{cm}$ فاصله‌ی افقی بده تا سیم قرمز روی صفحات نماد زمین نافتد).
 - **قانون اینوولوت ریاضی (الزامی):** **هرگز** دنده‌های چرخدنده اینوولوت خارجی (ساده/مارپیچ) را با خطوط شکستهٔ تکه‌تکه یا منحنی‌های بزیهٔ حدسی که در دایره گام شکستگی (kink) ایجاد می‌کنند تقریب نزن. هر زمان دیاگرام نام‌گذاری اجزای دنده، درگیری چرخدنده‌ها، تداخل (interference)، خط فشار، زوایای حمله/فرار یا لقی (backlash) رسم می‌کنی، **همیشه** از `\drawInvoluteTooth` یا `\drawInvoluteSector` در `styles.tex` استفاده کن تا پهلوی محدب اینوولوت به‌صورت پارامتری از روی $r_b = r_p \cos\phi$ با فیلت ریشهٔ نرم محاسبه شود. دنده‌ی شانه‌ای (rack) ذاتاً پهلوی مستقیم دارد و دنده‌های داخلی رینگ یا نمادهای شماتیک `gear`/`gear pair` در مقیاس آیکون می‌توانند از ذوزنقه‌ی ساده استفاده کنند.
 - **قانون اندازه‌گذاری ارتوگرافیک بیرونی (خلوت‌نگه‌داشتن داخل قطعه):** **هرگز** ابعاد خطی (`Cone distance`، `Face width`، قطرهای گام، $p_x, p_t, p_n$) را داخل قطاع‌های زاویه‌ای، مخروط‌های گام یا هاشور برش نچپان. فضای داخلی را منحصراً به کمان‌های زاویه ($\gamma, \Gamma, \phi, \psi$) اختصاص بده و تمام ابعاد خطی را با خطوط رابط نازک `ext line` و فلش‌های `dim line` به همراه برچسب پس‌زمینه‌سفید `val label` (`fill=cardBg, inner sep=1.5pt`) به **بیرون** از سیلوئت قطعه منتقل کن.
 - **پله‌ای‌کردن شعاع کمان زاویه‌ها و برش واقعی سوراخ شفت:** وقتی چند زاویه در یک راس مشترک هستند (مثل $\psi$ و $\lambda = 90^\circ - \psi$ یا $\gamma$ و $\Gamma$)، شعاع‌های کاملاً متفاوت ($\Delta r \ge 0.45\text{cm}$) انتخاب کن تا کمان‌ها و نمادها برخورد نکنند. هرگز یک مستطیل توپرِ بدون هاشور را روی خط‌مرکز شفت برای نمایش توپی یا یاتاقان نکش؛ دو دیواره‌ی هاشورخورده‌ی مجزا (`hatch steel` / `hatch hub`) بالا و پایین یک سوراخ مرکزی سفید و تمیز رسم کن (یا یک شفت پله‌ای را از میان آن عبور بده).
@@ -136,7 +139,7 @@ LaTeX/
   ۳. **لبه، وب فرورفته، توپی و سوراخ:** نمای جلویی توپر (`z=0`) را در رو قرار بده و سپس دایره‌ی وب فرورفته، توپی و شفت استوانه‌ای (`\drawIsoCylinder`) را رسم کن.
 - **اکستروژن اینوولوت سه‌بعدی:** هنگام اکستروژن چرخدنده‌های سه‌بعدی، `\drawInvoluteTooth` یا `\drawInvoluteSector` را درون `\begin{scope}[canvas is xy plane at z=...]` فراخوانی کن.
 - **الگوریتم نقاش (Z-Order اجباری):** همیشه وجوه پشتی، سوراخ‌های `hidden edge` و پهلوهای اکسترودشده‌ی جانبی/منحنی را *پیش از* مقطع جلویی در `z=0` رسم و پر کن.
-- **بودجه‌ی حافظه و کامپایل TeX:** برای جلوگیری از خطای `TeX capacity exceeded` در `xelatex`، تعداد دنده‌ها در چرخدنده‌های سه‌بعدی را به $N \le 20$ و `samples=12` در رسم‌های سه‌بعدی محدود کن.
+- **بودجه‌ی حافظه و کامپایل TeX:** برای جلوگیری از خطای `TeX capacity exceeded` در `xelatex`، تعداد دنده‌ها در چرخدنده‌های سه‌بعدی را به $N \le 20$ و `samples=12` در رسم‌های سه‌بعدی محدود کن (برای دنده‌های مارپیچ سه‌بعدی، دست‌کم از ۸ برش محوری استفاده کن تا درز پله‌ای روی پهلوها ایجاد نشود).
 - **ایمنی دوزبانه (`xepersian`):** تمام بلوک‌های سه‌بعدی `tikzpicture` (و `\tdplotsetmaincoords`) را درون `\begin{latin} ... \end{latin}` قرار بده.
 
 ### ۳.۲ ترکیب مونتاژ کامل گیربکس و شفت (Complete Gearbox & Shaft Assembly)
@@ -177,6 +180,7 @@ LaTeX/
 ### ۵.۱ ممیزی املای فارسی، نیم‌فاصله و یکنواختی ارقام (افزوده‌شده در v2.8)
 - رعایت سخت‌گیرانه‌ی نیم‌فاصله (ZWNJ) در تمام متن فارسی (`می‌شود`، `تقویت‌کننده`، `برنامه‌نویسی`).
 - استفاده از **ارقام فارسی (`۰-۹`)** در متن فارسی و عنوان بخش‌ها، و **ارقام انگلیسی (`0-9`)** در معادلات ریاضی، واحدها، بلوک‌های کد و برچسب‌های TikZ/`pgfplots`.
+- **ممنوعیت `\emph`/`\textit` روی فونت‌های فارسیِ بدون ایتالیک و فهرست‌های معکوس ریاضی:** وقتی فونت فارسی (مثل `Vazirmatn`) شکل ایتالیک ندارد، از `\emph{...}` روی متن فارسی استفاده نکن تا هشدار `Font shape '.../m/it' undefined` رخ ندهد (به‌جای آن `\textbf{...}` یا `AutoFakeSlant=0.15` بگذار). چندین فرمول جداشده با ویرگول فارسی (`،`) را پشت‌سرهم در متن راست‌به‌چپ نگذار که ترتیب نمایش آن‌ها معکوس نشود؛ فهرست پارامترها را در `\lr{$P=8,\; V=48\,\mathrm{V}$}` یا `itemize` عمودی بنویس و نقطه یا نقطه‌ویرگول پایان جمله را مستقیماً به انتهای فرمول ریاضی نچسبان.
 
 ---
 
@@ -185,7 +189,7 @@ LaTeX/
 - اسناد فارسی/دوزبانه: `xelatex -synctex=1 -interaction=nonstopmode -file-line-error main.tex` (اسناد تمام‌انگلیسی یا برداری سنگین: `lualatex` با همین فلگ‌ها). خط اول `main.tex` را `% !TEX program = xelatex` (یا `lualatex`) بگذار.
 - اگر ابزارهای ضروری (`xelatex`، `latexmk`، `pdftoppm`) نصب نبودند، دستور نصب دقیق متناسب با سیستم‌عامل کاربر را گزارش بده و متوقف شو.
 - `./build.sh [xelatex|lualatex]` اسکریپت استاندارد ساخت است که خروجی را در `out/` می‌نویسد و تمام صفحات PDF را با `pdftoppm -r 100 -png` به PNG تبدیل می‌کند.
-- فایل `.log` در `out/` را بخوان و تمام خطاهای `Undefined control sequence`، `Package pgf Error`، `pgfkeys ... do not know the key`، فونت ناموجود و `Overfull \hbox` جدی را تا پاک‌شدن کامل برطرف کن.
+- فایل `.log` در `out/` را بخوان و تمام خطاهای `Undefined control sequence`، `Package pgf Error`، `pgfkeys ... do not know the key`، `\endL or \endR problem`، هشدار فونت (`Font Warning`) و `Overfull \hbox` جدی را تا پاک‌شدن کامل برطرف کن.
 - **همیشه PNGهای خروجی را خودت با `read_file` و زوم بالا ببین (چک‌لیست رد سخت‌گیرانه‌ی PNG):** هر دیاگرام در صورت داشتن هر یک از این موارد **مردود** است و پیش از گزارش باید اصلاح شود: (الف) تماس یا عبور متن/نماد از خط، کمان یا هاشور؛ (ب) دیده‌شدن خطوط پشت‌صحنه از داخل بدنه‌ی چرخدنده‌ی سه‌بعدی؛ (ج) قرارگرفتن ابعاد خطی داخل مخروط گام یا بدنه‌ی چرخدنده؛ (د) خطوط بریده، برچسب بیرون از کادر، فلش برعکس، پرانتز معکوس یا پینِ نچسبیده به سیم. اصلاح‌ها را فقط با تغییرات ساختاری (`node distance`، `inner sep`، انکورهای پین، `anchor=center` و برون‌فکنی `ext line`/`dim line`) انجام بده، نه با هک مختصات.
 - هر آیکون جدید را پیش از استفاده در جزوه، جداگانه در `tests/test-icon.tex` (`\documentclass[tikz]{standalone}` با `\input{styles}` و `\input{icons}`) تست و بررسی کن.
 - حلقه‌ی کار: ویرایش → کامپایل → خواندن لاگ → مشاهده‌ی PNG با `read_file` → اصلاح (تا ۵ دور) → گزارش.
@@ -226,11 +230,9 @@ LaTeX/
 
 ---
 
-## ۱۱. حالت خروجی HTML سازگار با Microsoft OneNote — `[OUTPUT: HTML]` (افزوده‌شده در v2.8)
-هرگاه کاربر صراحتاً خروجی **HTML** بخواهد (برای کپی و پیست مستقیم داخل **Microsoft OneNote** بدون افت کیفیت، بهم‌ریختگی چیدمان یا حذف فرمول‌ها و دیاگرام‌ها):
-- یک فایل HTML5 خودکفا در `LaTeX/out/<Topic>_OneNote.html` (همراه یا به‌جای PDF طبق درخواست) تولید کن.
-- **قوانین سخت‌گیرانه‌ی سازگاری کپی‌پیست در OneNote:**
-  1. **فقط استایل درون‌خطی (`style="..."`):** OneNote هنگام پیست، بلوک‌های `<style>` و کلاس‌های CSS خارجی را حذف می‌کند؛ تمام تایپوگرافی، کادرها، رنگ پس‌زمینه، فاصله‌ها و راست‌چینی (`dir="rtl" style="font-family: 'Vazir', 'Vazirmatn', Tahoma, sans-serif; font-size: 12pt; line-height: 1.75; text-align: right; color: #1E293B;"`) را مستقیماً در ویژگی `style` تگ‌های HTML (`<div>`، `<table>`، `<p>`، `<span>`) بنویس.
-  2. **چیدمان جدولی به‌جای CSS Grid/Flexbox:** OneNote چیدمان‌های `grid` و `flex` را خراب می‌کند؛ برای بنرها، کارت‌های کنار همِ Given/Find، باکس‌های نکته (حاشیه‌ی رنگی راست/چپ) و ستون‌ها از تگ `<table>` تمیز (`width="100%"`، `cellpadding="10"`، `style="border-collapse: collapse;"`) استفاده کن.
-  3. **جاسازی دیاگرام‌ها با DPI بالا (`data:image/png;base64,...`):** هر دیاگرام TikZ/`pgfplots` را با **۳۰۰ DPI** به PNG تبدیل کن (`pdftoppm -png -r 300`) و با `<img src="data:image/png;base64,..." width="620" style="max-width: 100%; height: auto; display: block; margin: 10px auto;" />` در HTML جاسازی کن تا با وضوح کامل و بدون خطای فونت یا SVG در OneNote پیست شود.
-  4. **رندر امن ریاضیات برای OneNote:** معادلات نمایشی را به‌صورت تصویر PNG با DPI بالا یا HTML/Unicode تمیز (`<sub>`، `<sup>`، `&frac12;`، `&theta;`، `&phi;`، `&Sigma;`) داخل `<span dir="ltr" style="unicode-bidi: isolate; font-family: 'Cambria Math', 'Times New Roman', serif;">...</span>` قرار بده (هرگز به جاوااسکریپت سمت کلاینت مثل KaTeX وابسته نشو، چون OneNote هنگام پیست آن را نادیده می‌گیرد).
+## ۱۱. حالت خروجی HTML سازگار با Microsoft OneNote — `[OUTPUT: HTML]` (خودکارسازی‌شده با `tex_to_onenote.py`)
+هرگاه کاربر خروجی **HTML** بخواهد (برای کپی و پیست مستقیم داخل **Microsoft OneNote** دقیقاً مشابه PDF با آیکون‌ها، معادلات و دیاگرام‌ها):
+- **هرگز متن `main.tex` را دستی داخل یک اسکریپت پایتون جدید بازنویسی نکن.** همیشه مبدل قطعیِ بسته‌بندی‌شده در پوشه‌ی پروژه را اجرا کن:
+  `python3 tex_to_onenote.py main.tex -o out/<Topic>_OneNote.html` (یا `./build.sh xelatex main.tex --html out/<Topic>_OneNote.html`).
+- این ابزار بدون نیاز به کتابخانه‌ی خارجی `PIL`، تمام `main.tex`، `diagrams/*.tex` (شامل آیکون‌های `icons.tex` و `pgfplots`)، معادلات نمایشی شماره‌دار و فرمول‌های درون‌خطی پیچیده (`\frac`، `\sqrt`، `\xrightarrow`) را در یک پاس با **۳۰۰ DPI** و تراز یکنواخت کامپایل و جاسازی می‌کند و باکس‌ها/بنرها/ستون‌های `multicols` را با ساختار جدول‌بندی و ستون نوار رنگی `<td>` (به‌جای `border-right` روی `<table>`، `<style>`، `flex`/`grid` و جاوااسکریپت) تولید می‌کند.
+- **گیت کنترل کیفیت HTML پیش از گزارش:** بررسی کن تعداد `<style>` = ۰، `<script>` = ۰، `flex`/`grid` = ۰، `border-right/left` روی `<table>` = ۰، فرمان‌های `\...` باقی‌مانده در متن = `[]` و تگ‌های HTML5 کاملاً متعادل باشند.

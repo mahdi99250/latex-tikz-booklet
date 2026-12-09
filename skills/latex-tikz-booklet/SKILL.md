@@ -30,7 +30,8 @@ When a workspace does not yet contain a `LaTeX/` (or existing `latex/`) folder, 
 - `icons.tex` (single-file master library with 81 verified 2D/3D `\pic` icons across 12 categories, including shafts, keys, seals, bearings, gears & planetary gearsets)
 - `diagrams/gearbox_assembly.tex` & `diagrams/planetary_gearbox_3d.tex` (reusable full-width gearbox assembly and 2D/3D planetary gearset templates)
 - `build_catalog.py` (auto-generates `catalog_grid.tex` from `icons.tex` using `ensubcard`)
-- `build.sh` (`latexmk` + `pdftoppm -r 100 -png`)
+- `build.sh` (`latexmk` + `pdftoppm -r 100 -png`, plus optional `--html` OneNote export)
+- `tex_to_onenote.py` (deterministic `main.tex` -> OneNote HTML5 converter with 300 DPI trimmed figures/equations and table/accent `<td>` layouts)
 - `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`, `tests/test-v25-gearbox.tex`, and `tests/test-v28-styles.tex` (standalone verification harnesses)
 
 ## Execution Workflow
@@ -47,5 +48,5 @@ When a workspace does not yet contain a `LaTeX/` (or existing `latex/`) folder, 
 - **Git Checkpoint Safety:** Before major upgrades, create a baseline commit + `pre-v...` tag and always report the exact `git reset --hard <tag>` rollback command.
 - Always place `\pic` elements with `positioning` using `anchor=center` and `<ref>-box.center`.
 - Always detect installed Persian/Latin fonts via `fc-list :lang=fa family` before configuring `xepersian`, load `xepersian` as the absolute last package, wrap every `tikzpicture` in `\begin{latin}...\end{latin}`, and use `endiagramcard`/`ensubcard` for English card titles.
-- Always compile, audit the `.log` for errors and `Overfull \hbox`, and inspect rendered PNGs at high zoom via `read_file` against the hard rejection checklist (no text touching lines/arcs/hatches, no 3D back-face bleed-through, no linear dimensions inside pitch cones/bodies) before reporting.
-- **Analytical Plots & Multi-Mode / OneNote HTML:** Use `pgfplots` + Python-generated `LaTeX/data/*.dat` (never hand-guessed curves) for analytical plots; preserve strict Persian ZWNJ and digit separation (`۰-۹` prose, `0-9` math/code/plots); for `[OUTPUT: HTML]`, use inline CSS, `<table>` layout, 300 DPI base64 PNG figures, and OneNote-safe math without client-side JS.
+- Always compile, audit the `.log` for errors, `\endL or \endR problem`, font warnings, and `Overfull \hbox`, and inspect rendered PNGs at high zoom via `read_file` against the hard rejection checklist (no text touching lines/arcs/hatches, no 3D back-face bleed-through, no linear dimensions inside pitch cones/bodies, no PSU/GND wire collision, no sub-`5pt` tiny pin fonts) before reporting.
+- **Analytical Plots & Multi-Mode / OneNote HTML:** Use `pgfplots` + Python-generated `LaTeX/data/*.dat` (never hand-guessed curves) for analytical plots; preserve strict Persian ZWNJ and digit separation (`۰-۹` prose, `0-9` math/code/plots); avoid `\emph` on italic-less Persian fonts and RTL-reversed inline parameter lists; for `[OUTPUT: HTML]`, run `tex_to_onenote.py` (or `./build.sh ... --html`) and audit the generated HTML rather than hand-rewriting document text in bespoke scripts.

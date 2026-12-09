@@ -39,7 +39,8 @@ LaTeX/
 │   └── test-v28-styles.tex
 ├── build_catalog.py
 ├── build.sh
-└── out/             ← PDF and PNG output
+├── tex_to_onenote.py
+└── out/             ← PDF, PNG and OneNote HTML output
 ```
 - **`styles.tex`** owns ALL `\usepackage{tikz}`, `\usepackage[most]{tcolorbox}` and `\usetikzlibrary{...}` lines, the semantic palette, connector styles, zone/badge/label styles and the `tcolorbox` card environments (`diagramcard`, `subcard`, `endiagramcard`, `ensubcard`, `engnote`).
 - **`icons.tex`** is the single master icon library. Its header holds usage, anchor conventions, editing rules and the REGISTRY (category : icons). It needs `styles.tex` loaded first. Never create a second icon file.
@@ -68,7 +69,8 @@ Starter files `styles.tex` and `icons.tex` (81 verified icons) are provided. Rea
   Positional `{Caption}` is used unless the argument starts with `label=`, `color=`, or `scale=` (empty `{}` or `{label=}` means no label). In the `pgfkeys` interface (`/tikz/engicon/.cd`), `label=` and `scale=` work on all 81 icons, while `color=` restyles only `pid block`, `encoder`, `dc motor`, `resistor` (stroke only), and `switch l2` (ignored on other icons).
 - The box fits the visible body of the icon. Icons with pins also define **named pin coordinates**, and connectors attach to the pins, not to the box edge:
   control blocks `(-in) (-out)` (sum junction also `-north -south`), resistor/capacitor/inductor `(-p1) (-p2)`, opamp `(-inp) (-inn) (-out)`, mosfet `(-g) (-d) (-s)`, flyback diode `(-a) (-k)`, power supply `(-vout) (-gnd)`, relay `(-c1) (-c2) (-nc) (-no) (-com)`, motors `(-shaft)`, revolute joint `(-in) (-out)`, robotic arm `(-base) (-ee)`, parallel gripper `(-mount) (-tip)`, coord frame 3d `(-origin)`, revolute joint 3d `(-top) (-bottom)`, gear icons `(-shaftL) (-shaftR) (-shaft) (-meshTop) (-meshBot) (-apex) (-mesh) (-left) (-right) (-ringCenter) (-pinionCenter) (-wheelCenter) (-sun) (-carrier) (-ring) (-in) (-out)`, rolling-element bearings (2D & 3D) `(-left) (-right) (-top) (-bottom)`, shaft & key elements `(-left) (-right) (-seatL) (-seatM) (-seatR) (-in) (-out)`.
-- Keep local coordinates centered on `(0,0)`; use only palette names from `styles.tex`, never raw color mixes like `blue!70!black` for icon identity (tints like `mechGray!20` are fine).
+- Keep local coordinates centered on `(0,0)`; use only palette names from `styles.tex`, never raw color mixes like `blue!70!black` for icon identity (tints like `mechGray!20` are fine). New icons in `icons.tex` should respect `\engiconstroke` (when `color=` applies) and never use sub-`5pt` tiny pin labels (`\fontsize{5.5}{6.2}` or `\tiny` minimum) so glyphs stay sharp at 100 DPI.
+- **Standalone diagram files:** Place `\begin{endiagramcard}` / `\begin{diagramcard}` consistently **inside** `diagrams/<name>.tex` wrapping `\begin{latin}\centering\begin{tikzpicture}...\end{tikzpicture}\end{latin}` so every diagram is self-contained for both `main.tex` and HTML export.
 - **Placement rule (verified bug):** when a pic is placed with the `positioning` library, ALWAYS add `anchor=center` and measure from the reference center:
   `\pic (SW) [right=3cm of R1-box.center, anchor=center] {switch l2={Switch}};`
   Without `anchor=center`, the drawn paths and the anchor box end up offset from each other.
@@ -96,7 +98,7 @@ Still to add when a note needs them (same category sections): tf block, differen
 - No global magic coordinates. The first node of a diagram may sit at `(0,0)`; every other pic is placed relative to an existing `-box` using the `positioning` library (and `anchor=center`, see section 2).
 - Group nodes with `fit` + `backgrounds` (`\begin{scope}[on background layer]`) using the `zone box|blue|teal|amber|red|green|purple` styles, with a colored `badge ...` header on the top edge. Never calculate rectangle corners by hand.
 - Prefer orthogonal paths (`-|`, `|-`) or smooth curves (`to[out=..., in=...]`); put labels with `midway`/`sloped` and the `sig label` / `val label` / `pin label` styles so text never collides with lines.
-- When electrical wires must cross without connecting, use the `wire jump` style (`\draw[signal wire] (A) to[wire jump] (B);`, optionally with `jump pos=<t>` for off-center crossings) or `\wirejump[style]{A}{X}{B}` from `styles.tex` to draw a small semi-circular bridge at the intersection.
+- When electrical wires must cross without connecting, use the `wire jump` style (`\draw[signal wire] (A) to[wire jump] (B);`, optionally with `jump pos=<t>` for off-center crossings) or `\wirejump[style]{A}{X}{B}` from `styles.tex` to draw a small semi-circular bridge at the intersection. For `power supply` blocks, NEVER share the same X column for `+V` drop (`-vout`) and the `GND` symbol (`-gnd`); separate their horizontal routing by $\ge 0.55\text{cm}$ so supply wires never cross ground plates.
 - **Mathematical Involute Rule (mandatory):** NEVER approximate external spur or helical gear teeth with piecewise straight lines or hand-guessed Bezier curves that kink at the pitch circle. Whenever drawing external tooth nomenclature, meshing, interference, pressure line, approach/recess angles, or backlash diagrams, ALWAYS use `\drawInvoluteTooth` or `\drawInvoluteSector` from `styles.tex` so the convex involute is computed parametrically from $r_b = r_p \cos\phi$ with smooth root fillets. Racks are straight-flanked by definition, and internal ring teeth or the `gear`/`gear pair` schematic symbols may use simplified trapezoids at icon scale.
 - **External Orthographic Dimensioning Rule (Keep Interiors Clear):** NEVER cram linear dimensions (`Cone distance`, `Face width`, `Pitch diameters`, $p_x, p_t, p_n$) inside angular sectors, pitch cones, or hatched cross-sections. Reserve interior regions strictly for angle arcs ($\gamma, \Gamma, \phi, \psi$), and project ALL linear dimensions **outside** the part silhouette using thin `ext line` extension lines and `dim line` arrows, with `val label` white background pills (`fill=cardBg, inner sep=1.5pt`).
 - **Staggered Angle-Arc Radii & True Section Bores:** When multiple angles share a vertex (e.g., $\psi$ and $\lambda = 90^\circ - \psi$, or $\gamma$ and $\Gamma$), assign strictly different arc radii ($\Delta r \ge 0.45\text{cm}$) so arcs and symbols never collide. Never draw a solid unhatched rectangle across a shaft centerline to represent a gear hub or bearing; draw two separate hatched cross-section walls (`hatch steel` / `hatch hub`) above and below a clear white central bore (or draw a stepped shaft passing through).
@@ -109,7 +111,7 @@ Still to add when a note needs them (same category sections): tf block, differen
   3. **Front Rim, Recessed Web, Hub & Bore:** Draw the solid front face on top (`z=0`), followed by a recessed web circle, hub, and cylindrical shaft (`\drawIsoCylinder`).
 - **3D Involute Extrusion:** Invoke `\drawInvoluteTooth` / `\drawInvoluteSector` inside `\begin{scope}[canvas is xy plane at z=...]` when extruding 3D gears.
 - **Painter's Algorithm (Mandatory Z-Order):** Always draw and fill back faces, `hidden edge` bores, and extruded side/curved flanks *before* drawing the `z=0` front cross-section.
-- **TeX Memory & Compile Budget:** Cap 3D gear tooth count at $N \le 20$ and `samples=12` in 3D plots to prevent `TeX capacity exceeded` errors in `xelatex`.
+- **TeX Memory & Compile Budget:** Cap 3D gear tooth count at $N \le 20$ and `samples=12` in 3D plots to prevent `TeX capacity exceeded` errors in `xelatex` (for 3D helical teeth, use at least 8 axial slices so twisted flanks have zero jagged step seams).
 - **Bilingual (`xepersian`) Safety:** Wrap all 3D `tikzpicture` blocks (and `\tdplotsetmaincoords`) inside `\begin{latin} ... \end{latin}`.
 
 ### 3.2 Complete Gearbox & Shaft Assembly Composition
@@ -138,11 +140,12 @@ Still to add when a note needs them (same category sections): tf block, differen
 ### 5.1 Persian Orthography, ZWNJ & Digit Consistency Audit (added in v2.8)
 - Enforce strict Persian ZWNJ (`نیم‌فاصله`) orthography across all prose (`می‌شود`, `تقویت‌کننده`, `برنامه‌نویسی`).
 - Use **Persian digits (`۰-۹`)** in Persian narrative prose and section headers, and **English digits (`0-9`)** inside mathematical equations, units, code blocks, and TikZ/`pgfplots` labels.
+- **No `\emph`/`\textit` on italic-less Persian fonts & No RTL-reversed math lists:** Avoid `\emph{...}` on Persian prose when the detected Persian font (e.g. `Vazirmatn`) lacks an italic shape (use `\textbf{...}` instead or configure `AutoFakeSlant=0.15`), preventing `Font shape '.../m/it' undefined` warnings. Never write multiple comma-separated `$...$` parameters inline in RTL prose (which reverses their display order); group LTR parameter lists inside `\lr{$P=8,\; V=48\,\mathrm{V}$}` or vertical `itemize` bullets, and end Persian sentences cleanly after words rather than gluing `.` or `؛` onto inline math.
 
 ## 6. Compile and Verify
 - Persian/bilingual: `xelatex -synctex=1 -interaction=nonstopmode -file-line-error main.tex`. English-only or heavy vector documents may use `lualatex` with the same flags. Put `% !TEX program = xelatex` (or `lualatex`) as the first line of `main.tex`.
 - `./build.sh [xelatex|lualatex] [target.tex]` (e.g., `./build.sh xelatex tests/test-v25-gearbox.tex`) runs the engine through `latexmk`, writes PDF/PNG outputs to `out/`, and converts every page with `pdftoppm -r 100 -png`.
-- Read the log and fix every `Undefined control sequence`, `Package pgf Error`, `pgfkeys ... do not know the key`, missing-font error and severe `Overfull \hbox` until the build is clean.
+- Read the log and fix every `Undefined control sequence`, `Package pgf Error`, `pgfkeys ... do not know the key`, `\endL or \endR problem`, missing/undefined-shape font warning (`Font Warning`), and severe `Overfull \hbox` until the build is clean.
 - **Always inspect the PNG yourself (Hard PNG Rejection Checklist):** Inspect every rendered PNG page at high zoom. A diagram FAILS and must be fixed before reporting if: (a) any text/symbol touches or crosses a line, arc, or hatch, (b) any 3D gear shows back-face lines bleeding through the body, (c) any linear dimension sits inside a pitch cone or gear body, or (d) lines are clipped, labels sit outside boxes, or arrows/parentheses are mirrored. Fix with structural changes (`node distance`, `inner sep`, anchors, external `ext line`/`dim line`), never with coordinate hacks.
 - Test a single new icon in `tests/test-icon.tex` (`\documentclass[tikz]{standalone}`, same libraries) before using it in a note.
 - Loop: edit → build → read log → view PNG → fix (up to 5 rounds) → report.
@@ -166,14 +169,14 @@ Support three optional prompt flags (defaulting to `[MODE: DEEP]`):
 
 ---
 
-## 11. OneNote-Compatible HTML Export Mode — `[OUTPUT: HTML]` (added in v2.8)
-When the user explicitly asks for an **HTML output** (so they can copy and paste directly into **Microsoft OneNote** without quality loss, broken layout, or missing equations/diagrams):
-- Generate a self-contained HTML5 file (`LaTeX/out/<Topic>_OneNote.html`) alongside or instead of PDF as requested.
-- **Strict OneNote Copy-Paste Compatibility Rules:**
-  1. **Inline CSS Only (`style="..."`):** OneNote strips `<style>` blocks and external CSS classes on paste. Apply all typography, borders, background tints, padding, and RTL alignment (`dir="rtl" style="font-family: 'Vazir', 'Vazirmatn', Tahoma, sans-serif; font-size: 12pt; line-height: 1.75; text-align: right; color: #1E293B;"`) directly via inline `style` attributes on HTML elements (`<div>`, `<table>`, `<p>`, `<span>`).
-  2. **Table-Based Layout Instead of CSS Grid/Flexbox:** OneNote breaks CSS `grid` and `flex` on paste. Use clean HTML `<table>` elements (`width="100%"`, `cellpadding="10"`, `style="border-collapse: collapse;"`) for Hero banners, side-by-side Given/Find cards, callout boxes (left/right colored accent borders), and multi-column layouts.
-  3. **High-DPI Embedded Raster Diagrams (`data:image/png;base64,...`):** Compile every TikZ/`pgfplots` figure to a crisp **300 DPI PNG** (`pdftoppm -png -r 300`) and embed it via `<img src="data:image/png;base64,..." width="620" style="max-width: 100%; height: auto; display: block; margin: 10px auto;" />` so OneNote pastes every diagram at full sharpness with zero missing fonts or broken SVG `<use>` references.
-  4. **OneNote-Safe Math Rendering:** Render display equations either as high-DPI base64 PNG math blocks or clean Unicode/HTML sub/sup (`<sub>`, `<sup>`, `&frac12;`, `&theta;`, `&phi;`, `&Sigma;`) wrapped in `<span dir="ltr" style="unicode-bidi: isolate; font-family: 'Cambria Math', 'Times New Roman', serif;">...</span>` so equations never scramble or lose formatting when pasted into OneNote (never rely on client-side KaTeX JS which OneNote ignores on paste).
+## 11. OneNote-Compatible HTML Export Mode — `[OUTPUT: HTML]` (added in v2.8, automated in v2.9)
+When the user explicitly asks for an **HTML output** (so they can copy and paste directly into **Microsoft OneNote** matching the PDF with icons, equations, and diagrams intact):
+- **Never hand-write or duplicate `main.tex` prose inside a bespoke Python script.** Always run the bundled deterministic converter `python3 tex_to_onenote.py main.tex -o out/<Topic>_OneNote.html` (or `./build.sh xelatex main.tex --html out/<Topic>_OneNote.html`), which parses `main.tex` directly and compiles all diagrams (`icons.tex` `\pic` + `pgfplots` + `endiagramcard`/`diagramcard`), display equations (preserving equation numbers), and complex inline formulas (`\frac`, `\sqrt`, `\xrightarrow`, ...) in one 300 DPI XeLaTeX batch without needing Pillow (`PIL`).
+- **Strict OneNote Copy-Paste & Parity Rules (enforced by `tex_to_onenote.py`):**
+  1. **Inline CSS Only (`style="..."`):** Zero `<style>` blocks, zero external CSS classes, zero client-side JS.
+  2. **Table-Based Layout & Dedicated Accent `<td>` Columns:** Use `<table>` (`border-collapse: collapse`) for Hero banners, `givenfindgrid` 50/50 cards, `multicols`, and callouts; render left/right colored accent bars as a real narrow `<td>` column (`width="5"` with `background-color`) instead of `border-right` on `<table>` (which OneNote strips on paste).
+  3. **300 DPI Embedded PNG Diagrams & Equations (`data:image/png;base64,...`):** Scale all 300 DPI trimmed PNGs uniformly against the HTML container width (`<= 760px`) so font sizes match across equations and diagrams never overflow.
+  4. **HTML Audit Gate before reporting:** Verify `<style>` = 0, `<script>` = 0, `flex`/`grid` = 0, `border-right`/`border-left` on `<table>` = 0, leftover `\commands` = `[]`, and balanced HTML5 tags.
 
 ---
 
