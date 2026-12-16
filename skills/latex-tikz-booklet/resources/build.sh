@@ -43,8 +43,26 @@ else
   TEX_ARG="$TEXFILE"
 fi
 
+if [ "$(basename "$ROOT")" = "core" ]; then
+  CORE_DIR="$ROOT"
+  LATEX_PARENT="$(dirname "$ROOT")"
+else
+  CORE_DIR="$ROOT/core"
+  LATEX_PARENT="$ROOT"
+fi
+
 OUT_DIR="$WORK_DIR/out"
-export TEXINPUTS="$WORK_DIR:$ROOT:$ROOT/core:${TEXINPUTS:-}"
+export TEXINPUTS="$WORK_DIR:$ROOT:$CORE_DIR:$LATEX_PARENT:${TEXINPUTS:-}"
+
+if [ -n "$HTML_OUT" ]; then
+  case "$HTML_OUT" in
+    /*) HTML_OUT_RESOLVED="$HTML_OUT" ;;
+    "$TARGET_DIR_RAW"/*) HTML_OUT_RESOLVED="$ROOT/$HTML_OUT" ;;
+    *) HTML_OUT_RESOLVED="$WORK_DIR/$HTML_OUT" ;;
+  esac
+else
+  HTML_OUT_RESOLVED=""
+fi
 
 cd "$WORK_DIR"
 mkdir -p "$OUT_DIR"
@@ -57,8 +75,8 @@ if [ -f "$OUT_DIR/${BASENAME}.pdf" ]; then
 fi
 
 if [ "$HTML_FLAG" = "--html" ] || [ "${ONENOTE_HTML:-0}" = "1" ]; then
-  if [ -n "$HTML_OUT" ]; then
-    python3 "$ROOT/tex_to_onenote.py" "$TEX_ARG" -o "$HTML_OUT"
+  if [ -n "$HTML_OUT_RESOLVED" ]; then
+    python3 "$ROOT/tex_to_onenote.py" "$TEX_ARG" -o "$HTML_OUT_RESOLVED"
   else
     python3 "$ROOT/tex_to_onenote.py" "$TEX_ARG"
   fi

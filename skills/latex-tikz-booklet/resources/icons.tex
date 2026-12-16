@@ -289,7 +289,7 @@
     \begin{scope}[engicon scope]
       \node[minimum width=1.65cm, minimum height=1.05cm] (-box) at (0,0) {};
       \draw[draw=darkSlate, fill=lightSlate, thick] (-0.65,-0.25) rectangle (0.20,0.25);
-      \draw[draw=primaryBlue, fill=primaryBlue!30, thick] (-0.22,-0.23) rectangle (-0.08,0.23);
+      \draw[draw=primaryBlue, fill=lightBlue, thick] (-0.22,-0.23) rectangle (-0.08,0.23);
       \draw[draw=darkSlate, fill=mechGray!30, thick] (-0.08,-0.07) rectangle (0.68,0.07);
       \draw[draw=accentTeal, thick] (-0.50,0.25) -- (-0.50,0.38) (0.08,0.25) -- (0.08,0.38);
     \end{scope}
@@ -656,7 +656,7 @@
       \node[minimum width=1.45cm, minimum height=1.1cm] (-box) at (0,0) {};
       \draw[draw=darkSlate, fill=lightSlate, thick, rounded corners=2pt]
         (-0.52,-0.28) rectangle (-0.08,0.28);
-      \draw[draw=accentTeal, fill=accentTeal!30, thick]
+      \draw[draw=accentTeal, fill=lightTeal, thick]
         (-0.08,-0.20) rectangle (0.04,0.20);
       \foreach \ang in {-32,-16,0,16,32} {
         \draw[draw=dangerRed, line width=0.75pt, dashed] (0.04,0) -- ++(\ang:0.52cm);
@@ -761,7 +761,7 @@
           \fill[primaryBlue] (\ix,\iy) circle (0.032cm);
         }
       }
-      \draw[draw=primaryBlue!40, line width=0.5pt] (-0.21,-0.28) -- (-0.21,0.28);
+      \draw[draw=softBlue, line width=0.5pt] (-0.21,-0.28) -- (-0.21,0.28);
       \node[font=\scriptsize\bfseries\sffamily, text=darkSlate] at (0.24,0) {ROS 2};
     \end{scope}
     \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
@@ -820,7 +820,7 @@
       % مکعب سه‌بعدی مش / هندسه ربات
       \draw[draw=primaryBlue, fill=lightBlue, line width=0.8pt]
         (-0.48,-0.12) -- (-0.22,-0.24) -- (-0.22,0.06) -- (-0.48,0.18) -- cycle;
-      \draw[draw=primaryBlue, fill=softBlue!25, line width=0.8pt]
+      \draw[draw=primaryBlue, fill=lightIndigo, line width=0.8pt]
         (-0.22,-0.24) -- (0.04,-0.12) -- (0.04,0.18) -- (-0.22,0.06) -- cycle;
       \draw[draw=primaryBlue, fill=cardBg, line width=0.8pt]
         (-0.48,0.18) -- (-0.22,0.30) -- (0.04,0.18) -- (-0.22,0.06) -- cycle;
@@ -1039,7 +1039,7 @@
         \fill[lightBrass] (0,0) circle (0.44cm);
         \foreach \k in {0,...,17} {
           \begin{scope}[rotate={\k*20}]
-            \draw[draw=brassGold, fill=softBrass!35, line width=0.6pt]
+            \draw[draw=brassGold, fill=lightBrass, line width=0.6pt]
               (-0.042,0.36) -- (-0.025,0.46) -- (0.025,0.46) -- (0.042,0.36) -- cycle;
           \end{scope}
         }
@@ -1095,7 +1095,7 @@
         % Front involute face (z=0)
         \begin{scope}[canvas is xy plane at z=0]
           \drawInvoluteSector{0.088}{12}{20}{0}{-6}{5}{draw=primaryBlue, fill=lightBlue, line width=0.95pt}
-          \draw[draw=steelBlue, fill=cardBg!85!lightBlue, line width=0.65pt] (0,0) circle (0.35cm);
+          \draw[draw=steelBlue, fill=lightSteel, line width=0.65pt] (0,0) circle (0.35cm);
         \end{scope}
         % Front hub & bore with keyway
         \drawIsoCylinder{-0.18}{0}{0.21}{iso steel}
@@ -1777,7 +1777,7 @@
       % Middle shoulder step
       \draw[draw=steelBlue, fill=lightSteel, thick] (-0.42,-0.30) rectangle (-0.02,0.30);
       % Largest central gear seat
-      \draw[draw=steelBlue, fill=lightBlue!55!lightSteel, thick] (-0.02,-0.40) rectangle (0.44,0.40);
+      \draw[draw=steelBlue, fill=lightBlue, thick] (-0.02,-0.40) rectangle (0.44,0.40);
       % Right chamfered step
       \draw[draw=steelBlue, fill=lightSteel, thick, line join=round]
         (0.44,-0.22) -- (0.84,-0.22) -- (0.88,-0.18) -- (0.88,0.18)

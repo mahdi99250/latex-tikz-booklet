@@ -18,7 +18,7 @@
 \setmonofont[Scale=MatchLowercase]{DejaVu Sans Mono}
 
 \begin{document}
-\fontsize{11.5}{16}\selectfont
+\renewcommand{\normalsize}{\fontsize{11.5}{16}\selectfont}\normalsize
 
 \begin{tcolorbox}[
   enhanced, colback=primaryBlue, colframe=primaryBlue, coltext=cardBg, arc=4pt,
@@ -33,7 +33,7 @@
 
 \section{بررسی تایپوگرافی دوزبانه و خوانایی کد (\lr{Typography \& Code})}
 
-در معماری نسخهٔ ۳.۰، اندازهٔ پایهٔ متن فارسی \lr{\texttt{11.5pt}} با فونت \textbf{وزیرمتن} (\lr{Vazirmatn} به‌عنوان جایگزین تأییدشدهٔ \lr{Vazir}) تنظیم می‌شود تا عبارات انگلیسی درون‌خطی مانند \lr{Mechanical Power Transmission} و \lr{Step-by-Step Sizing} با مقیاس \lr{\texttt{Scale=MatchLowercase}} کاملاً هم‌قد و متعادل دیده شوند. همچنین اجرای دستور کامپایل زیر خروجی را مستقیماً در پوشهٔ اختصاصی موضوع ذخیره می‌کند:
+در معماری نسخهٔ ۳.۰، اندازهٔ پایهٔ متن فارسی \lr{\texttt{11.5pt}} با فونت \textbf{وزیرمتن} (\lr{Vazirmatn} به‌عنوان جایگزین تأییدشدهٔ \lr{Vazir}) تنظیم می‌شود تا عبارات انگلیسی درون‌خطی مانند \lr{Mechanical Power Transmission} و \lr{Step-by-Step Sizing} (با مقیاس توان مثل $10^{-3}$ و تفاضل $a - b$) با مقیاس \lr{\texttt{Scale=MatchLowercase}} کاملاً هم‌قد و متعادل دیده شوند. همچنین اجرای دستور کامپایل زیر خروجی را مستقیماً در پوشهٔ اختصاصی موضوع ذخیره می‌کند:
 
 \begin{latin}
 \begin{tcolorbox}[colback=mutedBg, colframe=zoneBorder, boxrule=0.5pt, arc=3pt, top=4pt, bottom=4pt, left=8pt, right=8pt]

@@ -1,6 +1,10 @@
-# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.0)
+# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.1)
 
-An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.0.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.1.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+
+## What's New in v3.1
+- **OneNote HTML Exporter Fixes (`tex_to_onenote.py`):** Properly strips `\fontsize{...}{...}\selectfont`, `\renewcommand`, and font-family switches (preventing raw `11.516` leaks), filters `../styles` / `../core/styles` / `../icons` in `resolve_inputs` and expands `TEXINPUTS` to parent/core folders, stops misclassifying pre-section `colback=mutedBg` code boxes as Hero Banners, and distinguishes unary negative exponents (`10^{-3}`) from binary subtraction (`a - b`).
+- **Build & Core Library Fixes (`build.sh`, `styles.tex`, `icons.tex`, `AGENT_RULES.md`):** Fixes relative `--html` output paths and `core/` `TEXINPUTS` resolution in `build.sh`; adds dynamic projection-aware silhouette tangents in `\drawIsoCylinder`, `acos` domain guards in `\drawInvoluteTooth`/`\drawInvoluteSector`, and English fallbacks on callout boxes when `xepersian` is absent; replaces all 7 remaining non-neutral color mixes in `icons.tex`; updates `AGENT_RULES.md` to redefine `\normalsize` for persistent `11.5pt` sizing and `<Topic_Name>/out/flashcards.csv`.
 
 ## What's New in v3.0
 - **Typography & Font Standards (`AGENT_RULES.md` Section 5):** Enforces `11.5pt` base size (`\fontsize{11.5}{16}\selectfont`), **Vazir** (`Vazirmatn` fallback) Persian body, **Calibri** (`Carlito`/`DejaVu Sans` fallback) with `[Scale=MatchLowercase]` for inline Latin text, and **Consolas** (`DejaVu Sans Mono` fallback) with `[Scale=MatchLowercase]` for code/commands, verified via `fc-list` before compiling.
@@ -54,10 +58,10 @@ An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`lat
 - **Automated Log + PNG Visual QA Loop:** Runs `./build.sh` (`latexmk` + `pdftoppm -r 100 -png`), inspects logs for errors/`Overfull \hbox`, and visually reviews rendered PNGs via `read_file` up to 5 rounds.
 
 ## Components
-- `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v3.0.
+- `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v3.1.
 - `skills/latex-tikz-booklet/SKILL.md` — Skill entry point and workflow guardrails.
-- `skills/latex-tikz-booklet/resources/` — Verified v3.0 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `tex_to_onenote.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `Test_v3_Infographic_Mindmap/`, `tests/...`).
-- `plugin.json` — Plugin manifest (v3.0.0).
+- `skills/latex-tikz-booklet/resources/` — Verified v3.1 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `tex_to_onenote.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `Test_v3_Infographic_Mindmap/`, `tests/...`).
+- `plugin.json` — Plugin manifest (v3.1.0).
 
 ## Installation
 

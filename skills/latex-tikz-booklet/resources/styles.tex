@@ -6,6 +6,7 @@
 %                     ->  \input{icons}  ->  xepersian  ->  fonts
 % ============================================================================
 
+\usepackage{anyfontsize}
 \usepackage{tikz}
 \usepackage{tikz-3dplot}
 \usepackage{pgfplots}
@@ -267,7 +268,7 @@
   \pgfmathsetmacro{\gPitchAng}{360/\gN}%
   \pgfmathsetmacro{\gTp}{90/\gN}%
   \pgfmathsetmacro{\gTb}{\gTp + invdeg(\gPhi)}%
-  \pgfmathsetmacro{\gAa}{acos(\gRb/\gRa)}%
+  \pgfmathsetmacro{\gAa}{acos(min(1, \gRb/\gRa))}%
   \pgfmathsetmacro{\gRfilTop}{\gRf + 0.25*\gM}%
   \pgfmathsetmacro{\gRinvStart}{max(\gRb, \gRfilTop)}%
   \pgfmathsetmacro{\gAstart}{acos(min(1, \gRb/\gRinvStart))}%
@@ -308,7 +309,7 @@
   \pgfmathsetmacro{\gPitchAng}{360/\gN}%
   \pgfmathsetmacro{\gTp}{90/\gN}%
   \pgfmathsetmacro{\gTb}{\gTp + invdeg(\gPhi)}%
-  \pgfmathsetmacro{\gAa}{acos(\gRb/\gRa)}%
+  \pgfmathsetmacro{\gAa}{acos(min(1, \gRb/\gRa))}%
   \pgfmathsetmacro{\gRfilTop}{\gRf + 0.25*\gM}%
   \pgfmathsetmacro{\gRinvStart}{max(\gRb, \gRfilTop)}%
   \pgfmathsetmacro{\gAstart}{acos(min(1, \gRb/\gRinvStart))}%
@@ -371,27 +372,43 @@
   rot arc 3d/.style={draw=accentAmber, line width=0.95pt, -{Stealth[length=4pt, width=3pt]}}
 }
 
-% ماکروی رسم استوانه سه‌بعدی هم‌راستا با محور z در نمای ایزومتریک (iso view)
+% ماکروی رسم استوانه سه‌بعدی هم‌راستا با محور z در نمای ایزومتریک یا آکسونومتریک
 % آرگومان‌ها: {z_start}{z_end}{radius}{style}
+\makeatletter
 \newcommand{\drawIsoCylinder}[4]{%
   \pgfmathsetmacro{\isoZf}{min(#1,#2)}%
   \pgfmathsetmacro{\isoZb}{max(#1,#2)}%
+  \pgfmathsetmacro{\isoXx}{(\pgf@xx)/28.45275}%
+  \pgfmathsetmacro{\isoXy}{(\pgf@xy)/28.45275}%
+  \pgfmathsetmacro{\isoYx}{(\pgf@yx)/28.45275}%
+  \pgfmathsetmacro{\isoYy}{(\pgf@yy)/28.45275}%
+  \pgfmathsetmacro{\isoZx}{(\pgf@zx)/28.45275}%
+  \pgfmathsetmacro{\isoZy}{(\pgf@zy)/28.45275}%
+  \pgfmathsetmacro{\isoNum}{\isoYx*\isoZy - \isoYy*\isoZx}%
+  \pgfmathsetmacro{\isoDen}{\isoXx*\isoZy - \isoXy*\isoZx}%
+  \pgfmathsetmacro{\isoMag}{abs(\isoNum) + abs(\isoDen)}%
+  \pgfmathsetmacro{\isoSilA}{\isoMag < 0.0001 ? -40 : atan2(\isoNum,\isoDen)}%
+  \pgfmathsetmacro{\isoMid}{\isoSilA + 90}%
+  \pgfmathsetmacro{\isoDot}{(cos(\isoMid)*\isoXx + sin(\isoMid)*\isoYx)*\isoZx + (cos(\isoMid)*\isoXy + sin(\isoMid)*\isoYy)*\isoZy}%
+  \pgfmathsetmacro{\isoSilStart}{\isoDot >= 0 ? \isoSilA + 180 : \isoSilA}%
+  \pgfmathsetmacro{\isoSilEnd}{\isoSilStart - 180}%
   \begin{scope}[canvas is xy plane at z=\isoZb]
     \draw[#4] (0,0) circle (#3);
   \end{scope}%
   \draw[#4]
-    ({#3*cos(140)}, {#3*sin(140)}, \isoZb)
-    -- ({#3*cos(140)}, {#3*sin(140)}, \isoZf)
+    ({#3*cos(\isoSilStart)}, {#3*sin(\isoSilStart)}, \isoZb)
+    -- ({#3*cos(\isoSilStart)}, {#3*sin(\isoSilStart)}, \isoZf)
     -- plot[domain=0:1, samples=16, variable=\u]
-       ({#3*cos(140 - 180*\u)}, {#3*sin(140 - 180*\u)}, \isoZf)
-    -- ({#3*cos(-40)}, {#3*sin(-40)}, \isoZb)
+       ({#3*cos(\isoSilStart - 180*\u)}, {#3*sin(\isoSilStart - 180*\u)}, \isoZf)
+    -- ({#3*cos(\isoSilEnd)}, {#3*sin(\isoSilEnd)}, \isoZb)
     -- plot[domain=0:1, samples=16, variable=\u]
-       ({#3*cos(-40 + 180*\u)}, {#3*sin(-40 + 180*\u)}, \isoZb)
+       ({#3*cos(\isoSilEnd + 180*\u)}, {#3*sin(\isoSilEnd + 180*\u)}, \isoZb)
     -- cycle;%
   \begin{scope}[canvas is xy plane at z=\isoZf]
     \filldraw[#4] (0,0) circle (#3);
   \end{scope}%
 }
+\makeatother
 
 % ============================================================================
 % 8. SECTION-CUT, BROKEN-EDGE & VIRTUAL-TOOTH HELPERS (added in v2.7)
@@ -408,7 +425,7 @@
 \newtcolorbox{visualbox}[1][]{
   enhanced, breakable, colback=lightTeal, colframe=softTeal,
   borderline west={3pt}{0pt}{accentTeal}, boxrule=0.5pt, arc=3pt,
-  title={این شکل / نمودار چی می‌گه؟}, coltitle=darkSlate, colbacktitle=lightTeal,
+  title={\ifdefined\rl این شکل / نمودار چی می‌گه؟\else Visual Summary\fi}, coltitle=darkSlate, colbacktitle=lightTeal,
   fonttitle=\small\bfseries\cardtitlefamily,
   toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt, righttitle=8pt,
   top=6pt, bottom=6pt, left=8pt, right=8pt, fontupper=\small, #1
@@ -416,7 +433,7 @@
 \newtcolorbox{insightbox}[1][]{
   enhanced, breakable, colback=lightAmber, colframe=softAmber,
   borderline west={3pt}{0pt}{accentAmber}, boxrule=0.5pt, arc=3pt,
-  title={نکتهٔ پنهان / ظرافت مهندسی}, coltitle=darkSlate, colbacktitle=lightAmber,
+  title={\ifdefined\rl نکتهٔ پنهان / ظرافت مهندسی\else Engineering Insight\fi}, coltitle=darkSlate, colbacktitle=lightAmber,
   fonttitle=\small\bfseries\cardtitlefamily,
   toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt, righttitle=8pt,
   top=6pt, bottom=6pt, left=8pt, right=8pt, fontupper=\small, #1
@@ -424,7 +441,7 @@
 \newtcolorbox{trapbox}[1][]{
   enhanced, breakable, colback=lightRed, colframe=softRed,
   borderline west={3pt}{0pt}{dangerRed}, boxrule=0.5pt, arc=3pt,
-  title={تلهٔ مرگبار امتحانی / خطای رایج}, coltitle=darkSlate, colbacktitle=lightRed,
+  title={\ifdefined\rl تلهٔ مرگبار امتحانی / خطای رایج\else Common Pitfall\fi}, coltitle=darkSlate, colbacktitle=lightRed,
   fonttitle=\small\bfseries\cardtitlefamily,
   toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt, righttitle=8pt,
   top=6pt, bottom=6pt, left=8pt, right=8pt, fontupper=\small, #1
@@ -432,7 +449,7 @@
 \newtcolorbox{erratabox}[1][]{
   enhanced, breakable, colback=lightPurple, colframe=softPurple,
   borderline west={3pt}{0pt}{tunnelPurple}, boxrule=0.5pt, arc=3pt,
-  title={تذکر اصلاحی روی جزوه / منبع}, coltitle=darkSlate, colbacktitle=lightPurple,
+  title={\ifdefined\rl تذکر اصلاحی روی جزوه / منبع\else Errata Note\fi}, coltitle=darkSlate, colbacktitle=lightPurple,
   fonttitle=\small\bfseries\cardtitlefamily,
   toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt, righttitle=8pt,
   top=6pt, bottom=6pt, left=8pt, right=8pt, fontupper=\small, #1
@@ -440,7 +457,7 @@
 \newtcolorbox{resultbox}[1][]{
   enhanced, breakable, colback=lightGreen, colframe=safeGreen,
   boxrule=1pt, arc=3pt,
-  title={باکس نتایج نهایی}, coltitle=cardBg, colbacktitle=safeGreen,
+  title={\ifdefined\rl باکس نتایج نهایی\else Final Result\fi}, coltitle=cardBg, colbacktitle=safeGreen,
   fonttitle=\small\bfseries\cardtitlefamily,
   toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt, righttitle=8pt,
   top=6pt, bottom=6pt, left=8pt, right=8pt, fontupper=\small, #1
@@ -457,8 +474,8 @@
     enhanced, colback=lightSlate, colframe=zoneBorder, boxrule=0.5pt, arc=3pt,
     top=6pt, bottom=6pt, left=6pt, right=6pt,
     overlay={\draw[zoneBorder, line width=0.5pt] (frame.north) -- (frame.south);}, #1]%
-  \def\tcblower{\end{minipage}\hfill\begin{minipage}[t]{0.475\linewidth}\small\textbf{\cardtitlefamily خواسته‌ها (\ifdefined\lr\lr{Find}\else Find\fi):}\par\smallskip}%
-  \begin{minipage}[t]{0.475\linewidth}\small\textbf{\cardtitlefamily داده‌ها (\ifdefined\lr\lr{Given}\else Given\fi):}\par\smallskip%
+  \def\tcblower{\end{minipage}\hfill\begin{minipage}[t]{0.475\linewidth}\small\textbf{\cardtitlefamily \ifdefined\rl خواسته‌ها (\lr{Find}):\else Find:\fi}\par\smallskip}%
+  \begin{minipage}[t]{0.475\linewidth}\small\textbf{\cardtitlefamily \ifdefined\rl داده‌ها (\lr{Given}):\else Given:\fi}\par\smallskip%
 }{%
   \end{minipage}%
   \end{tcolorbox}%

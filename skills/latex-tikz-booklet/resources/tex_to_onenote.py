@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""tex_to_onenote.py — Deterministic LaTeX-to-OneNote HTML5 converter (v2.9).
+r"""tex_to_onenote.py — Deterministic LaTeX-to-OneNote HTML5 converter (v3.1).
 
 Reads a bilingual Persian/English LaTeX booklet (main.tex + styles.tex + icons.tex
 + diagrams/*.tex) directly and generates a self-contained HTML5 file designed to
@@ -292,7 +292,7 @@ def resolve_inputs(tex: str, root_dir: Path, seen: Optional[set] = None) -> str:
 
     def repl(m: re.Match) -> str:
         rel = m.group(1).strip()
-        if rel in ("styles", "styles.tex", "icons", "icons.tex"):
+        if Path(rel).name in ("styles", "styles.tex", "icons", "icons.tex"):
             return ""
         cand = root_dir / rel
         if not cand.exists() and not rel.endswith(".tex"):
@@ -371,8 +371,16 @@ class SnippetRenderer:
             batch_file.write_text(batch_tex, encoding="utf-8")
 
             env = dict(os.environ)
-            plugin_res = str(Path(__file__).resolve().parent)
-            env["TEXINPUTS"] = f"{self.tex_dir}:{plugin_res}:.:"
+            plugin_res = Path(__file__).resolve().parent
+            tex_roots = [
+                str(self.tex_dir),
+                str(self.tex_dir.parent),
+                str(self.tex_dir.parent / "core"),
+                str(plugin_res),
+                str(plugin_res / "core"),
+                ".",
+            ]
+            env["TEXINPUTS"] = ":".join(dict.fromkeys(tex_roots)) + ":"
 
             cmd = [
                 "xelatex",
@@ -540,6 +548,10 @@ class OneNoteConverter:
                 inner, end = read_balanced(s, m.end() - 1)
                 s = s[:m.start()] + inner + comb + s[end:]
 
+        # Convert unary vs binary minus before inserting <sup>/<sub> tags (avoid "10^ - 3")
+        s = re.sub(r"(^|[{\^_(\[=<>&,+*/])\s*-\s*", r"\1&minus;", s)
+        s = re.sub(r"\s*-\s*", " &minus; ", s)
+
         # Subscripts & superscripts with balanced braces or single token
         for sym, tag in [("_", "sub"), ("^", "sup")]:
             out = []
@@ -561,7 +573,6 @@ class OneNoteConverter:
 
         s = s.replace("{", "").replace("}", "")
         s = s.replace(r"\%", "%").replace(r"\_", "_")
-        s = re.sub(r"\s*-\s*", " &minus; ", s)
         return (
             '<span dir="ltr" style="unicode-bidi: isolate; font-family: \'Cambria Math\', \'Times New Roman\', Georgia, serif; '
             f'font-size: 11.5pt; color: #0F172A;">{s}</span>'
@@ -641,18 +652,23 @@ class OneNoteConverter:
                     # Spacing / trivial zero-arg commands
                     if cmd in ("smallskip", "medskip", "bigskip", "noindent", "centering", "raggedright",
                                "raggedleft", "par", "null", "vfill", "hfill", "hline", "toprule", "midrule",
-                               "bottomrule", "footnotesize", "small", "normalsize", "large", "Large",
-                               "bfseries", "sffamily", "cardtitlefamily", "clearpage", "newpage", "pagebreak"):
+                               "bottomrule", "footnotesize", "small", "normalsize", "large", "Large", "huge",
+                               "bfseries", "sffamily", "ttfamily", "rmfamily", "mdseries", "itshape", "upshape",
+                               "scshape", "slshape", "selectfont", "cardtitlefamily",
+                               "clearpage", "newpage", "pagebreak"):
                         if cmd == "par":
                             out.append("<br />")
                         i = pos
                         continue
-                    if cmd in ("vspace", "hspace", "setlength"):
+                    if cmd in ("vspace", "hspace", "setlength", "fontsize", "linespread", "renewcommand", "providecommand"):
                         pos = skip_ws(src, pos)
                         if pos < n and src[pos] == "{":
                             _, pos = read_balanced(src, pos)
-                        if cmd == "setlength":
+                        pos = skip_ws(src, pos)
+                        if pos < n and src[pos] == "[":
+                            _, pos = read_balanced(src, pos, "[", "]")
                             pos = skip_ws(src, pos)
+                        if cmd in ("setlength", "fontsize", "renewcommand", "providecommand"):
                             if pos < n and src[pos] == "{":
                                 _, pos = read_balanced(src, pos)
                         i = pos
@@ -1035,8 +1051,8 @@ class OneNoteConverter:
         return "\n".join(out)
 
     def _render_generic_tcolorbox(self, opts: str, body: str) -> str:
-        # Check if this is the top Hero Banner
-        is_hero = (not self.has_seen_section) and ("primaryBlue" in opts or "lightBlue" in opts or "colback" in opts)
+        # Check if this is the top Hero Banner (only match hero blue palettes, not grey code/note boxes)
+        is_hero = (not self.has_seen_section) and ("primaryBlue" in opts or "lightBlue" in opts)
         title_m = re.search(r"title\s*=\s*\{", opts)
         title_html = None
         if title_m:

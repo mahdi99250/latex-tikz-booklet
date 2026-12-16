@@ -1,7 +1,7 @@
 ---
 name: latex-tikz-booklet
 description: >-
-  Bilingual Engineering Notes Agent (v3.0): builds Persian/English XeLaTeX
+  Bilingual Engineering Notes Agent (v3.1): builds Persian/English XeLaTeX
   lecture notes in content-named topic folders with 11.5pt Vazir/Calibri/Consolas
   typography, pure-TikZ 2D/3D vector diagrams, infographics & mind maps using
   the strict 3-layer architecture (styles.tex, single-file 81-icon icons.tex,
@@ -13,7 +13,7 @@ description: >-
   visual QA loops.
 ---
 
-# LaTeX & TikZ Booklet Architect (v3.0)
+# LaTeX & TikZ Booklet Architect (v3.1)
 
 Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and composite circuit/control/mechatronics/network diagrams to the bundled `latex-tikz-builder` subagent.
 
