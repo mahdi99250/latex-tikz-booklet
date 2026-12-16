@@ -1,6 +1,11 @@
-# Bilingual Engineering Notes Agent (LaTeX + TikZ v2.9)
+# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.0)
 
-An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v2.9.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.0.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+
+## What's New in v3.0
+- **Typography & Font Standards (`AGENT_RULES.md` Section 5):** Enforces `11.5pt` base size (`\fontsize{11.5}{16}\selectfont`), **Vazir** (`Vazirmatn` fallback) Persian body, **Calibri** (`Carlito`/`DejaVu Sans` fallback) with `[Scale=MatchLowercase]` for inline Latin text, and **Consolas** (`DejaVu Sans Mono` fallback) with `[Scale=MatchLowercase]` for code/commands, verified via `fc-list` before compiling.
+- **Content-Driven Project Folder Architecture (`AGENT_RULES.md` Sections 0–1 & `build.sh`):** Keeps master libraries (`styles.tex`, `icons.tex`, `AGENT_RULES.md`, `build.sh`, `tex_to_onenote.py`) centralized while placing each new document inside a dedicated topic-named folder (`<Topic_Name>/<Topic_Name>.tex` + topic `diagrams/`, `data/`, `out/`), with `./build.sh xelatex <Topic_Name>/<Topic_Name>.tex` compiling and rendering PNGs directly into `<Topic_Name>/out/`.
+- **Infographics & Mind Map Engine (`styles.tex` Section 10 & `AGENT_RULES.md` Section 3.3):** Loads `mindmap`, `trees`, `chains`, and `shapes.callouts` and adds `eng mindmap`, `branch blue|teal|amber|red|purple|indigo`, `info step`, `info badge num`, `kpi card`, `comparison col`, `flow arrow`, and `callout note` verified by `Test_v3_Infographic_Mindmap/Test_v3_Infographic_Mindmap.tex`.
 
 ## What's New in v2.9
 - **Deterministic OneNote HTML5 Exporter (`tex_to_onenote.py` + `build.sh --html`):** Parses `main.tex` directly (eliminating manual HTML rewrites and dropped text/equations), compiles all diagrams (`icons.tex` `\pic`, `endiagramcard`/`diagramcard`, `pgfplots`), numbered display equations, and complex inline formulas (`\frac`, `\sqrt`, `\xrightarrow`) in one 300 DPI XeLaTeX batch without `PIL`/`Pillow`, and renders callouts with dedicated accent `<td>` strips (instead of `<table>` `border-right`) for faithful copy-paste into Microsoft OneNote.
@@ -49,7 +54,7 @@ An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`lat
 - **Automated Log + PNG Visual QA Loop:** Runs `./build.sh` (`latexmk` + `pdftoppm -r 100 -png`), inspects logs for errors/`Overfull \hbox`, and visually reviews rendered PNGs via `read_file` up to 5 rounds.
 
 ## Components
-- `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v2.8.
+- `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v3.0.
 - `skills/latex-tikz-booklet/SKILL.md` — Skill entry point and workflow guardrails.
-- `skills/latex-tikz-booklet/resources/` — Verified v2.9 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `tex_to_onenote.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`, `tests/test-v25-gearbox.tex`, `tests/test-v28-styles.tex`).
-- `plugin.json` — Plugin manifest (v2.9.0).
+- `skills/latex-tikz-booklet/resources/` — Verified v3.0 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `tex_to_onenote.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `Test_v3_Infographic_Mindmap/`, `tests/...`).
+- `plugin.json` — Plugin manifest (v3.0.0).

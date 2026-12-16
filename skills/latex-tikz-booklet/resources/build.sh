@@ -3,7 +3,6 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 ROOT="$PWD"
-export TEXINPUTS="$ROOT:${TEXINPUTS:-}"
 
 for cmd in latexmk pdftoppm; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
@@ -27,21 +26,40 @@ case "$ENGINE" in
     ;;
 esac
 
-mkdir -p out
+if [ ! -f "$TARGET" ]; then
+  echo "Target file not found: $TARGET" >&2
+  exit 1
+fi
 
+TARGET_DIR_RAW="$(dirname "$TARGET")"
 BASENAME="$(basename "$TARGET" .tex)"
+TEXFILE="$(basename "$TARGET")"
 
-latexmk "$ENGINE_FLAG" -synctex=1 -interaction=nonstopmode -file-line-error -outdir=out "$TARGET"
+if [ "$TARGET_DIR_RAW" = "." ] || [ "$TARGET_DIR_RAW" = "tests" ]; then
+  WORK_DIR="$ROOT"
+  TEX_ARG="$TARGET"
+else
+  WORK_DIR="$(cd "$TARGET_DIR_RAW" && pwd)"
+  TEX_ARG="$TEXFILE"
+fi
 
-if [ -f "out/${BASENAME}.pdf" ]; then
-  rm -f out/"${BASENAME}"-*.png
-  pdftoppm -r 100 -png "out/${BASENAME}.pdf" "out/${BASENAME}"
+OUT_DIR="$WORK_DIR/out"
+export TEXINPUTS="$WORK_DIR:$ROOT:$ROOT/core:${TEXINPUTS:-}"
+
+cd "$WORK_DIR"
+mkdir -p "$OUT_DIR"
+
+latexmk "$ENGINE_FLAG" -synctex=1 -interaction=nonstopmode -file-line-error -outdir="$OUT_DIR" "$TEX_ARG"
+
+if [ -f "$OUT_DIR/${BASENAME}.pdf" ]; then
+  rm -f "$OUT_DIR/${BASENAME}"-*.png
+  pdftoppm -r 100 -png "$OUT_DIR/${BASENAME}.pdf" "$OUT_DIR/${BASENAME}"
 fi
 
 if [ "$HTML_FLAG" = "--html" ] || [ "${ONENOTE_HTML:-0}" = "1" ]; then
   if [ -n "$HTML_OUT" ]; then
-    python3 "$ROOT/tex_to_onenote.py" "$TARGET" -o "$HTML_OUT"
+    python3 "$ROOT/tex_to_onenote.py" "$TEX_ARG" -o "$HTML_OUT"
   else
-    python3 "$ROOT/tex_to_onenote.py" "$TARGET"
+    python3 "$ROOT/tex_to_onenote.py" "$TEX_ARG"
   fi
 fi

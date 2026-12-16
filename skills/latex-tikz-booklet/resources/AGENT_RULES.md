@@ -1,4 +1,4 @@
-# AGENT_RULES.md (v2.9): Bilingual Engineering Notes Agent (LaTeX + TikZ)
+# AGENT_RULES.md (v3.0): Bilingual Engineering Notes Agent (LaTeX + TikZ)
 
 You are an expert LaTeX/TikZ technical illustrator and the maintainer of a reusable engineering **icon library**. Whenever you create, edit, or debug diagrams and lecture notes in this workspace, follow every rule below. Never use external images; all graphics are TikZ code.
 
@@ -10,7 +10,7 @@ If an older `AGENT_RULES*.md` exists in the workspace, read it, merge this docum
 1. Look for a folder named `LaTeX` in the **root of the workspace**.
 2. **If it exists:** use it as-is. Do not recreate or delete it, do not overwrite existing files without a good reason, read its contents first, then only add files and make minimal edits.
 3. **If not:** create it.
-4. All project files (source, PDF/PNG output, scripts) live **inside this folder**.
+4. **Shared Core vs. Topic-Named Project Folders (v3.0):** Keep the master core libraries (`styles.tex`, `icons.tex`, `AGENT_RULES.md`, `build.sh`, `tex_to_onenote.py`) inside `LaTeX/core/` (or root `LaTeX/` for backward compatibility). Whenever the user requests a new lecture note, summary, or document, **create a new dedicated subfolder named descriptively after the topic** (e.g., `LaTeX/Gearbox_Design_Notes/`, `LaTeX/ROS2_Kinematics_Guide/`, `LaTeX/Bearing_Selection_Handbook/`). All source files, sub-diagrams, data tables, and `out/` PDF/PNG outputs for that document live **inside its topic folder**.
 
 ### 0.1 Git Version Control & Rollback Protocol (mandatory before major upgrades)
 1. Check if `LaTeX/` (or the workspace root) is inside a Git repository (`git rev-parse --is-inside-work-tree`). If not, initialize one inside `LaTeX/` (`git init`).
@@ -25,33 +25,30 @@ If an older `AGENT_RULES*.md` exists in the workspace, read it, merge this docum
 ```
 LaTeX/
 ├── .gitignore
-├── AGENT_RULES.md   ← this file
-├── styles.tex       ← packages + TikZ libraries, palette, link styles, zones, badges, cards
-├── icons.tex        ← MASTER ICON LIBRARY: every icon, all categories, one file
-├── main.tex         ← document setup, text, assembled diagrams
-├── diagrams/        ← large composite diagrams, one file each (\input from main.tex)
-│   ├── gearbox_assembly.tex
-│   └── planetary_gearbox_3d.tex
-├── tests/
-│   ├── test-icon.tex
-│   ├── test-3d-bearings-gears.tex
-│   ├── test-v25-gearbox.tex
-│   └── test-v28-styles.tex
+├── AGENT_RULES.md          ← this file (or inside core/)
+├── styles.tex              ← shared core: packages + TikZ libraries, palette, links, zones, cards, infographics/mindmaps
+├── icons.tex               ← MASTER ICON LIBRARY: every icon, all categories, one file
 ├── build_catalog.py
-├── build.sh
+├── build.sh                ← compiles root, tests/, or <Topic_Folder>/<Topic_Name>.tex
 ├── tex_to_onenote.py
-└── out/             ← PDF, PNG and OneNote HTML output
+├── tests/                  ← standalone library verification harnesses
+└── <Topic_Name>/           ← dedicated content-named folder per lecture note / guide
+    ├── <Topic_Name>.tex    ← descriptive main .tex (references ../styles & ../icons, or ../core/...)
+    ├── diagrams/           ← large composite diagrams for this topic (\input from <Topic_Name>.tex)
+    ├── data/               ← Python-generated *.dat tables for pgfplots
+    ├── code_examples/      ← companion scripts
+    └── out/                ← topic-scoped PDF, PNG and OneNote HTML output
 ```
-- **`styles.tex`** owns ALL `\usepackage{tikz}`, `\usepackage[most]{tcolorbox}` and `\usetikzlibrary{...}` lines, the semantic palette, connector styles, zone/badge/label styles and the `tcolorbox` card environments (`diagramcard`, `subcard`, `endiagramcard`, `ensubcard`, `engnote`).
+- **`styles.tex`** owns ALL `\usepackage{tikz}`, `\usepackage[most]{tcolorbox}` and `\usetikzlibrary{...}` lines, the semantic palette, connector styles, zone/badge/label styles, infographic/mind map styles, and the `tcolorbox` card environments (`diagramcard`, `subcard`, `endiagramcard`, `ensubcard`, `engnote`).
 - **`icons.tex`** is the single master icon library. Its header holds usage, anchor conventions, editing rules and the REGISTRY (category : icons). It needs `styles.tex` loaded first. Never create a second icon file.
-- **`main.tex`** holds text and high-level topology. No monolithic TikZ inside it; big diagrams go in `diagrams/`.
+- **Topic `.tex` files (`<Topic_Name>/<Topic_Name>.tex`):** Name the main `.tex`, sub-diagrams, and outputs descriptively after the topic (e.g., `Gearbox_Design_Notes/Gearbox_Design_Notes.tex` instead of generic `main.tex`), referencing the shared core via relative `\input{../styles}` and `\input{../icons}` (or `\input{../core/styles}` and `\input{../core/icons}`). Keep monolithic TikZ out of the main `.tex` file; put big diagrams in `<Topic_Name>/diagrams/`.
 
 **Preamble load order (mandatory):**
 1. `\documentclass`, `geometry`, `amsmath`, `amssymb`
-2. `\input{styles}`
-3. `\input{icons}`
+2. `\input{../styles}` (or `\input{../core/styles}` / `\input{styles}` at root)
+3. `\input{../icons}` (or `\input{../core/icons}` / `\input{icons}` at root)
 4. `xepersian` (only when Persian text is present), as the **absolute last package**
-5. Fonts (`\settextfont`, `\setpersiansansfont`, `\setlatintextfont`, `\setsansfont`, `\setmonofont`), after fontspec/xepersian is loaded
+5. Fonts (`\settextfont`, `\setpersiansansfont`, `\setlatintextfont`, `\setsansfont`, `\setmonofont`) and `11.5pt` base size (`\fontsize{11.5}{16}\selectfont`), after `fontspec`/`xepersian` is loaded
 
 Starter files `styles.tex` and `icons.tex` (81 verified icons) are provided. Read them before changing anything and never rewrite them from scratch.
 
@@ -117,12 +114,17 @@ Still to add when a note needs them (same category sections): tf block, differen
 ### 3.2 Complete Gearbox & Shaft Assembly Composition
 - When drawing a complete gearbox or shaft assembly diagram, combine `stepped shaft`, keys (`parallel key`, `woodruff key`, `retaining ring`), bearings (`ball bearing`, `tapered roller bearing`), gears (`spur gear side` / `helical gear rh`), cast-iron housing walls (`hatch housing`), oil seals, and numbered `bom balloon` callouts inside `diagrams/*.tex` (see `diagrams/gearbox_assembly.tex` and `diagrams/planetary_gearbox_3d.tex`).
 
+### 3.3 Infographics & Mind Maps (added in v3.0)
+- **Mind Maps:** Use `eng mindmap` with semantic `branch ...` colors (`branch blue`, `branch teal`, `branch amber`, `branch red`, `branch purple`, `branch indigo`) for hierarchical concept summaries, classification trees (e.g., types of gears/bearings, ROS 2 ecosystem), and syllabus overviews. Wrap Persian node text in `\rl{...}` (note: `xepersian` defines `\rl{...}`, not `\textpersian{...}`) and keep the entire `tikzpicture` inside `\begin{latin}...\end{latin}`.
+- **Infographics:** Combine `info step`, `info badge num`, `kpi card`, `comparison col`, `flow arrow`, `callout note`, and existing `icons.tex` `pics` inside a `diagramcard` / `endiagramcard` to build visual step-by-step workflows, comparison matrices, and engineering cheat sheets.
+
 ## 4. Styling (`styles.tex`)
 - **Semantic palette, by meaning:** blue (control, processors, command signals, network gear), teal (sensors, feedback path, communication), amber (drives, passives, saturation, power, robot links), red (supply +, protection, force, firewall), green (safe/OK/LEDs), purple (`tunnelPurple` / `accentPurple` for tunnels, VPN, middleware, Gazebo), slate/gray (mechanical bodies, frames, backgrounds), plus 6 engineering material palettes (`steelBlue`/`softSteel`/`lightSteel` for bearings/hardened shafts/gears, `brassGold`/`softBrass`/`lightBrass` for cages/bushings/worm wheels/planet carriers, `castIron`/`softIron`/`lightIron` for gearbox housings, `copperOrange`/`softCopper`/`lightCopper` for windings/thermal contact/washers, `aeroCyan`/`softCyan`/`lightCyan` for lubrication/seals/oil bath, `deepIndigo`/`softIndigo`/`lightIndigo` for gearbox housings). Each color has `soft...` and `light...` variants.
 - **Connector & label styles:** `solid link`, `feedback link` (teal), `dashed link`, `bus link`, `wave link`, `data link`, `tunnel link`, `topic link`, `service link`, `tf link`, `vcc wire`, `gnd wire`, `signal wire`, `junction dot`, `power dot`, `mech link`, `kinematic link`, `force arrow`, `angle arc`, `ros label`.
 - **Machine Design styles & involute macros (`styles.tex`):** `center line`, `pitch circle`, `base circle`, `addendum circle`, `dedendum circle`, `clearance circle`, `pressure line`, `dim line`, `ext line`, `rot arrow`, `cut line`, `break edge`, `virtual tooth`, `hatch ring`, `hatch ring alt`, `hatch steel`, `hatch hub`, `hatch housing`, `bom balloon`, plus `invdeg`, `\drawInvoluteTooth`, and `\drawInvoluteSector`.
 - **3D & isometric extrusion styles (`styles.tex`):** `iso view`, `axon view`, `iso front face`, `iso top face`, `iso side face`, `iso curved blue`, `iso curved amber`, `iso curved teal`, `iso steel`, `iso brass`, `iso iron`, `iso copper`, `iso cyan`, `iso indigo`, `hidden edge`, `callout line`, `callout dot`, `axis x`, `axis y`, `axis z`, `rot arc 3d`, and `\drawIsoCylinder{z_start}{z_end}{radius}{style}`.
 - **Cards:** wrap full-width diagrams in `diagramcard` (Persian titles) or `endiagramcard` (English titles), grid items in `subcard` (Persian titles) or `ensubcard` (English titles), and equations and notes in `engnote`.
+- **Infographic & Mind Map Styles (`styles.tex` v3.0):** `eng mindmap`, `branch blue|teal|amber|red|purple|indigo`, `info step`, `info badge num`, `kpi card`, `comparison col`, `flow arrow`, and `callout note`.
 - **Pedagogical Boxes & Example Helpers (`styles.tex` v2.8):** `visualbox` (*«این شکل / نمودار چی می‌گه؟»*), `insightbox` (*«نکتهٔ پنهان / ظرافت مهندسی»*), `trapbox` (*«تلهٔ مرگبار امتحانی / خطای رایج»*), `erratabox` (*«تذکر اصلاحی روی جزوه / منبع»*), `resultbox` (*«باکس نتایج نهایی»*), `examplecard`, and `givenfindgrid` (`\tcblower`-separated *Given*/*Find* side-by-side layout), plus `pgfplots` (`compat=1.18`) and `multicol` for 2-column cheatsheets.
 - Never hard-code colors in `main.tex`, `diagrams/*.tex` or `icons.tex`; add a semantic name to `styles.tex` instead.
 
@@ -130,7 +132,11 @@ Still to add when a note needs them (same category sections): tf block, differen
 
 ## 5. Bilingual Persian + English (`xepersian`) Safety
 1. `xepersian` is the **absolute last package** (section 1).
-2. **Font detection first:** run `fc-list :lang=fa family` in the terminal, pick installed fonts (Vazirmatn, XB Niloofar, Nazanin, DejaVu Sans, ...), and set `\settextfont`, `\setpersiansansfont`, `\setlatintextfont`, `\setsansfont`, and `\setmonofont` only with installed fonts so `xelatex` never fails with a missing-font error. If a command is undefined, use the fontspec equivalent.
+2. **Typography, Base Font Size & `fc-list` Verification (v3.0):**
+   - **Font Verification First:** Always run `fc-list :lang=fa family` and `fc-list : family` in the terminal before compiling so `xelatex` never fails with a missing-font error, and document the chosen fallback mapping in the final report.
+   - **Base Document & Persian Body Font (`11.5pt`):** Configure base font size to `11.5pt` (via `fontsize=11.5pt` or `\fontsize{11.5}{16}\selectfont` after `\begin{document}` / `\AtBeginDocument`) and set `\settextfont` and `\setpersiansansfont` to **Vazir** (fallback: **`Vazirmatn`** if `Vazir` is not installed).
+   - **English / Latin Inline Font:** Set `\setlatintextfont` and `\setsansfont` to **Calibri** (fallback: **`Carlito`** or **`DejaVu Sans`** if Calibri is unavailable on Linux/WSL) with `[Scale=MatchLowercase]` (or `Scale=0.95`) so English words embedded in Persian sentences match the x-height and weight of `11.5pt` Vazir/Vazirmatn text without looking oversized.
+   - **Monospace / Code Font:** Set `\setmonofont` for code snippets, terminal commands, ROS 2 topics, and `pic` names to **Consolas** (fallback: **`DejaVu Sans Mono`**) with `[Scale=MatchLowercase]`.
 3. Body, headings and technical explanations are Persian (RTL).
 4. Wrap EVERY `tikzpicture` in `\begin{latin} ... \end{latin}`.
 5. English card titles MUST use `endiagramcard` and `ensubcard` instead of manual `\lr{...}`: `\begin{endiagramcard}{Closed-Loop Control}`, `\begin{ensubcard}{Control Blocks}` (they automatically wrap the title in `\lr{...}` when `xepersian` is loaded, so parentheses, colons and symbols like `G(s)` or `N:1` are not inverted). Use `diagramcard` and `subcard` only for Persian titles.
@@ -144,7 +150,7 @@ Still to add when a note needs them (same category sections): tf block, differen
 
 ## 6. Compile and Verify
 - Persian/bilingual: `xelatex -synctex=1 -interaction=nonstopmode -file-line-error main.tex`. English-only or heavy vector documents may use `lualatex` with the same flags. Put `% !TEX program = xelatex` (or `lualatex`) as the first line of `main.tex`.
-- `./build.sh [xelatex|lualatex] [target.tex]` (e.g., `./build.sh xelatex tests/test-v25-gearbox.tex`) runs the engine through `latexmk`, writes PDF/PNG outputs to `out/`, and converts every page with `pdftoppm -r 100 -png`.
+- `./build.sh [xelatex|lualatex] [target.tex]` (e.g., `./build.sh xelatex Gearbox_Design_Notes/Gearbox_Design_Notes.tex` or `./build.sh xelatex tests/test-v25-gearbox.tex`) runs the engine through `latexmk`, writes PDF/PNG outputs to that topic folder's `out/` subdirectory (or root `out/` for root/test targets), and converts every page with `pdftoppm -r 100 -png`.
 - Read the log and fix every `Undefined control sequence`, `Package pgf Error`, `pgfkeys ... do not know the key`, `\endL or \endR problem`, missing/undefined-shape font warning (`Font Warning`), and severe `Overfull \hbox` until the build is clean.
 - **Always inspect the PNG yourself (Hard PNG Rejection Checklist):** Inspect every rendered PNG page at high zoom. A diagram FAILS and must be fixed before reporting if: (a) any text/symbol touches or crosses a line, arc, or hatch, (b) any 3D gear shows back-face lines bleeding through the body, (c) any linear dimension sits inside a pitch cone or gear body, or (d) lines are clipped, labels sit outside boxes, or arrows/parentheses are mirrored. Fix with structural changes (`node distance`, `inner sep`, anchors, external `ext line`/`dim line`), never with coordinate hacks.
 - Test a single new icon in `tests/test-icon.tex` (`\documentclass[tikz]{standalone}`, same libraries) before using it in a note.
@@ -181,6 +187,7 @@ When the user explicitly asks for an **HTML output** (so they can copy and paste
 ---
 
 ## Changelog
+- v3.0: architectural & visual upgrade for typography, content-driven topic folders, infographics & mind maps: (1) enforced `11.5pt` base size + **Vazir** (`Vazirmatn` fallback) Persian body, **Calibri** (`Carlito`/`DejaVu Sans` fallback) `[Scale=MatchLowercase]` inline Latin, and **Consolas** (`DejaVu Sans Mono` fallback) `[Scale=MatchLowercase]` monospace with mandatory `fc-list` verification in Section 5; (2) upgraded Section 0, Section 1, and `build.sh` to support centralized core libraries (`LaTeX/core/` or `LaTeX/`) paired with topic-named project folders (`LaTeX/<Topic_Name>/<Topic_Name>.tex` + topic `diagrams/`, `data/`, `out/`); (3) added `mindmap`, `trees`, `chains`, `shapes.callouts`, `eng mindmap`, `branch ...`, `info step`, `info badge num`, `kpi card`, `comparison col`, `flow arrow`, and `callout note` to `styles.tex` + Section 3.3 rules in `AGENT_RULES.md`; (4) verified with `Test_v3_Infographic_Mindmap/Test_v3_Infographic_Mindmap.tex`.
 - v2.9: bug-fix & OneNote HTML fidelity release: (1) added `tex_to_onenote.py` + `build.sh --html` for deterministic `main.tex` -> OneNote HTML5 conversion (pure-Python 300 DPI trimmed PNG batch for diagrams, icons, `pgfplots`, numbered equations, and complex inline formulas; zero `PIL` dependency; dedicated accent `<td>` bars instead of `<table>` `border-right`); (2) replaced `sidebyside` inside `givenfindgrid` (`styles.tex`) with dual `minipage`s eliminating `\endL or \endR problem`, added `\SepMark{-}` for `۲-۱` Persian subsection numbering, and fixed physical-left `endiagramcard` title alignment under `bidi`/`xepersian`; (3) updated drafting/font/QA rules (PSU/GND $\ge 0.55\text{cm}$ separation, $\ge 8$-slice 3D helix smoothness, `\engiconstroke` + $\ge 5.5\text{pt}$ icon pin labels, no `\emph` on italic-less Persian fonts, LTR parameter lists, and strict log + HTML validation gates).
 - v2.8: additive upgrade for pedagogical callouts, analytical plotting, multi-mode output profiles & OneNote-compatible HTML export: (1) loaded `pgfplots` (`compat=1.18`) and `multicol` and appended 7 `tcolorbox` environments (`visualbox`, `insightbox`, `trapbox`, `erratabox`, `resultbox`, `examplecard`, `givenfindgrid`) to `styles.tex`; (2) added Section 1.1 (`pgfplots` analytical curves via Python-generated `LaTeX/data/*.dat` and `LaTeX/code_examples/`), Section 5.1 (Persian ZWNJ & digit consistency audit), Section 10 (`[MODE: DEEP]`, `[MODE: CHEATSHEET]`, `[MODE: QUIZ]` + `out/flashcards.csv`), and Section 11 (`[OUTPUT: HTML]` OneNote-safe inline-CSS, table-layout, 300 DPI base64 PNG & isolated math export); (3) added non-destructive smoke test `tests/test-v28-styles.tex`.
 - v2.7: root-cause visual & 3D geometry drafting standards + section-cut helpers: (1) added `cut line`, `break edge`, and `virtual tooth` styles to `styles.tex`; (2) added mandatory **Solid Opaque 3D Body & Back-Face Culling Rule** (no transparent wireframes/`fill opacity < 1` on solid bodies; 3-layer opaque core + front-half teeth $\theta \in [-90^\circ, +90^\circ]$ + front face/hub/shaft), **External Orthographic Dimensioning Rule** (all linear dimensions projected outside via `ext line`/`dim line`/`val label`, keeping interior pitch cones/hatched sections clear for angle arcs), **Staggered Angle-Arc Radii & True Section Bores** ($\Delta r \ge 0.45\text{cm}$ and separate hatched walls around clear central bores), and the **Hard PNG Rejection Checklist** across `AGENT_RULES.md`, `latex-tikz-builder.md`, and `SKILL.md`.

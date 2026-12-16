@@ -1,0 +1,138 @@
+% !TEX program = xelatex
+% Build from core root:  ./build.sh xelatex Test_v3_Infographic_Mindmap/Test_v3_Infographic_Mindmap.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=1.4cm,bottom=1.4cm,left=1.5cm,right=1.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\input{../styles}
+\input{../icons}
+\usepackage{xepersian}
+
+% Font verification (via fc-list):
+%   Vazir -> fallback: Vazirmatn
+%   Calibri / Carlito -> fallback: DejaVu Sans [Scale=MatchLowercase]
+%   Consolas -> fallback: DejaVu Sans Mono [Scale=MatchLowercase]
+\settextfont{Vazirmatn}
+\setpersiansansfont{Vazirmatn}
+\setlatintextfont[Scale=MatchLowercase]{DejaVu Sans}
+\setsansfont[Scale=MatchLowercase]{DejaVu Sans}
+\setmonofont[Scale=MatchLowercase]{DejaVu Sans Mono}
+
+\begin{document}
+\fontsize{11.5}{16}\selectfont
+
+\begin{tcolorbox}[
+  enhanced, colback=primaryBlue, colframe=primaryBlue, coltext=cardBg, arc=4pt,
+  top=7pt, bottom=7pt, left=10pt, right=10pt
+]
+  {\large\bfseries آزمون جامع نسخهٔ ۳.۰: تایپوگرافی دوزبانه، نقشهٔ ذهنی و اینفوگرافیک مهندسی}\par
+  \vspace{2pt}
+  \begin{latin}\raggedright\small\color{lightBlue}
+  v3.0 Verification: 11.5pt Vazir/Vazirmatn + Calibri/DejaVu Sans + Consolas/DejaVu Sans Mono, Topic Folders \& Mind Map / Infographic Engine
+  \end{latin}
+\end{tcolorbox}
+
+\section{بررسی تایپوگرافی دوزبانه و خوانایی کد (\lr{Typography \& Code})}
+
+در معماری نسخهٔ ۳.۰، اندازهٔ پایهٔ متن فارسی \lr{\texttt{11.5pt}} با فونت \textbf{وزیرمتن} (\lr{Vazirmatn} به‌عنوان جایگزین تأییدشدهٔ \lr{Vazir}) تنظیم می‌شود تا عبارات انگلیسی درون‌خطی مانند \lr{Mechanical Power Transmission} و \lr{Step-by-Step Sizing} با مقیاس \lr{\texttt{Scale=MatchLowercase}} کاملاً هم‌قد و متعادل دیده شوند. همچنین اجرای دستور کامپایل زیر خروجی را مستقیماً در پوشهٔ اختصاصی موضوع ذخیره می‌کند:
+
+\begin{latin}
+\begin{tcolorbox}[colback=mutedBg, colframe=zoneBorder, boxrule=0.5pt, arc=3pt, top=4pt, bottom=4pt, left=8pt, right=8pt]
+\ttfamily\small
+./build.sh xelatex Test\_v3\_Infographic\_Mindmap/Test\_v3\_Infographic\_Mindmap.tex\\
+\textcolor{accentTeal}{\# Output: Test\_v3\_Infographic\_Mindmap/out/Test\_v3\_Infographic\_Mindmap.pdf \& *.png}
+\end{tcolorbox}
+\end{latin}
+
+\begin{endiagramcard}{Figure 1: Mechanical Power Transmission Mind Map}
+\begin{latin}\centering
+\begin{tikzpicture}[
+  eng mindmap,
+  level 2/.append style={sibling angle=50},
+  scale=0.74, transform shape
+]
+  \node[concept, text width=3.0cm] {\textbf{Power\\Transmission}\\[2pt]\rl{انتقال قدرت}}
+    [clockwise from=135]
+    child[branch teal, sibling angle=90] {
+      node[concept] {\textbf{Gears}\\[1pt]\rl{چرخ‌دنده‌ها}}
+      [clockwise from=185]
+      child { node[concept] {Spur} }
+      child { node[concept] {Helical} }
+      child { node[concept] {Planetary} }
+    }
+    child[branch amber, sibling angle=90] {
+      node[concept] {\textbf{Bearings}\\[1pt]\rl{یاتاقان‌ها}}
+      [clockwise from=95]
+      child { node[concept] {Ball} }
+      child { node[concept] {Tapered Roller} }
+      child { node[concept] {Thrust} }
+    }
+    child[branch purple, sibling angle=90] {
+      node[concept] {\textbf{Shafts}\\[1pt]\rl{شفت و خار}}
+      [clockwise from=5]
+      child { node[concept] {Stepped Shaft} }
+      child { node[concept] {Parallel Key} }
+      child { node[concept] {Oil Seal} }
+    }
+    child[branch red, sibling angle=90] {
+      node[concept] {\textbf{Actuators}\\[1pt]\rl{محرک‌ها}}
+      [clockwise from=275]
+      child { node[concept] {DC Motor} }
+      child { node[concept] {Servo} }
+      child { node[concept] {Inverter Drive} }
+    };
+\end{tikzpicture}
+\end{latin}
+\end{endiagramcard}
+
+\begin{endiagramcard}{Figure 2: 4-Step Powertrain Sizing Workflow Infographic}
+\begin{latin}\centering
+\begin{tikzpicture}
+  % Four workflow step cards
+  \node[info step, minimum width=3.15cm, minimum height=1.50cm] (S1) at (0,0)
+    {\textbf{Input Drive}\\[2pt]\scriptsize $P_{\text{in}},\, n_1$\\[1pt]\rl{انتخاب محرک}};
+  \node[info step, minimum width=3.15cm, minimum height=1.50cm, right=0.95cm of S1] (S2)
+    {\textbf{Shaft \& Keys}\\[2pt]\scriptsize $T = 9550\,P/n$\\[1pt]\rl{طراحی شفت}};
+  \node[info step, minimum width=3.15cm, minimum height=1.50cm, right=0.95cm of S2] (S3)
+    {\textbf{Gear Mesh}\\[2pt]\scriptsize $i = N_2/N_1$\\[1pt]\rl{تحلیل دنده}};
+  \node[info step, minimum width=3.15cm, minimum height=1.50cm, right=0.95cm of S3] (S4)
+    {\textbf{Bearing Life}\\[2pt]\scriptsize $L_{10} = (C/P)^p$\\[1pt]\rl{انتخاب یاتاقان}};
+
+  % Numbered step badges on top-left corner of each card
+  \node[info badge num] at (S1.north west) {1};
+  \node[info badge num] at (S2.north west) {2};
+  \node[info badge num] at (S3.north west) {3};
+  \node[info badge num] at (S4.north west) {4};
+
+  % Flow arrows between steps
+  \draw[flow arrow] (S1.east) -- (S2.west);
+  \draw[flow arrow] (S2.east) -- (S3.west);
+  \draw[flow arrow] (S3.east) -- (S4.west);
+
+  % Icons from icons.tex placed cleanly above each step with anchor=center
+  \pic (M)  [above=1.30cm of S1.center, anchor=center, scale=0.95] {dc motor={label=}};
+  \pic (SH) [above=1.30cm of S2.center, anchor=center, scale=0.78] {stepped shaft={label=}};
+  \pic (GR) [above=1.30cm of S3.center, anchor=center, scale=0.95] {gear pair={label=}};
+  \pic (BR) [above=1.30cm of S4.center, anchor=center, scale=0.68] {ball bearing={label=}};
+
+  % Callout note placed cleanly between Step 3 and the KPI row
+  \node[callout note, callout absolute pointer={(S3.south)}, below=0.42cm of S3] (C3)
+    {Check Lewis bending \& AGMA pitting ($\sigma_H \le \sigma_{H,\text{lim}}$)};
+
+  % Bottom KPI summary cards with generous vertical clearance below callout
+  \node[kpi card, below=2.25cm of S1.center, anchor=center, minimum width=3.15cm] (K1)
+    {Input Speed\\$n_1 = 1450\,\mathrm{rpm}$};
+  \node[kpi card, below=2.25cm of S2.center, anchor=center, minimum width=3.15cm] (K2)
+    {Gear Ratio\\$i = 4.2 : 1$};
+  \node[kpi card, below=2.25cm of S3.center, anchor=center, minimum width=3.15cm] (K3)
+    {Stage Efficiency\\$\eta = 97.5\%$};
+  \node[kpi card, below=2.25cm of S4.center, anchor=center, minimum width=3.15cm] (K4)
+    {Target Life\\$L_{10h} \ge 20{,}000\,\mathrm{h}$};
+\end{tikzpicture}
+\end{latin}
+\end{endiagramcard}
+
+\begin{insightbox}
+ساختار پوشهٔ موضوع‌محور در نسخهٔ ۳.۰ باعث می‌شود فایل‌های اصلی \lr{\texttt{styles.tex}} و \lr{\texttt{icons.tex}} به‌صورت متمرکز در هسته باقی بمانند و هر جزوه در پوشهٔ مستقل خود همراه با خروجی‌های \lr{\texttt{out/*.pdf}} و \lr{\texttt{out/*.png}} نگهداری شود.
+\end{insightbox}
+
+\end{document}

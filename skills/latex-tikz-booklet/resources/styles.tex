@@ -13,9 +13,10 @@
 \usepackage{multicol}
 \usepackage[most]{tcolorbox}
 \usetikzlibrary{
-  positioning, shapes.geometric, shapes.misc, arrows.meta, calc,
+  positioning, shapes.geometric, shapes.misc, shapes.callouts, arrows.meta, calc,
   decorations.pathmorphing, decorations.markings, angles, quotes, matrix,
-  fit, backgrounds, shadows, patterns, 3d, shadings
+  fit, backgrounds, shadows, patterns, 3d, shadings,
+  mindmap, trees, chains
 }
 
 % ============================================================================
@@ -461,5 +462,41 @@
 }{%
   \end{minipage}%
   \end{tcolorbox}%
+}
+
+% ============================================================================
+% 10. INFOGRAPHIC & MIND MAP STYLES (added in v3.0)
+% ============================================================================
+\tikzset{
+  % --- Mind map engine ---
+  eng mindmap/.style={
+    mindmap, grow cyclic,
+    every node/.style={concept, circular drop shadow, text=cardBg, align=center},
+    root concept/.append style={font=\small\bfseries\sffamily},
+    concept color=primaryBlue,
+    level 1/.append style={level distance=3.4cm, sibling angle=60, font=\footnotesize\bfseries\sffamily},
+    level 2/.append style={level distance=2.3cm, sibling angle=45, font=\scriptsize\sffamily},
+    level 3/.append style={level distance=1.7cm, sibling angle=35, font=\tiny\sffamily}
+  },
+  branch blue/.style={concept color=primaryBlue},
+  branch teal/.style={concept color=accentTeal},
+  branch amber/.style={concept color=accentAmber},
+  branch red/.style={concept color=dangerRed},
+  branch purple/.style={concept color=tunnelPurple},
+  branch indigo/.style={concept color=deepIndigo},
+  % --- Infographic components ---
+  info step/.style={rectangle, rounded corners=6pt, draw=primaryBlue, fill=lightBlue, thick,
+                    minimum width=2.8cm, minimum height=1.2cm, align=center,
+                    font=\footnotesize\sffamily, text=darkSlate, drop shadow},
+  info badge num/.style={circle, fill=primaryBlue, text=cardBg,
+                         font=\scriptsize\bfseries\sffamily, inner sep=2.5pt},
+  kpi card/.style={rounded rectangle, draw=accentTeal, fill=lightTeal, thick,
+                   inner xsep=10pt, inner ysep=6pt, align=center,
+                   font=\footnotesize\bfseries\sffamily, text=darkSlate},
+  comparison col/.style={rectangle, rounded corners=5pt, draw=zoneBorder, fill=lightSlate, thick,
+                         inner sep=8pt, align=center},
+  flow arrow/.style={draw=primaryBlue, line width=1.4pt, -{Stealth[length=5.5pt, width=4.5pt]}},
+  callout note/.style={rectangle callout, rounded corners=3pt, draw=accentAmber, fill=lightAmber,
+                       thick, font=\tiny\sffamily, text=darkSlate, inner sep=4pt}
 }
 \endinput
