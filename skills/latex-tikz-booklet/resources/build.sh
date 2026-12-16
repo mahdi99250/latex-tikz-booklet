@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
+# build.sh (v3.2) -- compile any topic folder .tex file (workspace root or plugin tests/)
+#   ./build.sh xelatex /path/to/workspace/Gear_Design_Notes/Gear_Design_Notes.tex
+#   ./build.sh xelatex tests/test-v28-styles.tex
+# Output (PDF + PNG + logs) always goes to <folder-of-target>/out/ .
+# Core libraries (styles.tex, icons.tex) are found through TEXINPUTS (this script's folder).
 set -euo pipefail
 
-cd "$(dirname "$0")"
-ROOT="$PWD"
+CALL_DIR="$PWD"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 for cmd in latexmk pdftoppm; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
@@ -26,20 +31,25 @@ case "$ENGINE" in
     ;;
 esac
 
-if [ ! -f "$TARGET" ]; then
+# Resolve target: caller-relative first, then plugin-root-relative (tests/...)
+if [ -f "$TARGET" ]; then
+  TARGET_ABS="$(cd "$(dirname "$TARGET")" && pwd)/$(basename "$TARGET")"
+elif [ -f "$ROOT/$TARGET" ]; then
+  TARGET_ABS="$(cd "$(dirname "$ROOT/$TARGET")" && pwd)/$(basename "$TARGET")"
+else
   echo "Target file not found: $TARGET" >&2
   exit 1
 fi
 
-TARGET_DIR_RAW="$(dirname "$TARGET")"
-BASENAME="$(basename "$TARGET" .tex)"
-TEXFILE="$(basename "$TARGET")"
+TARGET_DIR="$(dirname "$TARGET_ABS")"
+TEXFILE="$(basename "$TARGET_ABS")"
+BASENAME="$(basename "$TARGET_ABS" .tex)"
 
-if [ "$TARGET_DIR_RAW" = "." ] || [ "$TARGET_DIR_RAW" = "tests" ]; then
+if [ "$TARGET_DIR" = "$ROOT/tests" ]; then
   WORK_DIR="$ROOT"
-  TEX_ARG="$TARGET"
+  TEX_ARG="tests/$TEXFILE"
 else
-  WORK_DIR="$(cd "$TARGET_DIR_RAW" && pwd)"
+  WORK_DIR="$TARGET_DIR"
   TEX_ARG="$TEXFILE"
 fi
 
@@ -54,19 +64,19 @@ fi
 OUT_DIR="$WORK_DIR/out"
 export TEXINPUTS="$WORK_DIR:$ROOT:$CORE_DIR:$LATEX_PARENT:${TEXINPUTS:-}"
 
+HTML_OUT_RESOLVED=""
 if [ -n "$HTML_OUT" ]; then
   case "$HTML_OUT" in
     /*) HTML_OUT_RESOLVED="$HTML_OUT" ;;
-    "$TARGET_DIR_RAW"/*) HTML_OUT_RESOLVED="$ROOT/$HTML_OUT" ;;
-    *) HTML_OUT_RESOLVED="$WORK_DIR/$HTML_OUT" ;;
+    out/*) HTML_OUT_RESOLVED="$WORK_DIR/$HTML_OUT" ;;
+    *) HTML_OUT_RESOLVED="$CALL_DIR/$HTML_OUT" ;;
   esac
-else
-  HTML_OUT_RESOLVED=""
 fi
 
 cd "$WORK_DIR"
 mkdir -p "$OUT_DIR"
 
+# latexmk reruns xelatex until references/TOC page numbers are stable (no "??")
 latexmk "$ENGINE_FLAG" -synctex=1 -interaction=nonstopmode -file-line-error -outdir="$OUT_DIR" "$TEX_ARG"
 
 if [ -f "$OUT_DIR/${BASENAME}.pdf" ]; then

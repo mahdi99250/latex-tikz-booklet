@@ -1072,39 +1072,8 @@
     \begin{scope}[engicon scope]
       \node[minimum width=1.65cm, minimum height=1.55cm] (-box) at (0,0) {};
       \begin{scope}[iso view, shift={(-0.08,0,0)}]
-        % Painter's algorithm: rear involute face (z=0.30) first
-        \begin{scope}[canvas is xy plane at z=0.30]
-          \drawInvoluteSector{0.088}{12}{20}{0}{-6}{5}{draw=steelBlue, fill=lightSteel, line width=0.8pt}
-        \end{scope}
-        % Extruded visible outer tooth flanks & root bridges (angles -60..150 deg)
-        \foreach \k in {-2,-1,0,1,2,3,4,5} {
-          \pgfmathsetmacro{\aOne}{\k*30 - 5.2}
-          \pgfmathsetmacro{\aTwo}{\k*30 + 5.2}
-          \pgfmathsetmacro{\aFlank}{\k*30 + 11.5}
-          \draw[iso curved blue, line width=0.6pt]
-            ({0.418*cos(\aFlank)}, {0.418*sin(\aFlank)}, 0.30)
-            -- ({0.418*cos(\aFlank)}, {0.418*sin(\aFlank)}, 0)
-            -- ({0.616*cos(\aTwo)}, {0.616*sin(\aTwo)}, 0)
-            -- ({0.616*cos(\aTwo)}, {0.616*sin(\aTwo)}, 0.30) -- cycle;
-          \draw[iso curved blue, line width=0.65pt]
-            ({0.616*cos(\aOne)}, {0.616*sin(\aOne)}, 0.30)
-            -- ({0.616*cos(\aOne)}, {0.616*sin(\aOne)}, 0)
-            -- ({0.616*cos(\aTwo)}, {0.616*sin(\aTwo)}, 0)
-            -- ({0.616*cos(\aTwo)}, {0.616*sin(\aTwo)}, 0.30) -- cycle;
-        }
-        % Front involute face (z=0)
-        \begin{scope}[canvas is xy plane at z=0]
-          \drawInvoluteSector{0.088}{12}{20}{0}{-6}{5}{draw=primaryBlue, fill=lightBlue, line width=0.95pt}
-          \draw[draw=steelBlue, fill=lightSteel, line width=0.65pt] (0,0) circle (0.35cm);
-        \end{scope}
-        % Front hub & bore with keyway
-        \drawIsoCylinder{-0.18}{0}{0.21}{iso steel}
-        \begin{scope}[canvas is xy plane at z=-0.18]
-          \filldraw[draw=darkSlate, fill=darkSlate!18, thick] (0,0) circle (0.095cm);
-          \filldraw[draw=darkSlate, fill=darkSlate!28, line width=0.55pt]
-            (-0.032,0.085) rectangle (0.032,0.135);
-        \end{scope}
-        \draw[hidden edge] (0,0,-0.18) -- (0,0,0.30);
+        % v3.2: strict back-to-front painter order via \drawGearThreeD (styles.tex)
+        \drawGearThreeD{0.088}{12}{20}{0.30}
       \end{scope}
       \coordinate (-shaftL) at (-0.28,-0.08);
       \coordinate (-shaftR) at (0.28,0.14);

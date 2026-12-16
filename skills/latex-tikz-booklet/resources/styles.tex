@@ -12,6 +12,11 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usepackage{multicol}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{eso-pic}
 \usepackage[most]{tcolorbox}
 \usetikzlibrary{
   positioning, shapes.geometric, shapes.misc, shapes.callouts, arrows.meta, calc,
@@ -515,5 +520,115 @@
   flow arrow/.style={draw=primaryBlue, line width=1.4pt, -{Stealth[length=5.5pt, width=4.5pt]}},
   callout note/.style={rectangle callout, rounded corners=3pt, draw=accentAmber, fill=lightAmber,
                        thick, font=\tiny\sffamily, text=darkSlate, inner sep=4pt}
+}
+% ============================================================================
+% 11. PAGE BORDER, RTL-SAFE TABLE HELPERS & 3D SPUR GEAR MACRO (added in v3.2)
+% ============================================================================
+% --- 11.1 Understated engineering page frame on every PDF page ---------------
+% Call \enablePageBorder once in the preamble (after xepersian/fonts is fine).
+\newcommand{\enablePageBorder}{%
+  \AddToShipoutPictureBG{%
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[draw=zoneBorder, line width=0.6pt, rounded corners=4pt]
+        ([shift={(0.7cm,0.7cm)}]current page.south west) rectangle ([shift={(-0.7cm,-0.7cm)}]current page.north east);
+      \draw[draw=primaryBlue!45, line width=0.6pt, rounded corners=3pt]
+        ([shift={(0.85cm,0.85cm)}]current page.south west) rectangle ([shift={(-0.85cm,-0.85cm)}]current page.north east);
+    \end{tikzpicture}%
+  }%
+}
+% --- 11.2 Mixed Persian/English table helpers --------------------------------
+% \entcell{Transmitted Load} keeps Latin words, parentheses, slashes and units
+% in LTR order inside RTL Persian cells (no inversion / collision).
+\newcommand{\entcell}[1]{\ifdefined\lr\lr{#1}\else#1\fi}
+% Header row of a table:  \tablehead  ...cells... \\
+\newcommand{\tablehead}{\rowcolor{lightBlue}}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+% --- 11.3 Reusable 3D involute spur gear (strict back-to-front painter order) -
+% \drawGearThreeD{module}{N teeth}{pressure angle deg}{face width b}
+% Use inside  \begin{scope}[iso view] ... \end{scope}.  Front face is z=0, back
+% face is z=b.  Radial hierarchy: shaft < bore < hub < web < r_f < r_p < r_a (r_b only drives the involute)
+% (web and hub are always drawn inside the root circle r_f).
+\newcommand{\tdGflank}[2]{%
+  \draw[iso curved blue, line width=0.5pt]
+    ({\tdGrf*cos((#1)+(#2)*\tdGhr)}, {\tdGrf*sin((#1)+(#2)*\tdGhr)}, 0)
+    -- ({\tdGrp*cos((#1)+(#2)*\tdGtp)}, {\tdGrp*sin((#1)+(#2)*\tdGtp)}, 0)
+    -- ({\tdGra*cos((#1)+(#2)*\tdGta)}, {\tdGra*sin((#1)+(#2)*\tdGta)}, 0)
+    -- ({\tdGra*cos((#1)+(#2)*\tdGta)}, {\tdGra*sin((#1)+(#2)*\tdGta)}, \tdGb)
+    -- ({\tdGrp*cos((#1)+(#2)*\tdGtp)}, {\tdGrp*sin((#1)+(#2)*\tdGtp)}, \tdGb)
+    -- ({\tdGrf*cos((#1)+(#2)*\tdGhr)}, {\tdGrf*sin((#1)+(#2)*\tdGhr)}, \tdGb)
+    -- cycle;%
+}
+\newcommand{\tdGtooth}[1]{%
+  \pgfmathtruncatemacro{\tdGflag}{(#1)<43 ? 1 : 0}%
+  \ifnum\tdGflag=1
+    \tdGflank{#1}{-1}\tdGflank{#1}{1}%
+  \else
+    \tdGflank{#1}{1}\tdGflank{#1}{-1}%
+  \fi
+  \draw[iso top face, line width=0.5pt]
+    ({\tdGra*cos((#1)-\tdGta)}, {\tdGra*sin((#1)-\tdGta)}, 0)
+    -- ({\tdGra*cos((#1)+\tdGta)}, {\tdGra*sin((#1)+\tdGta)}, 0)
+    -- ({\tdGra*cos((#1)+\tdGta)}, {\tdGra*sin((#1)+\tdGta)}, \tdGb)
+    -- ({\tdGra*cos((#1)-\tdGta)}, {\tdGra*sin((#1)-\tdGta)}, \tdGb)
+    -- cycle;%
+}
+\newcommand{\drawGearThreeD}[4]{%
+  \pgfmathsetmacro{\tdGm}{#1}%
+  \pgfmathtruncatemacro{\tdGN}{#2}%
+  \pgfmathsetmacro{\tdGphi}{#3}%
+  \pgfmathsetmacro{\tdGb}{#4}%
+  \pgfmathsetmacro{\tdGrp}{0.5*\tdGm*\tdGN}%
+  \pgfmathsetmacro{\tdGra}{\tdGrp + \tdGm}%
+  \pgfmathsetmacro{\tdGrf}{\tdGrp - 1.25*\tdGm}%
+  \pgfmathsetmacro{\tdGrb}{\tdGrp*cos(\tdGphi)}%
+  \pgfmathsetmacro{\tdGP}{360/\tdGN}%
+  \pgfmathsetmacro{\tdGtp}{90/\tdGN}%
+  \pgfmathsetmacro{\tdGtb}{\tdGtp + invdeg(\tdGphi)}%
+  \pgfmathsetmacro{\tdGaa}{acos(min(1, \tdGrb/\tdGra))}%
+  \pgfmathsetmacro{\tdGta}{max(0.4*\tdGtp, \tdGtb - invdeg(\tdGaa))}%
+  \pgfmathsetmacro{\tdGhr}{1.3*\tdGtp}%
+  \pgfmathsetmacro{\tdGrweb}{0.84*\tdGrf}%
+  \pgfmathsetmacro{\tdGrhub}{0.50*\tdGrf}%
+  \pgfmathsetmacro{\tdGrbore}{0.45*\tdGrhub}%
+  \pgfmathsetmacro{\tdGrshaft}{0.80*\tdGrbore}%
+  \pgfmathsetmacro{\tdGhubL}{0.85*\tdGrhub}%
+  \pgfmathtruncatemacro{\tdGkS}{-\tdGN/2}%
+  \pgfmathtruncatemacro{\tdGkE}{\tdGN/2 - 1}%
+  \pgfmathsetmacro{\tdGaz}{ceil(-47/\tdGP)*\tdGP}%
+  \pgfmathtruncatemacro{\tdGnv}{floor((133 - \tdGaz)/\tdGP)}%
+  % 1. back-side hub / shaft stub (behind the back disk)
+  \drawIsoCylinder{\tdGb}{\tdGb + 0.6*\tdGhubL}{\tdGrhub}{iso steel}%
+  % 2. back gear disk at z=b
+  \begin{scope}[canvas is xy plane at z=\tdGb]
+    \drawInvoluteSector{\tdGm}{\tdGN}{\tdGphi}{0}{\tdGkS}{\tdGkE}{draw=darkSlate, fill=lightSteel, line width=0.7pt}
+  \end{scope}%
+  % 3. extruded flanks + top lands of the visible upper-right teeth, back-to-front
+  %    (screen depth w = x sin(-14) + y rises up to theta=104 deg, then falls)
+  \foreach \tdGi in {0,...,\tdGnv} {%
+    \pgfmathsetmacro{\tdGav}{\tdGaz + \tdGi*\tdGP}%
+    \pgfmathtruncatemacro{\tdGlow}{\tdGav <= 104 ? 1 : 0}%
+    \ifnum\tdGlow=1 \tdGtooth{\tdGav}\fi
+  }%
+  \foreach \tdGi in {0,...,\tdGnv} {%
+    \pgfmathtruncatemacro{\tdGj}{\tdGnv - \tdGi}%
+    \pgfmathsetmacro{\tdGav}{\tdGaz + \tdGj*\tdGP}%
+    \pgfmathtruncatemacro{\tdGlow}{\tdGav <= 104 ? 1 : 0}%
+    \ifnum\tdGlow=0 \tdGtooth{\tdGav}\fi
+  }%
+  % 4. complete front involute face at z=0 (masks every rear seam)
+  \begin{scope}[canvas is xy plane at z=0]
+    \drawInvoluteSector{\tdGm}{\tdGN}{\tdGphi}{0}{\tdGkS}{\tdGkE}{draw=primaryBlue, fill=lightBlue, line width=0.9pt}
+    % 5. recessed web (r_web < r_f)
+    \draw[draw=steelBlue, fill=lightSteel, line width=0.6pt] (0,0) circle (\tdGrweb);
+  \end{scope}%
+  % front hub, bore with keyway and stub shaft
+  \drawIsoCylinder{-\tdGhubL}{0}{\tdGrhub}{iso steel}%
+  \begin{scope}[canvas is xy plane at z=-\tdGhubL]
+    \filldraw[draw=darkSlate, fill=darkSlate!18, thick] (0,0) circle (\tdGrbore);
+    \filldraw[draw=darkSlate, fill=darkSlate!28, line width=0.5pt]
+      (-0.3*\tdGrbore,0.9*\tdGrbore) rectangle (0.3*\tdGrbore,1.4*\tdGrbore);
+  \end{scope}%
+  \drawIsoCylinder{-\tdGhubL - 0.5*\tdGhubL}{-\tdGhubL}{\tdGrshaft}{iso steel}%
 }
 \endinput

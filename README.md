@@ -1,6 +1,11 @@
-# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.1)
+# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.2)
 
-An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.1.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.2.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+
+## What's New in v3.2
+- **Topic-only workspace folders & strict fidelity (`AGENT_RULES.md` Sections 0, 1, 12, `build.sh`):** no shared `LaTeX/` dump folder; every note lives in its own content-named workspace folder with all outputs inside it, the shared core stays in the plugin, and user content is preserved 100% with zero unsolicited additions. `build.sh` now builds a `.tex` from any folder.
+- **Mandatory TOC, page border & RTL tables (`styles.tex`):** `\enablePageBorder` (`eso-pic` double frame on every page), `array`/`booktabs`/`tabularx`/`colortbl`, `\entcell`, `\tablehead`, plus rules that keep English terms/units in Persian cells un-inverted.
+- **Fixed 3D spur gear (`styles.tex`, `icons.tex`):** new `\drawGearThreeD` (radial hierarchy, back-to-front painter order, visible-arc-only extruded teeth, hub/keyway/shaft after the front face) now drives `spur gear 3d`; `W`/`\omega` arrow placement rules added.
 
 ## What's New in v3.1
 - **OneNote HTML Exporter Fixes (`tex_to_onenote.py`):** Properly strips `\fontsize{...}{...}\selectfont`, `\renewcommand`, and font-family switches (preventing raw `11.516` leaks), filters `../styles` / `../core/styles` / `../icons` in `resolve_inputs` and expands `TEXINPUTS` to parent/core folders, stops misclassifying pre-section `colback=mutedBg` code boxes as Hero Banners, and distinguishes unary negative exponents (`10^{-3}`) from binary subtraction (`a - b`).
@@ -58,10 +63,10 @@ An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`lat
 - **Automated Log + PNG Visual QA Loop:** Runs `./build.sh` (`latexmk` + `pdftoppm -r 100 -png`), inspects logs for errors/`Overfull \hbox`, and visually reviews rendered PNGs via `read_file` up to 5 rounds.
 
 ## Components
-- `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v3.1.
+- `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v3.2.
 - `skills/latex-tikz-booklet/SKILL.md` — Skill entry point and workflow guardrails.
-- `skills/latex-tikz-booklet/resources/` — Verified v3.1 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `tex_to_onenote.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `Test_v3_Infographic_Mindmap/`, `tests/...`).
-- `plugin.json` — Plugin manifest (v3.1.0).
+- `skills/latex-tikz-booklet/resources/` — Verified v3.2 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `tex_to_onenote.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `Test_v3_Infographic_Mindmap/`, `tests/...`).
+- `plugin.json` — Plugin manifest (v3.2.0).
 
 ## Installation
 

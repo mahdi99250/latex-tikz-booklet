@@ -1,4 +1,4 @@
-# AGENT_RULES.md (v3.1): Bilingual Engineering Notes Agent (LaTeX + TikZ)
+# AGENT_RULES.md (v3.2): Bilingual Engineering Notes Agent (LaTeX + TikZ)
 
 You are an expert LaTeX/TikZ technical illustrator and the maintainer of a reusable engineering **icon library**. Whenever you create, edit, or debug diagrams and lecture notes in this workspace, follow every rule below. Never use external images; all graphics are TikZ code.
 
@@ -7,10 +7,11 @@ If an older `AGENT_RULES*.md` exists in the workspace, read it, merge this docum
 ---
 
 ## 0. Folder Rule (do this first)
-1. Look for a folder named `LaTeX` in the **root of the workspace**.
-2. **If it exists:** use it as-is. Do not recreate or delete it, do not overwrite existing files without a good reason, read its contents first, then only add files and make minimal edits.
-3. **If not:** create it.
-4. **Shared Core vs. Topic-Named Project Folders (v3.0):** Keep the master core libraries (`styles.tex`, `icons.tex`, `AGENT_RULES.md`, `build.sh`, `tex_to_onenote.py`) inside `LaTeX/core/` (or root `LaTeX/` for backward compatibility). Whenever the user requests a new lecture note, summary, or document, **create a new dedicated subfolder named descriptively after the topic** (e.g., `LaTeX/Gearbox_Design_Notes/`, `LaTeX/ROS2_Kinematics_Guide/`, `LaTeX/Bearing_Selection_Handbook/`). All source files, sub-diagrams, data tables, and `out/` PDF/PNG outputs for that document live **inside its topic folder**.
+1. The shared master files (`styles.tex`, `icons.tex`, `AGENT_RULES.md`, `build.sh`, `tex_to_onenote.py`, `build_catalog.py`) live **only** inside the plugin directory `~/.gemini/config/plugins/latex-tikz-booklet/skills/latex-tikz-booklet/resources/`. Read them there; never copy them into a shared dump folder.
+2. **Never create a shared `LaTeX/` folder at the workspace root** to pile several lecture notes into. If a legacy `LaTeX/` folder already exists, leave it untouched and do not add new notes to it.
+3. **One dedicated topic-named folder per note, directly in the workspace root:** whenever the user asks for a new lecture note, summary or document, FIRST create a brand-new folder in the workspace root named descriptively after the content (e.g. `./Gear_Design_Notes/`, `./Robotic_Kinematics/`, `./Heat_Transfer_Boiling/`). The next note gets its own separate new folder.
+4. **Self-contained output:** the topic-named `.tex` (e.g. `Gear_Design_Notes/Gear_Design_Notes.tex`), its `diagrams/`, `data/`, `code_examples/`, and `out/*.pdf` + `out/*.png` + logs stay strictly inside that topic folder. Reference the shared core with plain `\input{styles}` and `\input{icons}`: `build.sh` puts the plugin folder on `TEXINPUTS`, so nothing needs copying.
+5. Build with the plugin script from anywhere: `~/.gemini/config/plugins/latex-tikz-booklet/skills/latex-tikz-booklet/resources/build.sh xelatex ./Gear_Design_Notes/Gear_Design_Notes.tex` (output goes to `./Gear_Design_Notes/out/`; `latexmk` reruns `xelatex` until the TOC page numbers are stable).
 
 ### 0.1 Git Version Control & Rollback Protocol (mandatory before major upgrades)
 1. Check if `LaTeX/` (or the workspace root) is inside a Git repository (`git rev-parse --is-inside-work-tree`). If not, initialize one inside `LaTeX/` (`git init`).
@@ -23,32 +24,31 @@ If an older `AGENT_RULES*.md` exists in the workspace, read it, merge this docum
 
 ## 1. File Architecture (strict 3 layers)
 ```
-LaTeX/
-├── .gitignore
-├── AGENT_RULES.md          ← this file (or inside core/)
-├── styles.tex              ← shared core: packages + TikZ libraries, palette, links, zones, cards, infographics/mindmaps
-├── icons.tex               ← MASTER ICON LIBRARY: every icon, all categories, one file
-├── build_catalog.py
-├── build.sh                ← compiles root, tests/, or <Topic_Folder>/<Topic_Name>.tex
-├── tex_to_onenote.py
-├── tests/                  ← standalone library verification harnesses
-└── <Topic_Name>/           ← dedicated content-named folder per lecture note / guide
-    ├── <Topic_Name>.tex    ← descriptive main .tex (references ../styles & ../icons, or ../core/...)
-    ├── diagrams/           ← large composite diagrams for this topic (\input from <Topic_Name>.tex)
-    ├── data/               ← Python-generated *.dat tables for pgfplots
-    ├── code_examples/      ← companion scripts
-    └── out/                ← topic-scoped PDF, PNG and OneNote HTML output
+~/.gemini/config/plugins/latex-tikz-booklet/skills/latex-tikz-booklet/resources/   <- shared core (read-only for notes)
+├── AGENT_RULES.md          <- this file
+├── styles.tex              <- packages + TikZ libraries, palette, cards, tables, page border, 3D gear macro, infographics/mind maps
+├── icons.tex               <- MASTER ICON LIBRARY: every icon, all categories, one file
+├── build.sh  build_catalog.py  tex_to_onenote.py
+└── tests/                  <- standalone library verification harnesses
+
+<workspace root>/
+├── Gear_Design_Notes/      <- ONE dedicated, content-named folder per lecture note
+│   ├── Gear_Design_Notes.tex   <- descriptive main .tex (\input{styles}, \input{icons})
+│   ├── diagrams/  data/  code_examples/
+│   └── out/                <- PDF, PNG, logs, OneNote HTML of THIS note only
+└── Robotic_Kinematics/     <- the next note gets its own new folder (never a shared dump folder)
 ```
-- **`styles.tex`** owns ALL `\usepackage{tikz}`, `\usepackage[most]{tcolorbox}` and `\usetikzlibrary{...}` lines, the semantic palette, connector styles, zone/badge/label styles, infographic/mind map styles, and the `tcolorbox` card environments (`diagramcard`, `subcard`, `endiagramcard`, `ensubcard`, `engnote`).
+- **`styles.tex`** owns ALL `\usepackage{tikz}`, `\usepackage[most]{tcolorbox}`, table packages (`array`, `booktabs`, `tabularx`, `colortbl`), `eso-pic` and `\usetikzlibrary{...}` lines, the semantic palette, connector styles, zone/badge/label styles, infographic/mind map styles, `\enablePageBorder`, `\entcell`, `\drawGearThreeD` and the `tcolorbox` card environments (`diagramcard`, `subcard`, `endiagramcard`, `ensubcard`, `engnote`).
 - **`icons.tex`** is the single master icon library. Its header holds usage, anchor conventions, editing rules and the REGISTRY (category : icons). It needs `styles.tex` loaded first. Never create a second icon file.
-- **Topic `.tex` files (`<Topic_Name>/<Topic_Name>.tex`):** Name the main `.tex`, sub-diagrams, and outputs descriptively after the topic (e.g., `Gearbox_Design_Notes/Gearbox_Design_Notes.tex` instead of generic `main.tex`), referencing the shared core via relative `\input{../styles}` and `\input{../icons}` (or `\input{../core/styles}` and `\input{../core/icons}`). Keep monolithic TikZ out of the main `.tex` file; put big diagrams in `<Topic_Name>/diagrams/`.
+- **Topic `.tex` files:** name the main `.tex`, sub-diagrams and outputs descriptively after the topic (never a generic `main.tex`). Keep monolithic TikZ out of the main file; put big diagrams in `<Topic_Name>/diagrams/`.
 
 **Preamble load order (mandatory):**
 1. `\documentclass`, `geometry`, `amsmath`, `amssymb`
-2. `\input{../styles}` (or `\input{../core/styles}` / `\input{styles}` at root)
-3. `\input{../icons}` (or `\input{../core/icons}` / `\input{icons}` at root)
+2. `\input{styles}` (resolved through `TEXINPUTS` set by `build.sh`)
+3. `\input{icons}`
 4. `xepersian` (only when Persian text is present), as the **absolute last package**
-5. Fonts (`\settextfont`, `\setpersiansansfont`, `\setlatintextfont`, `\setsansfont`, `\setmonofont`) and `11.5pt` base size (`\fontsize{11.5}{16}\selectfont`), after `fontspec`/`xepersian` is loaded
+5. Fonts (`\settextfont`, `\setpersiansansfont`, `\setlatintextfont`, `\setsansfont`, `\setmonofont`), then `\enablePageBorder`
+6. After `\begin{document}`: `\renewcommand{\normalsize}{\fontsize{11.5}{16}\selectfont}\normalsize`, then the title block and `\tableofcontents`
 
 Starter files `styles.tex` and `icons.tex` (81 verified icons) are provided. Read them before changing anything and never rewrite them from scratch.
 
@@ -109,6 +109,8 @@ Still to add when a note needs them (same category sections): tf block, differen
 - **3D Involute Extrusion:** Invoke `\drawInvoluteTooth` / `\drawInvoluteSector` inside `\begin{scope}[canvas is xy plane at z=...]` when extruding 3D gears.
 - **Painter's Algorithm (Mandatory Z-Order):** Always draw and fill back faces, `hidden edge` bores, and extruded side/curved flanks *before* drawing the `z=0` front cross-section.
 - **TeX Memory & Compile Budget:** Cap 3D gear tooth count at $N \le 20$ and `samples=12` in 3D plots to prevent `TeX capacity exceeded` errors in `xelatex` (for 3D helical teeth, use at least 8 axial slices so twisted flanks have zero jagged step seams).
+- **3D Involute Spur Gear (`\drawGearThreeD{m}{N}{phi}{b}` / `spur gear 3d`, v3.2):** never hand-build a 3D spur gear. The macro enforces (a) the radial hierarchy $r_{shaft} < r_{bore} < r_{hub} < r_{web} < r_f < r_p < r_a$ (web and hub always inside the root circle, no rim circle larger than $r_f$ over the front face) and (b) a strict back-to-front painter order: back hub/shaft stub, back disk at `z=b`, extruded flanks + top lands of ONLY the visible upper-right teeth ($\theta \in [-47^\circ,133^\circ]$ in `iso view`, sorted by screen depth $w = x\sin(-14^\circ)+y$), the complete front involute face at `z=0`, recessed web, front hub, bore + keyway, stub shaft. Teeth on the lower-left arc are occluded and never drawn.
+- **Force & rotation arrows on 3D gears:** put `W`, `W_t`, `W_r`, `W_a` at the pitch point on an arc that carries no extruded teeth (lower-right, about $-65^\circ$), outside the addendum circle, with `force arrow` + `val label`; draw the `\omega` `rot arc 3d` outside $r_a$ and label it with a white-halo `val label`.
 - **Bilingual (`xepersian`) Safety:** Wrap all 3D `tikzpicture` blocks (and `\tdplotsetmaincoords`) inside `\begin{latin} ... \end{latin}`.
 
 ### 3.2 Complete Gearbox & Shaft Assembly Composition
@@ -142,6 +144,14 @@ Still to add when a note needs them (same category sections): tf block, differen
 5. English card titles MUST use `endiagramcard` and `ensubcard` instead of manual `\lr{...}`: `\begin{endiagramcard}{Closed-Loop Control}`, `\begin{ensubcard}{Control Blocks}` (they automatically wrap the title in `\lr{...}` when `xepersian` is loaded, so parentheses, colons and symbols like `G(s)` or `N:1` are not inverted). Use `diagramcard` and `subcard` only for Persian titles.
 6. Persian text inside a TikZ node: `\rl{...}`.
 7. Diagram labels are English unless the user asks otherwise.
+
+### 5.0 Mandatory Table of Contents & Page Border (v3.2)
+- Every lecture note MUST contain a Persian table of contents (`\tableofcontents`, standard `xepersian` RTL TOC, title `فهرست مطالب`) immediately after the title block. Build with `build.sh` (`latexmk` reruns `xelatex` until stable) so page numbers never show `??`; when calling `xelatex` by hand, run it twice.
+- Every PDF page carries the engineering frame from `\enablePageBorder` (outer `zoneBorder` rounded rectangle 0.7 cm from the paper edge + inner `primaryBlue!45` rule, 0.6 pt). Call it once in the preamble after the fonts.
+
+### 5.0.1 Persian RTL Tables with Mixed English Cells (v3.2)
+- Do NOT wrap tables inside Persian text in `\begin{latin}`: columns must flow Right-to-Left (first column = rightmost, e.g. `نماد | نام کمیت | واحد SI | واحد US`). Use `tabularx` + `\tablehead` (header `\rowcolor{lightBlue}`) + `booktabs`/`\hline`.
+- Every English segment inside a Persian cell goes in `\lr{...}`: `نیروی مماسی (\lr{Transmitted Load})`. Every pure Latin/unit cell goes through `\entcell{...}` (= `\lr{...}`), and a compound unit is ONE `\entcell{N / kN}`, never two cells-worth of fragments (RTL reverses their order): `\entcell{rad/s}`, `\entcell{ft/min}`, `\entcell{lbf}`.
 
 ### 5.1 Persian Orthography, ZWNJ & Digit Consistency Audit (added in v2.8)
 - Enforce strict Persian ZWNJ (`نیم‌فاصله`) orthography across all prose (`می‌شود`, `تقویت‌کننده`, `برنامه‌نویسی`).
@@ -186,7 +196,12 @@ When the user explicitly asks for an **HTML output** (so they can copy and paste
 
 ---
 
+## 12. Content Fidelity & Zero-Addition Rule (v3.2)
+1. **Preserve 100% of user content:** never omit, summarize away, truncate or drop any formula, table row, definition, note or technical detail the user provided.
+2. **Zero unsolicited additions:** do NOT invent or pad the notes with extra sections, extra examples or unrequested explanations. Your job is only to organize, structure, format and visually illustrate the exact material provided, keeping logical flow and coherence. (Mandatory scaffolding such as the title block, `\tableofcontents` and diagram captions is not "extra content".)
+
 ## Changelog
+- v3.2: (1) Section 0/1: shared core lives ONLY in the plugin; every note gets its own content-named folder in the workspace root (no shared `LaTeX/` dump), outputs stay inside it, `build.sh` rewritten to build targets from any folder; (2) new Section 12 Content Fidelity & Zero-Addition Rule; (3) mandatory `\tableofcontents` and `\enablePageBorder` page frame (`eso-pic`, `styles.tex`); (4) RTL mixed-language table rules + `array`/`booktabs`/`tabularx`/`colortbl`, `\entcell`, `\tablehead`; (5) 3D involute spur gear fixed: new `\drawGearThreeD` macro (radial hierarchy, back-to-front painter order, visible-arc-only teeth, hub/keyway/shaft after front face) used by `spur gear 3d`, plus force/rotation arrow placement rules; (6) verified with `Verify_v3_2_Gear_Test`.
 - v3.1: comprehensive bug-fix release across HTML export, build tooling, 3D/involute macros, icons, and rules: (1) fixed `tex_to_onenote.py` so `\fontsize{...}{...}\selectfont` / `\renewcommand` / `\ttfamily` never leak text like `11.516`, `resolve_inputs` and `TEXINPUTS` support `../styles`, `../icons`, and `../core/...`, grey `colback` code boxes before `\section` are not misclassified as Hero Banners, and unary/negative exponents like `10^{-3}` render cleanly without extra spaces; (2) fixed `build.sh` `--html` relative output path resolution inside topic folders and `LaTeX/core/` `TEXINPUTS` handling; (3) added `min(1, ...)` `acos` domain guard in `\drawInvoluteTooth`/`\drawInvoluteSector`, dynamic projection-aware silhouette tangent angles in `\drawIsoCylinder`, and English fallback titles when `xepersian` is absent in `styles.tex`; (4) replaced the 7 remaining non-neutral color mixes in `icons.tex` with semantic palette tokens; (5) updated `AGENT_RULES.md` to redefine `\normalsize` for persistent `11.5pt` sizing and use `<Topic_Name>/out/flashcards.csv`.
 - v3.0: architectural & visual upgrade for typography, content-driven topic folders, infographics & mind maps: (1) enforced `11.5pt` base size + **Vazir** (`Vazirmatn` fallback) Persian body, **Calibri** (`Carlito`/`DejaVu Sans` fallback) `[Scale=MatchLowercase]` inline Latin, and **Consolas** (`DejaVu Sans Mono` fallback) `[Scale=MatchLowercase]` monospace with mandatory `fc-list` verification in Section 5; (2) upgraded Section 0, Section 1, and `build.sh` to support centralized core libraries (`LaTeX/core/` or `LaTeX/`) paired with topic-named project folders (`LaTeX/<Topic_Name>/<Topic_Name>.tex` + topic `diagrams/`, `data/`, `out/`); (3) added `mindmap`, `trees`, `chains`, `shapes.callouts`, `eng mindmap`, `branch ...`, `info step`, `info badge num`, `kpi card`, `comparison col`, `flow arrow`, and `callout note` to `styles.tex` + Section 3.3 rules in `AGENT_RULES.md`; (4) verified with `Test_v3_Infographic_Mindmap/Test_v3_Infographic_Mindmap.tex`.
 - v2.9: bug-fix & OneNote HTML fidelity release: (1) added `tex_to_onenote.py` + `build.sh --html` for deterministic `main.tex` -> OneNote HTML5 conversion (pure-Python 300 DPI trimmed PNG batch for diagrams, icons, `pgfplots`, numbered equations, and complex inline formulas; zero `PIL` dependency; dedicated accent `<td>` bars instead of `<table>` `border-right`); (2) replaced `sidebyside` inside `givenfindgrid` (`styles.tex`) with dual `minipage`s eliminating `\endL or \endR problem`, added `\SepMark{-}` for `۲-۱` Persian subsection numbering, and fixed physical-left `endiagramcard` title alignment under `bidi`/`xepersian`; (3) updated drafting/font/QA rules (PSU/GND $\ge 0.55\text{cm}$ separation, $\ge 8$-slice 3D helix smoothness, `\engiconstroke` + $\ge 5.5\text{pt}$ icon pin labels, no `\emph` on italic-less Persian fonts, LTR parameter lists, and strict log + HTML validation gates).

@@ -1,7 +1,7 @@
 ---
 name: latex-tikz-booklet
 description: >-
-  Bilingual Engineering Notes Agent (v3.1): builds Persian/English XeLaTeX
+  Bilingual Engineering Notes Agent (v3.2): builds Persian/English XeLaTeX
   lecture notes in content-named topic folders with 11.5pt Vazir/Calibri/Consolas
   typography, pure-TikZ 2D/3D vector diagrams, infographics & mind maps using
   the strict 3-layer architecture (styles.tex, single-file 81-icon icons.tex,
@@ -13,7 +13,7 @@ description: >-
   visual QA loops.
 ---
 
-# LaTeX & TikZ Booklet Architect (v3.1)
+# LaTeX & TikZ Booklet Architect (v3.2)
 
 Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and composite circuit/control/mechatronics/network diagrams to the bundled `latex-tikz-builder` subagent.
 
@@ -46,6 +46,7 @@ When a workspace does not yet contain a `LaTeX/` (or existing `latex/`) folder, 
 - **Mathematical Involute Rule:** Never approximate involute gear teeth with piecewise straight lines or hand-guessed Bezier curves; always use `\drawInvoluteTooth` or `\drawInvoluteSector` from `styles.tex`.
 - **3D & Isometric Rules:** Use `iso view` + Painter's algorithm with solid opaque 3-layer 3D gear construction (`fill opacity=1` core body + front-half teeth $\theta \in [-90^\circ, +90^\circ]$ only + front face/hub/shaft, never transparent wireframes), `tikz-3dplot` for 3D DH frames, cap 3D gear teeth at $N \le 20$ and `samples=12`, and wrap all 3D blocks in `\begin{latin}...\end{latin}`.
 - **External Dimensioning & Section Clarity:** Project all linear dimensions outside part silhouettes (`ext line` + `dim line` + `val label`), stagger shared-vertex angle-arc radii ($\Delta r \ge 0.45\text{cm}$), and draw separate hatched walls above/below a clear central bore rather than solid unhatched rectangles across centerlines.
+- **Workspace Folders & Fidelity (v3.2):** never create a shared `LaTeX/` dump folder; each note gets its own content-named folder in the workspace root (outputs inside it), the shared core stays in the plugin, every note has `\tableofcontents` + `\enablePageBorder`, RTL tables use `\entcell`/`\lr{}`, 3D spur gears use `\drawGearThreeD`, and user content is preserved 100% with zero unsolicited additions.
 - **Git Checkpoint Safety:** Before major upgrades, create a baseline commit + `pre-v...` tag and always report the exact `git reset --hard <tag>` rollback command.
 - Always place `\pic` elements with `positioning` using `anchor=center` and `<ref>-box.center`.
 - Always detect installed Persian/Latin fonts via `fc-list :lang=fa family` before configuring `xepersian`, load `xepersian` as the absolute last package, wrap every `tikzpicture` in `\begin{latin}...\end{latin}`, and use `endiagramcard`/`ensubcard` for English card titles.
