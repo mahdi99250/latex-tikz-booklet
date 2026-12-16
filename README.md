@@ -58,3 +58,31 @@ An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`lat
 - `skills/latex-tikz-booklet/SKILL.md` — Skill entry point and workflow guardrails.
 - `skills/latex-tikz-booklet/resources/` — Verified v3.0 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `tex_to_onenote.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `Test_v3_Infographic_Mindmap/`, `tests/...`).
 - `plugin.json` — Plugin manifest (v3.0.0).
+
+## Installation
+
+### Global installation (available across all Antigravity workspaces)
+```bash
+git clone https://github.com/mahdi99250/latex-tikz-booklet.git ~/.gemini/config/plugins/latex-tikz-booklet
+```
+
+Or clone anywhere and install via the Antigravity CLI (`agy`):
+```bash
+git clone https://github.com/mahdi99250/latex-tikz-booklet.git
+agy plugin install ./latex-tikz-booklet
+```
+
+### Project-scoped installation (shared with a team via Git)
+Place or clone this plugin under `.agents/plugins/latex-tikz-booklet/` inside your project repository.
+
+## Prerequisites
+- **TeX & PDF tools** (checked by `build.sh`): `latexmk`, `xelatex` (`texlive-xetex`), `xepersian` (`texlive-lang-arabic`), and `pdftoppm` (`poppler-utils`).
+  ```bash
+  # Debian / Ubuntu
+  sudo apt install latexmk poppler-utils texlive-xetex texlive-lang-arabic texlive-science texlive-pictures
+  ```
+- **Python 3**: Used by `build_catalog.py` and `tex_to_onenote.py` (standard library only; no external `pip` packages required).
+- **Fonts**:
+  - Persian body: **Vazir** (falls back to **Vazirmatn**).
+  - Inline Latin sans-serif: **Calibri** (falls back to **Carlito** / **DejaVu Sans**).
+  - Code/commands monospace: **Consolas** (falls back to **DejaVu Sans Mono**).
