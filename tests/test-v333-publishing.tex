@@ -1,0 +1,69 @@
+% !TEX program = xelatex
+% Build from repo root:  ./skills/latex-tikz-booklet/resources/build.sh xelatex tests/test-v333-publishing.tex
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,top=2.0cm,bottom=2.2cm,left=1.5cm,right=1.5cm,headsep=10pt,footskip=22pt]{geometry}
+\usepackage{amsmath,amssymb}
+\input{styles}
+\input{icons}
+\usepackage{xepersian}
+
+\settextfont{Vazirmatn}
+\setpersiansansfont{Vazirmatn}
+\setlatintextfont[Scale=MatchLowercase]{Calibri}
+\setsansfont[Scale=MatchLowercase]{Calibri}
+\setmonofont[Scale=MatchLowercase]{Consolas}
+\useBookletTheme{void}
+\setBookletMeta{الکترونیک آنالوگ و نشر دیجیتال}{جزوهٔ نمونه v3.3.3}{آزمون جلد، بوکمارک PDF و زبانهٔ فصلی}
+\setBookletHeaderFooter{الکترونیک آنالوگ (\lr{v3.3.3})}{مجموعهٔ ابزارهای نشر حرفه‌ای}{جزوهٔ نمونه}
+\enablePageBorder
+
+\begin{document}
+\renewcommand{\normalsize}{\fontsize{10}{14.5}\selectfont}\normalsize
+
+\makeBookletCover{الکترونیک آنالوگ و مدارات مجتمع}{تحلیل سیگنال کوچک تقویت‌کننده‌های \lr{BJT}}{گروه مهندسی برق — نسخهٔ \lr{3.3.3}}{MODE: FAITHFUL}{۲ دیاگرام برداری | ۴ نماد کلیدی | نسخهٔ \lr{3.3.3}}
+
+\makeBookletTOC
+\makeBookletLOF
+
+\section*{فهرست نمادها (\lr{Nomenclature})}
+\begin{nomenclature}
+  $R_i$ & امپدانس ورودی تقویت‌کننده (\lr{Input Impedance}) & \entcell{$\mathrm{k\Omega}$} \\
+  \hline
+  $g_m$ & هدایت انتقالی ترانزیستور (\lr{Transconductance}) & \entcell{mA/V} \\
+  \hline
+  $A_v$ & بهرهٔ ولتاژ حلقهٔ باز (\lr{Voltage Gain}) & \entcell{V/V} \\
+  \hline
+  $f_T$ & فرکانس قطع بهرهٔ واحد (\lr{Transition Frequency}) & \entcell{MHz} \\
+  \hline
+\end{nomenclature}
+
+\newpage
+\setSectionTab{1}{فصل ۱}
+\section{تحلیل تقویت‌کنندهٔ امیتر مشترک (\lr{CE Stage})}
+
+در این بخش مطابق شکل~\ref{fig:ce-stage} مدار تقویت‌کنندهٔ پایه بررسی می‌شود.
+
+\begin{figure}[htbp]
+\centering
+\begin{endiagramcard}{CE Amplifier Stage (Cross-Referenced Figure)}
+\begin{latin}\centering
+\begin{tikzpicture}[every node/.append style={outer sep=2pt}]
+  \pic (VIN) at (0,0) {ac voltage source={$v_i$}};
+  \pic (C1) [right=2.0cm of VIN-box.center, anchor=center] {capacitor={$C_1$}};
+  \pic (Q1) [right=2.2cm of C1-box.center, anchor=center] {bjt npn={$Q_1$}};
+  \draw[coupling cap] (VIN-p1) |- (C1-p1);
+  \draw[coupling cap] (C1-p2) -- (Q1-b);
+\end{tikzpicture}
+\end{latin}
+\end{endiagramcard}
+\caption{شماتیک ورودی تقویت‌کنندهٔ \lr{BJT} با خازن کوپلاژ}
+\label{fig:ce-stage}
+\end{figure}
+
+\newpage
+\setSectionTab{2}{فصل ۲}
+\section{جمع‌بندی روابط و ارجاع متقابل}
+
+همان‌طور که در بخش قبلی و شکل~\ref{fig:ce-stage} مشاهده شد، خازن کوپلاژ $C_1$ سیگنال \lr{AC} را بدون تغییر نقطهٔ کار \lr{DC} به بیس ترانزیستور منتقل می‌کند.
+
+\end{document}

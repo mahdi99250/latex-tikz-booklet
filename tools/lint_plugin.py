@@ -75,10 +75,18 @@ def check_version_sync() -> tuple[list[str], str]:
 
     agent_rules = (RES / "AGENT_RULES.md").read_text(encoding="utf-8")
     skill_md = (ROOT / "skills" / "latex-tikz-booklet" / "SKILL.md").read_text(encoding="utf-8")
+    builder_md = (ROOT / "agents" / "latex-tikz-builder.md").read_text(encoding="utf-8")
+    readme_md = (ROOT / "README.md").read_text(encoding="utf-8")
     if f"v{ver}" not in agent_rules:
         errors.append(f"AGENT_RULES.md does not reference v{ver}")
     if f"v{ver}" not in skill_md:
         errors.append(f"SKILL.md does not reference v{ver}")
+    if f"v{ver}" not in builder_md:
+        errors.append(f"agents/latex-tikz-builder.md does not reference v{ver}")
+    if f"v{ver}" not in readme_md:
+        errors.append(f"README.md does not reference v{ver}")
+    if b"\r\n" in (RES / "build.sh").read_bytes():
+        errors.append("build.sh contains CRLF line endings (must be LF)")
     return errors, ver
 
 

@@ -1,7 +1,7 @@
 {
   "name": "latex-tikz-booklet",
-  "displayName": "Bilingual Engineering Notes Agent (LaTeX + TikZ v3.3.2)",
-  "version": "3.3.2",
+  "displayName": "Bilingual Engineering Notes Agent (LaTeX + TikZ v3.3.3)",
+  "version": "3.3.3",
   "logo": "assets/logo.png",
   "repository": "https://github.com/mahdi99250/latex-tikz-booklet",
   "description": "Bilingual Persian/English LaTeX + TikZ engineering lecture-note and visual catalog builder (v3.3) with 3-mode architecture (faithful, selfstudy, konkur), 10pt Vazir/Calibri/Consolas typography, centralized header/footer, topic-named project folders, 4 selectable 6-stop themes, electronics schematic coding, KPI strips & roadmaps, modular 99-icon library (icons.tex + icons_index.md), expanded material palettes, section hatching, pedagogical/Konkoor boxes, pgfplots & multicol, 3D solid-opaque extrusion engine, automated tex_to_onenote.py OneNote HTML5 exporter, Git checkpoint/rollback safety, pin-accurate routing, xepersian RTL/LTR isolation, and automated compile + PNG/HTML visual QA.",

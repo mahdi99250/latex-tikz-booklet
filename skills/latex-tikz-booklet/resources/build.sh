@@ -64,12 +64,25 @@ else
 fi
 
 case "$(uname -s 2>/dev/null || echo Linux)" in
-  MINGW*|MSYS*|CYGWIN*) TEXSEP=";" ;;
-  *) TEXSEP=":" ;;
+  MINGW*|MSYS*|CYGWIN*)
+    TEXSEP=";"
+    if command -v cygpath >/dev/null 2>&1; then
+      TEX_WORK="$(cygpath -m "$WORK_DIR")"
+      TEX_ROOT="$(cygpath -m "$ROOT")"
+      TEX_CORE="$(cygpath -m "$CORE_DIR")"
+      TEX_PARENT="$(cygpath -m "$LATEX_PARENT")"
+    else
+      TEX_WORK="$WORK_DIR"; TEX_ROOT="$ROOT"; TEX_CORE="$CORE_DIR"; TEX_PARENT="$LATEX_PARENT"
+    fi
+    ;;
+  *)
+    TEXSEP=":"
+    TEX_WORK="$WORK_DIR"; TEX_ROOT="$ROOT"; TEX_CORE="$CORE_DIR"; TEX_PARENT="$LATEX_PARENT"
+    ;;
 esac
 
 OUT_DIR="$WORK_DIR/out"
-export TEXINPUTS="${WORK_DIR}${TEXSEP}${ROOT}${TEXSEP}${CORE_DIR}${TEXSEP}${LATEX_PARENT}${TEXSEP}${TEXINPUTS:-}"
+export TEXINPUTS="${TEX_WORK}${TEXSEP}${TEX_ROOT}${TEXSEP}${TEX_CORE}${TEXSEP}${TEX_PARENT}${TEXSEP}${TEXINPUTS:-}"
 
 HTML_OUT_RESOLVED=""
 if [ -n "$HTML_OUT" ]; then

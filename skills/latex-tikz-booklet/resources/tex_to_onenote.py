@@ -340,7 +340,7 @@ class SnippetRenderer:
             # Remove geometry and page-border commands because standalone handles page dimensions
             if re.match(r"\\usepackage(?:\[[^\]]*\])?\{geometry\}", st):
                 continue
-            if st.startswith(("\\enablePageBorder", "\\setBookletHeaderFooter")):
+            if st.startswith(("\\enablePageBorder", "\\setBookletHeaderFooter", "\\setBookletMeta", "\\setSectionTab")):
                 continue
             cleaned_lines.append(line)
         clean_preamble = "\n".join(cleaned_lines)
@@ -671,17 +671,15 @@ class OneNoteConverter:
                         out.append("\\")
                         i = pos
                         continue
-                    if cmd in ("vspace", "hspace", "setlength", "fontsize", "linespread", "renewcommand", "providecommand", "useBookletTheme", "setBookletHeaderFooter"):
-                        pos = skip_ws(src, pos)
-                        if pos < n and src[pos] == "{":
-                            _, pos = read_balanced(src, pos)
-                        pos = skip_ws(src, pos)
-                        if pos < n and src[pos] == "[":
-                            _, pos = read_balanced(src, pos, "[", "]")
+                    if cmd in ("vspace", "hspace", "setlength", "fontsize", "linespread", "renewcommand", "providecommand", "useBookletTheme", "setBookletHeaderFooter", "setBookletMeta", "makeBookletCover", "setSectionTab", "makeBookletTOC", "makeBookletLOF", "tableofcontents", "listoffigures"):
+                        for _ in range(5):
                             pos = skip_ws(src, pos)
-                        if cmd in ("setlength", "fontsize", "renewcommand", "providecommand"):
                             if pos < n and src[pos] == "{":
                                 _, pos = read_balanced(src, pos)
+                            elif pos < n and src[pos] == "[":
+                                _, pos = read_balanced(src, pos, "[", "]")
+                            else:
+                                break
                         i = pos
                         continue
 
@@ -731,6 +729,32 @@ class OneNoteConverter:
                             out.append(f'<span style="white-space: nowrap;">{self.convert_inline(arg)}</span>')
                             i = after
                             continue
+                        if cmd == "url":
+                            u_esc = html.escape(arg, quote=True)
+                            out.append(f'<a dir="ltr" href="{u_esc}" style="color: #0F766E; text-decoration: underline;">{html.escape(arg)}</a>')
+                            i = after
+                            continue
+                        if cmd == "footnote":
+                            out.append(f' <span style="font-size: 9pt; color: #475569;">[پاورقی: {self.convert_inline(arg)}]</span>')
+                            i = after
+                            continue
+                        if cmd in ("ref", "eqref", "pageref"):
+                            lbl = html.escape(arg)
+                            out.append(f'<span dir="ltr" style="unicode-bidi: isolate; font-size: 9.5pt; color: #1D4ED8;">({lbl})</span>' if cmd == "eqref" else f'<span dir="ltr" style="unicode-bidi: isolate; color: #1D4ED8;">[{lbl}]</span>')
+                            i = after
+                            continue
+                        if cmd == "caption":
+                            out.append(f'<div style="text-align: center; font-size: 9.5pt; font-weight: bold; color: #334155; margin: 4px 0 8px 0;">{self.convert_inline(arg)}</div>')
+                            i = after
+                            continue
+                        if cmd == "href":
+                            pos2 = skip_ws(src, after)
+                            if pos2 < n and src[pos2] == "{":
+                                txt2, after2 = read_balanced(src, pos2)
+                                u_esc = html.escape(arg, quote=True)
+                                out.append(f'<a href="{u_esc}" style="color: #0F766E; text-decoration: underline;">{self.convert_inline(txt2)}</a>')
+                                i = after2
+                                continue
                         if cmd == "textcolor":
                             pos2 = skip_ws(src, after)
                             if pos2 < n and src[pos2] == "{":
@@ -869,10 +893,34 @@ class OneNoteConverter:
                 env_start = i + len(m_env.group(0))
                 inner, after = find_matching_env_end(src, env_start, env_name)
 
-                # Pass through \begin{latin}, \begin{center} transparently unless inner has tikz
-                if env_name in ("latin", "center"):
+                # Pass through \begin{latin}, \begin{center}, \begin{figure}, \begin{table}
+                if env_name in ("latin", "center", "figure", "table"):
                     flush_buf()
-                    out.append(self.parse_blocks(inner))
+                    body_ft = inner
+                    if env_name in ("figure", "table") and body_ft.lstrip().startswith("["):
+                        _, pos_ft = read_balanced(body_ft, skip_ws(body_ft, 0), "[", "]")
+                        body_ft = body_ft[pos_ft:]
+                    out.append(self.parse_blocks(body_ft))
+                    i = after
+                    continue
+
+                if env_name in ("verbatim", "lstlisting"):
+                    flush_buf()
+                    code_body = inner
+                    if env_name == "lstlisting" and code_body.lstrip().startswith("["):
+                        _, pos_c = read_balanced(code_body, skip_ws(code_body, 0), "[", "]")
+                        code_body = code_body[pos_c:]
+                    out.append(
+                        '<pre dir="ltr" style="unicode-bidi: isolate; font-family: Consolas, \'DejaVu Sans Mono\', monospace; '
+                        'font-size: 9.5pt; line-height: 1.5; background-color: #F8FAFC; border: 1px solid #CBD5E1; '
+                        f'padding: 10px 12px; margin: 8px 0; text-align: left; white-space: pre-wrap;">{html.escape(code_body.strip())}</pre>'
+                    )
+                    i = after
+                    continue
+
+                if env_name == "nomenclature":
+                    flush_buf()
+                    out.append(self._render_tabular("c r c", inner))
                     i = after
                     continue
 

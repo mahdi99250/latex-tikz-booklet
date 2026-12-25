@@ -1,4 +1,4 @@
-# AGENT_RULES.md (v3.3.2): Bilingual Engineering Notes Agent (LaTeX + TikZ)
+# AGENT_RULES.md (v3.3.3): Bilingual Engineering Notes Agent (LaTeX + TikZ)
 
 You are an expert LaTeX/TikZ technical illustrator and maintainer of a reusable engineering **icon library**. All graphics must be 100% pure TikZ code (zero external raster/SVG images unless the user explicitly provides real hardware photos for side-by-side comparison).
 
@@ -27,7 +27,7 @@ Always reply in the language of the user's request (in Persian, use natural pros
 
 **Mandatory Preamble Order (`<Topic_Name>.tex`):**
 1. `\documentclass[10pt,a4paper]{article}`, `geometry` (use `bottom=2.1cm` or `footskip=20pt` for `\enablePageBorder`), `amsmath`, `amssymb`
-2. `\input{styles}` (owns `tikz`, `tikz-3dplot`, `pgfplots`, `multicol`, `array`, `booktabs`, `tabularx`, `colortbl`, `eso-pic`, `fancyhdr`, `lastpage`, `tcolorbox`)
+2. `\input{styles}` (owns `tikz`, `tikz-3dplot`, `pgfplots`, `multicol`, `array`, `booktabs`, `tabularx`, `colortbl`, `eso-pic`, `fancyhdr`, `lastpage`, `hyperref`, `bookmark`, `tcolorbox`)
 3. `\input{icons}`
 4. `xepersian` (only when Persian text is present) as the **absolute last package**
 5. Fonts (`\settextfont`, `\setpersiansansfont`, `\setlatintextfont`, `\setsansfont`, `\setmonofont`), optional `\useBookletTheme{...}`, `\setBookletHeaderFooter{Course}{Session}{Instructor}`, then `\enablePageBorder`
@@ -47,6 +47,7 @@ Always reply in the language of the user's request (in Persian, use natural pros
 | `[MODE: QUIZ]` | Add-on flag | — | Combine with any mode to also emit `<Topic_Name>/out/flashcards.csv` (UTF-8 BOM, `Front,Back,Tags` for Anki) |
 | 3D / Gears / Bearings | — | `rules/3d-tikz.md` | `iso view`, Painter's Z-order, `\drawGearThreeD`, involute macros, external dimensioning |
 | Circuits / Plots / Mind Maps | — | `rules/circuits.md` | `state on`/`off`, node capsules, `imp arrow`, `wire jump`, `pgfplots` `data/*.dat`, `eng mindmap` |
+| Cover / PDF Bookmarks / LOF | — | `rules/publishing.md` | `\makeBookletCover`, `\setBookletMeta`, `\makeBookletTOC`/`LOF`, `nomenclature`, `\setSectionTab` |
 
 ---
 

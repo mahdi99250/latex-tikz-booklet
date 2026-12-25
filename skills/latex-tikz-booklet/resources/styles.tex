@@ -22,6 +22,14 @@
 \@ifclassloaded{standalone}{}{\usepackage{lastpage}}
 \makeatother
 \usepackage[most]{tcolorbox}
+% CRITICAL: hyperref + bookmark MUST load before xepersian (xepersian loads last in .tex)
+\makeatletter
+\@ifclassloaded{standalone}{}{%
+  \usepackage[unicode=true, pdfborder={0 0 0}, colorlinks=true,
+              linkcolor=primaryBlue, urlcolor=accentTeal, citecolor=primaryBlue]{hyperref}%
+  \usepackage{bookmark}%
+}
+\makeatother
 \usetikzlibrary{
   positioning, shapes.geometric, shapes.misc, shapes.callouts, arrows.meta, calc,
   decorations.pathmorphing, decorations.markings, angles, quotes, matrix,
@@ -605,16 +613,22 @@
 % ============================================================================
 % --- 11.1 Understated engineering page frame on every PDF page ---------------
 % Call \enablePageBorder once in the preamble (after xepersian/fonts is fine).
+\makeatletter
+\newif\if@bookletCoverPage
+\@bookletCoverPagefalse
 \newcommand{\enablePageBorder}{%
   \AddToShipoutPictureBG{%
-    \begin{tikzpicture}[remember picture, overlay]
-      \draw[draw=zoneBorder, line width=0.6pt, rounded corners=4pt]
-        ([shift={(0.7cm,0.7cm)}]current page.south west) rectangle ([shift={(-0.7cm,-0.7cm)}]current page.north east);
-      \draw[draw=primaryBlue!45, line width=0.6pt, rounded corners=3pt]
-        ([shift={(0.85cm,0.85cm)}]current page.south west) rectangle ([shift={(-0.85cm,-0.85cm)}]current page.north east);
-    \end{tikzpicture}%
+    \if@bookletCoverPage\else
+      \begin{tikzpicture}[remember picture, overlay]
+        \draw[draw=zoneBorder, line width=0.6pt, rounded corners=4pt]
+          ([shift={(0.7cm,0.7cm)}]current page.south west) rectangle ([shift={(-0.7cm,-0.7cm)}]current page.north east);
+        \draw[draw=primaryBlue!45, line width=0.6pt, rounded corners=3pt]
+          ([shift={(0.85cm,0.85cm)}]current page.south west) rectangle ([shift={(-0.85cm,-0.85cm)}]current page.north east);
+      \end{tikzpicture}%
+    \fi
   }%
 }
+\makeatother
 % --- 11.2 Mixed Persian/English table helpers --------------------------------
 % \entcell{Transmitted Load} keeps Latin words, parentheses, slashes and units
 % in LTR order inside RTL Persian cells (no inversion / collision).
@@ -824,4 +838,125 @@
 }{%
   \end{tcolorbox}\par\smallskip
 }
+
+% ============================================================================
+% 13. PUBLISHING SUITE: VECTOR COVER, PDF META, LISTS & THUMB INDEX (v3.3.3)
+% ============================================================================
+% --- 13.1 PDF Metadata Helper -----------------------------------------------
+\newcommand{\setBookletMeta}[3]{%
+  \ifdefined\hypersetup
+    \hypersetup{pdftitle={#1}, pdfauthor={#2}, pdfsubject={#3}}%
+  \fi
+}
+
+% --- 13.2 Automated Theme-Aware Vector Cover --------------------------------
+% \makeBookletCover{Course Title}{Session / Subtitle}{Instructor}{Mode Badge}{Stats Line}
+\makeatletter
+\newcommand{\makeBookletCover}[5]{%
+  \global\@bookletCoverPagetrue
+  \begin{titlepage}%
+    \thispagestyle{empty}%
+    \ifdefined\latin\begin{latin}\fi
+    \begin{tikzpicture}[remember picture, overlay]
+      % Soft theme-tinted page wash + subtle 1cm engineering grid
+      \fill[lightBlue!45] (current page.south west) rectangle (current page.north east);
+      \draw[step=1.0cm, draw=primaryBlue, opacity=0.06, line width=0.4pt]
+        (current page.south west) grid (current page.north east);
+      % Vertical RTL-natural accent spine on right edge
+      \fill[primaryBlue]
+        ([xshift=-0.65cm]current page.south east) rectangle (current page.north east);
+      \fill[softBlue]
+        ([xshift=-0.82cm]current page.south east) rectangle ([xshift=-0.65cm]current page.north east);
+      % Optional plugin/project logo near top center
+      \IfFileExists{assets/logo.png}{%
+        \node[anchor=north] at ([yshift=-2.3cm]current page.north)
+          {\includegraphics[width=2.6cm]{assets/logo.png}};
+      }{%
+        \IfFileExists{../assets/logo.png}{%
+          \node[anchor=north] at ([yshift=-2.3cm]current page.north)
+            {\includegraphics[width=2.6cm]{../assets/logo.png}};
+        }{}%
+      }%
+      % Centered vector title card
+      \node[draw=primaryBlue, fill=cardBg, line width=1.2pt, rounded corners=8pt,
+            drop shadow, inner sep=18pt, text width=13.8cm, align=center] (CoverCard)
+            at ([yshift=0.3cm]current page.center) {%
+        \tikz\node[fill=primaryBlue, text=cardBg, rounded corners=3pt,
+                   inner xsep=10pt, inner ysep=3.5pt, font=\footnotesize\bfseries\sffamily]
+                   {\ifdefined\rl\rl{#4}\else#4\fi};\\[14pt]
+        {\LARGE\bfseries\cardtitlefamily\color{darkSlate}%
+         \ifdefined\rl\rl{#1}\else#1\fi\par}\vspace{8pt}%
+        {\large\cardtitlefamily\color{primaryBlue}%
+         \ifdefined\rl\rl{#2}\else#2\fi\par}\vspace{12pt}%
+        \tikz\draw[zoneBorder, line width=0.8pt] (0,0) -- (11.5cm,0);\\[10pt]
+        {\normalsize\cardtitlefamily\color{mechGray}%
+         \ifdefined\rl\rl{#3}\else#3\fi\par}%
+      };
+      % Bottom metadata strip
+      \node[draw=zoneBorder, fill=lightSlate, line width=0.6pt, rounded corners=4pt,
+            inner xsep=14pt, inner ysep=7pt, font=\footnotesize\cardtitlefamily, text=darkSlate]
+            at ([yshift=2.2cm]current page.south) {\ifdefined\rl\rl{#5}\else#5\fi};
+    \end{tikzpicture}%
+    \ifdefined\latin\end{latin}\fi
+  \end{titlepage}%
+  \global\@bookletCoverPagefalse
+  \clearpage
+}
+\makeatother
+
+% --- 13.3 Front-Matter Lists & RTL Nomenclature Table -----------------------
+\newcommand{\makeBookletTOC}{%
+  \par\vspace{4pt}%
+  {\tableofcontents}%
+  \par\vspace{8pt}%
+}
+\newcommand{\makeBookletLOF}{%
+  \par\vspace{4pt}%
+  {\listoffigures}%
+  \par\vspace{8pt}%
+}
+\newenvironment{nomenclature}{%
+  \par\smallskip\noindent
+  \tabularx{\linewidth}{|c|X|c|}%
+  \hline
+  \tablehead
+  \textbf{\cardtitlefamily \ifdefined\rl نماد\else Symbol\fi} &
+  \textbf{\cardtitlefamily \ifdefined\rl شرح کمیت\else Description\fi} &
+  \textbf{\cardtitlefamily \ifdefined\rl واحد \lr{SI}\else SI Unit\fi} \\
+  \hline
+}{%
+  \endtabularx\par\smallskip
+}
+
+% --- 13.4 Decorative Edge Thumb Index (\setSectionTab{num}{short label}) ------
+\makeatletter
+\newif\if@secTabEnabled
+\@secTabEnabledfalse
+\newif\if@secTabHookAdded
+\@secTabHookAddedfalse
+\gdef\@secTabNum{1}
+\gdef\@secTabLabel{}
+\newcommand{\setSectionTab}[2]{%
+  \gdef\@secTabNum{#1}%
+  \gdef\@secTabLabel{#2}%
+  \global\@secTabEnabledtrue
+  \if@secTabHookAdded\else
+    \global\@secTabHookAddedtrue
+    \AddToShipoutPictureBG{%
+      \if@bookletCoverPage\else
+        \if@secTabEnabled
+          \begin{tikzpicture}[remember picture, overlay]
+            \pgfmathsetmacro{\tabY}{min(24.5, 2.5 + (\@secTabNum - 1)*2.2)}%
+            \node[draw=primaryBlue!85, fill=primaryBlue, text=cardBg,
+                  rounded corners=3pt, minimum width=0.52cm, minimum height=1.65cm,
+                  inner sep=2pt, align=center]
+              at ([xshift=0.36cm, yshift=-\tabY cm]current page.north west)
+              {\rotatebox{90}{\tiny\bfseries\cardtitlefamily\ifdefined\rl\rl{\@secTabLabel}\else\@secTabLabel\fi}};
+          \end{tikzpicture}%
+        \fi
+      \fi
+    }%
+  \fi
+}
+\makeatother
 \endinput

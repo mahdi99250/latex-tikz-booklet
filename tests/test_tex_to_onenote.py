@@ -110,6 +110,27 @@ class TestTexToOneNoteConverter(unittest.TestCase):
         self.assertEqual(len(conv.renderer.items), 1)
         self.assertEqual(conv.renderer.items[0][0], "diagram_card")
 
+    def test_v333_verbatim_href_footnote_ref_and_nomenclature(self) -> None:
+        body = (
+            "\\makeBookletCover{Course}{Sub}{Inst}{MODE}{Stats}\n"
+            "\\makeBookletTOC\n\\makeBookletLOF\n"
+            "\\setSectionTab{1}{فصل ۱}\n"
+            "مطابق شکل~\\ref{fig:1} و لینک \\href{https://example.com}{مستندات} ببینید\\footnote{توضیح پاورقی}.\n"
+            "\\begin{nomenclature}\n"
+            "$R_i$ & امپدانس ورودی & \\entcell{k\\Omega} \\\\\n"
+            "\\end{nomenclature}\n"
+            "\\begin{verbatim}\nx_1 = $a + b$\n\\end{verbatim}\n"
+        )
+        conv = self._make_converter(body, preamble="\\setBookletMeta{T}{A}{S}\n")
+        html_out = conv.build_html()
+        self.assertIn("[fig:1]", html_out)
+        self.assertIn('href="https://example.com"', html_out)
+        self.assertIn("[پاورقی: توضیح پاورقی]", html_out)
+        self.assertIn("<pre dir=\"ltr\"", html_out)
+        self.assertIn("x_1 = $a + b$", html_out)
+        self.assertNotIn("makeBookletCover", html_out)
+        self.assertNotIn("فصل ۱", html_out)
+
     def test_complex_and_display_math_queued(self) -> None:
         conv = self._make_converter(
             "رابطه $G(s) = \\frac{K}{\\tau s + 1}$ است.\n\\[ \\sigma_H = C_p \\sqrt{W_t} \\]\n"
