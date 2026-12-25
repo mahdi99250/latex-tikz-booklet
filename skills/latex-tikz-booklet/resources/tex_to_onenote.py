@@ -662,7 +662,7 @@ class OneNoteConverter:
                             out.append("<br />")
                         i = pos
                         continue
-                    if cmd in ("vspace", "hspace", "setlength", "fontsize", "linespread", "renewcommand", "providecommand"):
+                    if cmd in ("vspace", "hspace", "setlength", "fontsize", "linespread", "renewcommand", "providecommand", "useBookletTheme"):
                         pos = skip_ws(src, pos)
                         if pos < n and src[pos] == "{":
                             _, pos = read_balanced(src, pos)

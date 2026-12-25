@@ -135,7 +135,13 @@ Still to add when a note needs them (same category sections): tf block, differen
 - **Cards:** wrap full-width diagrams in `diagramcard` (Persian titles) or `endiagramcard` (English titles), grid items in `subcard` (Persian titles) or `ensubcard` (English titles), and equations and notes in `engnote`.
 - **Infographic & Mind Map Styles (`styles.tex` v3.0):** `eng mindmap`, `branch blue|teal|amber|red|purple|indigo`, `info step`, `info badge num`, `kpi card`, `comparison col`, `flow arrow`, and `callout note`.
 - **Pedagogical Boxes & Example Helpers (`styles.tex` v2.8):** `visualbox` (*«این شکل / نمودار چی می‌گه؟»*), `insightbox` (*«نکتهٔ پنهان / ظرافت مهندسی»*), `trapbox` (*«تلهٔ مرگبار امتحانی / خطای رایج»*), `erratabox` (*«تذکر اصلاحی روی جزوه / منبع»*), `resultbox` (*«باکس نتایج نهایی»*), `examplecard`, and `givenfindgrid` (`\tcblower`-separated *Given*/*Find* side-by-side layout), plus `pgfplots` (`compat=1.18`) and `multicol` for 2-column cheatsheets.
-- Never hard-code colors in `main.tex`, `diagrams/*.tex` or `icons.tex`; add a semantic name to `styles.tex` instead.
+- **Selectable Modern 6-Stop Palettes & Theme Switcher (`\useBookletTheme{...}`):** `styles.tex` defines 4 curated 6-stop color palettes (`1`=deepest title text, `2`=dark accent/frame, `3`=primary brand/header bar, `4`=vivid highlight, `5`=soft border, `6`=light card tint):
+  - **Void Purple** (`voidPurple1`..`voidPurple6`): Robotics, ROS 2, Middleware & Advanced Theory (`\useBookletTheme{void}`)
+  - **Arctic Ice** (`arcticIce1`..`arcticIce6`): Control Systems, Fluid/Thermal & Standard Engineering (`\useBookletTheme{arctic}`)
+  - **Sunset Coral** (`sunsetCoral1`..`sunsetCoral6`): Power Electronics, Warnings, Thermal Stress & Highlights (`\useBookletTheme{coral}`)
+  - **Chrome Storm** (`chromeStorm1`..`chromeStorm6`): Mechanical Design, Gears, Bearings & Industrial CAD (`\useBookletTheme{chrome}`)
+  - **Theme Selection & Contrast Rules:** Call `\useBookletTheme{...}` in the preamble when the user requests a theme, or pick the most fitting palette for the subject (leaving it unset keeps the default palette). Always use stops `1–3` for text, strokes, and dark headers, and stops `5–6` for card/zone backgrounds — **never** place white text on stops `5–6` or dark text on stops `1–2`.
+- Never hard-code colors in `<Topic_Name>.tex`, `diagrams/*.tex` or `icons/*.tex`; add a semantic name to `styles.tex` instead.
 
 ---
 

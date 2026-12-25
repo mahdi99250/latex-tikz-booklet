@@ -85,6 +85,81 @@
 \definecolor{softIron}{HTML}{6B7280}
 \definecolor{lightIron}{HTML}{F3F4F6}
 
+% --- 1.1 Curated 6-Stop Modern Themes (1=deepest text, 3=brand, 6=light bg) ---
+% Void Purple: Robotics, ROS 2, Middleware & Advanced Theory
+\definecolor{voidPurple1}{HTML}{160D24}
+\definecolor{voidPurple2}{HTML}{30164D}
+\definecolor{voidPurple3}{HTML}{54258A}
+\definecolor{voidPurple4}{HTML}{8246C6}
+\definecolor{voidPurple5}{HTML}{B88BE8}
+\definecolor{voidPurple6}{HTML}{EBDDFA}
+% Arctic Ice: Control Systems, Fluid/Thermal & Standard Engineering
+\definecolor{arcticIce1}{HTML}{0B2A3D}
+\definecolor{arcticIce2}{HTML}{104E6F}
+\definecolor{arcticIce3}{HTML}{1E7EA0}
+\definecolor{arcticIce4}{HTML}{4DB6D6}
+\definecolor{arcticIce5}{HTML}{A9E4F7}
+\definecolor{arcticIce6}{HTML}{E6F8FF}
+% Sunset Coral: Power Electronics, Warnings, Thermal Stress & Highlights
+\definecolor{sunsetCoral1}{HTML}{351016}
+\definecolor{sunsetCoral2}{HTML}{A52E36}
+\definecolor{sunsetCoral3}{HTML}{E25454}
+\definecolor{sunsetCoral4}{HTML}{FF806A}
+\definecolor{sunsetCoral5}{HTML}{FFB29D}
+\definecolor{sunsetCoral6}{HTML}{FFE5DE}
+% Chrome Storm: Mechanical Design, Gears, Bearings & Industrial CAD
+\definecolor{chromeStorm1}{HTML}{101316}
+\definecolor{chromeStorm2}{HTML}{282D32}
+\definecolor{chromeStorm3}{HTML}{505961}
+\definecolor{chromeStorm4}{HTML}{858F99}
+\definecolor{chromeStorm5}{HTML}{C1CAD2}
+\definecolor{chromeStorm6}{HTML}{F1F4F6}
+
+% Theme switcher: remaps active UI colors without touching semantic icon colors
+% Usage: \useBookletTheme{arctic|void|coral|chrome|default}
+\newcommand{\useBookletTheme}[1]{%
+  \ifstrequal{#1}{arctic}{%
+    \colorlet{primaryBlue}{arcticIce3}%
+    \colorlet{softBlue}{arcticIce4}%
+    \colorlet{lightBlue}{arcticIce6}%
+    \colorlet{darkSlate}{arcticIce1}%
+    \colorlet{zoneBorder}{arcticIce5}%
+    \colorlet{lightSlate}{arcticIce6}%
+  }{%
+  \ifstrequal{#1}{void}{%
+    \colorlet{primaryBlue}{voidPurple3}%
+    \colorlet{softBlue}{voidPurple4}%
+    \colorlet{lightBlue}{voidPurple6}%
+    \colorlet{darkSlate}{voidPurple1}%
+    \colorlet{zoneBorder}{voidPurple5}%
+    \colorlet{lightSlate}{voidPurple6}%
+  }{%
+  \ifstrequal{#1}{coral}{%
+    \colorlet{primaryBlue}{sunsetCoral3}%
+    \colorlet{softBlue}{sunsetCoral4}%
+    \colorlet{lightBlue}{sunsetCoral6}%
+    \colorlet{darkSlate}{sunsetCoral1}%
+    \colorlet{zoneBorder}{sunsetCoral5}%
+    \colorlet{lightSlate}{sunsetCoral6}%
+  }{%
+  \ifstrequal{#1}{chrome}{%
+    \colorlet{primaryBlue}{chromeStorm3}%
+    \colorlet{softBlue}{chromeStorm4}%
+    \colorlet{lightBlue}{chromeStorm6}%
+    \colorlet{darkSlate}{chromeStorm1}%
+    \colorlet{zoneBorder}{chromeStorm5}%
+    \colorlet{lightSlate}{chromeStorm6}%
+  }{%
+  \ifstrequal{#1}{default}{%
+    \definecolor{primaryBlue}{HTML}{1D4ED8}%
+    \definecolor{softBlue}{HTML}{3B82F6}%
+    \definecolor{lightBlue}{HTML}{EFF6FF}%
+    \definecolor{darkSlate}{HTML}{1E293B}%
+    \definecolor{zoneBorder}{HTML}{94A3B8}%
+    \definecolor{lightSlate}{HTML}{F8FAFC}%
+  }{}}}}}%
+}
+
 % ============================================================================
 % 2. CONNECTORS, WIRES, MECHANICS
 % ============================================================================

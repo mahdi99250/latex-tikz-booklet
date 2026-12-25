@@ -1,0 +1,90 @@
+% !TEX program = xelatex
+% Build from repo root:  ./skills/latex-tikz-booklet/resources/build.sh xelatex tests/test-palettes.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=1.6cm,bottom=2.0cm,left=1.5cm,right=1.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\input{styles}
+\input{icons}
+\usepackage{xepersian}
+
+\settextfont{Vazirmatn}
+\setpersiansansfont{Vazirmatn}
+\setlatintextfont[Scale=MatchLowercase]{Calibri}
+\setsansfont[Scale=MatchLowercase]{Calibri}
+\setmonofont[Scale=MatchLowercase]{Consolas}
+\enablePageBorder
+
+\begin{document}
+\renewcommand{\normalsize}{\fontsize{11.5}{16}\selectfont}\normalsize
+
+\begin{center}
+  {\Large\bfseries\cardtitlefamily آزمون پالت‌های رنگی مدرن و ماکروی \lr{\texttt{\textbackslash useBookletTheme}}}
+\end{center}
+\vspace{4pt}
+
+\section{پالت‌های ۶پله‌ای مدرن (\lr{6-Stop Modern Palettes})}
+
+\begin{latin}\centering
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \foreach \row/\pname/\prefix in {
+    0/{Void Purple (void)}/voidPurple,
+    1/{Arctic Ice (arctic)}/arcticIce,
+    2/{Sunset Coral (coral)}/sunsetCoral,
+    3/{Chrome Storm (chrome)}/chromeStorm%
+  } {
+    \pgfmathsetmacro{\yy}{-\row*1.45}
+    \node[anchor=west, font=\small\bfseries\sffamily, text=\prefix1] at (0, \yy+0.55) {\pname};
+    \foreach \s in {1,...,6} {
+      \pgfmathsetmacro{\xx}{(\s-1)*2.55}
+      \ifnum\s<4
+        \def\tcol{white}
+      \else
+        \def\tcol{\prefix1}
+      \fi
+      \filldraw[draw=\prefix2, fill=\prefix\s, rounded corners=3pt, line width=0.6pt]
+        (\xx, \yy-0.25) rectangle (\xx+2.35, \yy+0.32);
+      \node[font=\scriptsize\ttfamily, text=\tcol] at (\xx+1.175, \yy+0.035) {\prefix\s};
+    }
+  }
+\end{tikzpicture}
+\end{latin}
+
+\section{نمونه کارت و باکس نکته با \lr{\texttt{\textbackslash useBookletTheme\{void\}}}}
+\useBookletTheme{void}
+
+\begin{endiagramcard}{Void Purple Theme: ROS 2 Control Loop (\textbackslash useBookletTheme\{void\})}
+\begin{latin}\centering
+\begin{tikzpicture}
+  \pic (N1) at (0,0) {ros2 node={Planner Node}};
+  \pic (N2) [right=3.0cm of N1-box.center, anchor=center] {pid block={Controller}};
+  \pic (N3) [right=3.0cm of N2-box.center, anchor=center] {robotic arm={Manipulator}};
+  \draw[solid link] (N1-box.east) -- (N2-in) node[midway, above, sig label] {cmd};
+  \draw[solid link] (N2-out) -- (N3-base) node[midway, above, sig label] {$\tau$};
+\end{tikzpicture}
+\end{latin}
+\end{endiagramcard}
+
+\begin{engnote}
+در تم \lr{\textbf{Void Purple}}، کادرها و رنگ‌های فعال رابط کاربری (\lr{\texttt{primaryBlue}}، \lr{\texttt{zoneBorder}}، \lr{\texttt{lightBlue}}) با کنتراست خوانا به طیف بنفش نگاشت می‌شوند: $\tau = J^T F$.
+\end{engnote}
+
+\section{نمونه کارت و باکس نکته با \lr{\texttt{\textbackslash useBookletTheme\{arctic\}}}}
+\useBookletTheme{arctic}
+
+\begin{endiagramcard}{Arctic Ice Theme: Feedback Control Loop (\textbackslash useBookletTheme\{arctic\})}
+\begin{latin}\centering
+\begin{tikzpicture}
+  \pic (S1) at (0,0) {sum junction={Error}};
+  \pic (P1) [right=2.6cm of S1-box.center, anchor=center] {pid block={PID}};
+  \pic (G1) [right=2.8cm of P1-box.center, anchor=center] {plant block={Thermal Plant}};
+  \draw[solid link] (S1-out) -- (P1-in);
+  \draw[solid link] (P1-out) -- (G1-in);
+\end{tikzpicture}
+\end{latin}
+\end{endiagramcard}
+
+\begin{engnote}
+در تم \lr{\textbf{Arctic Ice}}، همان ساختار کارت‌ها و دیاگرام‌ها با طیف آبی یخی مهندسی کنترل و سیالات رندر می‌شود: $G(s) = \frac{K}{\tau s + 1}$.
+\end{engnote}
+
+\end{document}
