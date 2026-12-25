@@ -1,6 +1,10 @@
-# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.3.1)
+# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.3.2)
 
-An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.3.1) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.3.2) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+
+## What's New in v3.3.2
+- **Low-Token Modular Rules (`AGENT_RULES.md` + `rules/*.md` + `CHANGELOG.md`):** Extracted full release history into `CHANGELOG.md` and split heavy mode/domain specs into on-demand `skills/latex-tikz-booklet/resources/rules/` (`mode-faithful.md`, `mode-selfstudy.md`, `mode-konkur.md`, `3d-tikz.md`, `circuits.md`), shrinking core `AGENT_RULES.md` from ~55.8 KB to ≤ 15 KB.
+- **Repo Hygiene, Linter & CI (`tools/lint_plugin.py`, `.github/workflows/ci.yml`):** Renamed `examples/Test_v3_Infographic_Mindmap/` to `examples/infographic_mindmap_demo/`, updated stale test comments, losslessly compressed `assets/logo.png` (~89.5 KB), and added zero-dependency `lint_plugin.py` + GitHub Actions CI.
 
 ## What's New in v3.3.1
 - **Mode-Scoped Fidelity Rule (`AGENT_RULES.md` Sections 1.2, 10, 12 + `latex-tikz-builder.md` + `SKILL.md`):** Restricted strict zero-omission/zero-addition fidelity solely to `mode=faithful` (single default) with an explicit precedence clause so it never overrides `mode=selfstudy` or `mode=konkur`; added mandatory attribution tags (`[نکته تستی تکمیلی]`, `[دام طراح]`, `[میانبر حل سریع]`) and no-unverified-math guardrails for `mode=konkur`; harmonized legacy `[MODE: DEEP]`/`[MODE: CHEATSHEET]`/`[MODE: QUIZ]` aliases.
@@ -75,10 +79,10 @@ An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`lat
 
 ## Components
 - `agents/latex-tikz-builder.md` — Dedicated subagent referencing `AGENT_RULES.md` and `icons_index.md`.
-- `skills/latex-tikz-booklet/SKILL.md` — Skill entry point and workflow guardrails (v3.3.1).
-- `skills/latex-tikz-booklet/resources/` — Verified v3.3.1 shared core (`AGENT_RULES.md`, `icons_index.md`, `styles.tex`, `icons.tex`, `icons/*.tex` [99 icons], `build.sh`, `build_catalog.py`, `tex_to_onenote.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`).
-- `tests/` & `examples/` — Standalone TeX/Python verification suites (`tests/test_tex_to_onenote.py`, `tests/test-*.tex`) and example booklets (`examples/Test_v3_Infographic_Mindmap/`).
-- `assets/logo.png` & `plugin.json` — Plugin manifest (v3.3.1) and logo.
+- `skills/latex-tikz-booklet/SKILL.md` — Skill entry point and workflow guardrails (v3.3.2).
+- `skills/latex-tikz-booklet/resources/` — Verified v3.3.2 shared core (`AGENT_RULES.md`, `rules/*.md`, `icons_index.md`, `styles.tex`, `icons.tex`, `icons/*.tex` [99 icons], `build.sh`, `build_catalog.py`, `tex_to_onenote.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`).
+- `tests/`, `examples/`, `tools/`, `.github/workflows/ci.yml` — Verification suites (`tests/test_tex_to_onenote.py`, `tests/test-*.tex`), `examples/infographic_mindmap_demo/`, and zero-dependency linter/CI.
+- `assets/logo.png` & `plugin.json` — Plugin manifest (v3.3.2) and logo.
 
 ## Installation
 

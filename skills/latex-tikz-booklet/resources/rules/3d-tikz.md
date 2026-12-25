@@ -1,0 +1,21 @@
+# Domain Rules: 3D TikZ, Involute Gears, Dimensioning & Mechanical Assemblies
+
+Load this file when building mechanical, gearbox, bearing, or 3D/isometric TikZ diagrams.
+
+## 1. Mathematical Involute & Orthographic Drafting
+- **Mathematical Involute Rule (mandatory):** NEVER approximate external spur or helical gear teeth with piecewise straight lines or hand-guessed Bezier curves that kink at the pitch circle. Always use `\drawInvoluteTooth` or `\drawInvoluteSector` from `styles.tex` ($r_b = r_p \cos\phi$ with smooth root fillets). Racks are straight-flanked by definition; internal ring teeth or `gear`/`gear pair` schematic icons may use simplified trapezoids at icon scale.
+- **External Orthographic Dimensioning Rule:** NEVER cram linear dimensions (`Cone distance`, `Face width`, `Pitch diameters`, $p_x, p_t, p_n$) inside angular sectors, pitch cones, or hatched cross-sections. Reserve interiors strictly for angle arcs ($\gamma, \Gamma, \phi, \psi$), and project ALL linear dimensions **outside** the part silhouette using `ext line` + `dim line` + `val label` (`fill=cardBg, inner sep=1.5pt`).
+- **Staggered Angle-Arc Radii & True Section Bores:** Assign strictly different arc radii ($\Delta r \ge 0.45\text{cm}$) when multiple angles share a vertex. Never draw a solid unhatched rectangle across a shaft centerline for a hub or bearing; draw two separate hatched cross-section walls (`hatch steel` / `hatch hub`) above and below a clear white central bore (or draw a stepped shaft passing through). Use `cut line`, `break edge`, and `virtual tooth` where appropriate.
+- **Complete Gearbox & Shaft Assembly:** Combine `stepped shaft`, `parallel key`, `woodruff key`, `retaining ring`, bearings (`ball bearing`, `tapered roller bearing`), gears (`spur gear side` / `helical gear rh`), `hatch housing`, `oil seal`, and numbered `bom balloon` callouts inside `diagrams/*.tex` (see `diagrams/gearbox_assembly.tex` and `diagrams/planetary_gearbox_3d.tex`).
+
+## 2. 3D & Isometric Illustration Rules
+- **Tool Selection:** Use `iso view` (2.5D extrusion) for 3D mechanical parts (gears, stepped shafts, cutaway bearings, planetary sets) and `tikz-3dplot` (`\tdplotsetmaincoords{theta}{phi}`) for 3D DH kinematic frames, joints, and rotated assemblies.
+- **Solid Opaque 3D Body & Back-Face Culling (No Wireframe 3D):** NEVER render 3D gears, frustums, or mechanical bodies as transparent wireframes or hollow tooth boxes (`fill opacity < 1` is strictly forbidden on solid bodies). Construct 3D gears in 3 solid opaque layers (Painter's Algorithm):
+  1. Solid opaque core body (`iso steel` / `iso curved blue/teal`, `fill opacity=1`) between bore and root circle.
+  2. Front-half teeth only ($\theta \in [-90^\circ, +90^\circ]$ relative to viewer) as opaque shaded 3D wedges/prisms.
+  3. Front rim, recessed web, hub, and cylindrical shaft (`\drawIsoCylinder`).
+- **3D Involute Extrusion & Painter's Z-Order:** Invoke `\drawInvoluteTooth` / `\drawInvoluteSector` inside `\begin{scope}[canvas is xy plane at z=...]`. Always draw and fill back faces, `hidden edge` bores, and extruded flanks *before* the `z=0` front face.
+- **TeX Memory & Compile Budget:** Cap 3D gear tooth count at $N \le 20$ and `samples=12` in 3D plots to prevent `TeX capacity exceeded` in `xelatex` (use $\ge 8$ axial slices for 3D helical teeth).
+- **3D Involute Spur Gear (`\drawGearThreeD{m}{N}{phi}{b}` / `spur gear 3d`):** Never hand-build a 3D spur gear. The macro enforces $r_{\text{shaft}} < r_{\text{bore}} < r_{\text{hub}} < r_{\text{web}} < r_f < r_b < r_p < r_a$ (no rim circle larger than $r_f$ over the front face) and strict back-to-front Painter's order: (1) back hub/shaft stub, (2) back gear disk at `z=b`, (3) root cylinder `r_f`, (4) extruded visible upper-right teeth ($\theta \in [-47^\circ, 133^\circ]$ sorted by screen depth peaking at $43^\circ$), (5) complete front involute face at `z=0`, (6) recessed web, front hub, bore + keyway, front stub shaft.
+- **Force & Rotation Arrows on 3D Gears:** Place `W`, `W_t`, `W_r`, `W_a` at the pitch point on an un-extruded lower-right arc ($\approx -65^\circ$), outside $r_a$, using `force arrow` + `val label`; draw `\omega` `rot arc 3d` outside $r_a$ with a white-halo `val label`.
+- **Bilingual Safety:** Wrap all 3D `tikzpicture` blocks (and `\tdplotsetmaincoords`) inside `\begin{latin} ... \end{latin}`.

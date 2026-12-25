@@ -1,7 +1,7 @@
 ---
 name: latex-tikz-booklet
 description: >-
-  Bilingual Engineering Notes Agent (v3.3.1): builds Persian/English XeLaTeX
+  Bilingual Engineering Notes Agent (v3.3.2): builds Persian/English XeLaTeX
   lecture notes in content-named topic folders across 3 modes (faithful
   default, selfstudy, konkur) with 10pt Vazir/Calibri/Consolas typography,
   pure-TikZ 2D/3D vector diagrams, electronics circuit coding, KPI strips, infographics & mind
@@ -14,7 +14,7 @@ description: >-
   isolation, and automated compile + PNG visual QA loops.
 ---
 
-# LaTeX & TikZ Booklet Architect (v3.3.1)
+# LaTeX & TikZ Booklet Architect (v3.3.2)
 
 Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and composite circuit/control/mechatronics/network diagrams to the bundled `latex-tikz-builder` subagent.
 
@@ -26,7 +26,7 @@ Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and co
 
 ## Bundled Shared Core (`./resources/`)
 The shared core stays inside `./resources/` (referenced via `\input{styles}` and `\input{icons}` through `build.sh` `TEXINPUTS`):
-- `AGENT_RULES.md` (single source of truth: v3.3 rules, 3-mode architecture `faithful`/`selfstudy`/`konkur`, `10pt` Vazir/Calibri/Consolas typography, topic-named folder architecture, electronics coding, infographic & mind map rules, Git rollback protocol, solid-opaque 3D rules, external dimensioning, PNG rejection checklist, `pgfplots`, automated `tex_to_onenote.py` HTML export, gearbox assembly composition, RTL tables, BiDi/outer-sep rules, and changelog)
+- `AGENT_RULES.md` (lean core rules: v3.3.2 architecture, `10pt` typography, `xepersian` & RTL tables, mode/domain router, and QA loop; read alongside only the needed `rules/*.md` file(s): `mode-faithful.md`, `mode-selfstudy.md`, `mode-konkur.md`, `3d-tikz.md`, `circuits.md`)
 - `icons_index.md` (auto-generated lightweight lookup table of category, `pic` name, and named anchor coordinates — read this first before looking up or editing `icons/*.tex`)
 - `styles.tex` (packages including `tikz-3dplot`, `pgfplots` `compat=1.18`, `multicol`, `array`, `booktabs`, `tabularx`, `colortbl`, `eso-pic`, `fancyhdr`, `lastpage`, TikZ libraries, 13 semantic + material palettes including `castIron`, 4 selectable 6-stop themes via `\useBookletTheme{arctic|void|coral|chrome}`, electronics schematic coding styles, `\setBookletHeaderFooter`, section hatching, `cut line`/`break edge`/`virtual tooth` & `bom balloon` callouts, connectors, machine design styles, parametric involute gear macros, 3D & isometric extrusion styles + `\drawIsoCylinder` + `\drawGearThreeD`, `\enablePageBorder`, `\entcell`, `\tablehead`, zones, badges, `tcolorbox` cards, pedagogical/Konkoor boxes `erratanote`/`examtrap`/`shortcutbox`/`kpistrip`/`roadmap`, and infographic & mind map engine)
 - `icons.tex` & `icons/*.tex` (master entry point loading 12 modular category files with 99 verified 2D/3D `\pic` icons across shafts, keys, seals, bearings, gears, planetary gearsets, control, sensors, motors, electronics, power, robotics, network, and ROS 2)
@@ -46,7 +46,7 @@ The shared core stays inside `./resources/` (referenced via `\input{styles}` and
 - **Mathematical Involute Rule:** Never approximate involute gear teeth with piecewise straight lines or hand-guessed Bezier curves; always use `\drawInvoluteTooth` or `\drawInvoluteSector` from `styles.tex`.
 - **3D & Isometric Rules:** Use `iso view` + Painter's algorithm with solid opaque 3-layer 3D gear construction (`fill opacity=1` core body + front-half teeth $\theta \in [-90^\circ, +90^\circ]$ only + front face/hub/shaft, never transparent wireframes), `tikz-3dplot` for 3D DH frames, cap 3D gear teeth at $N \le 20$ and `samples=12`, and wrap all 3D blocks in `\begin{latin}...\end{latin}`.
 - **External Dimensioning & Section Clarity:** Project all linear dimensions outside part silhouettes (`ext line` + `dim line` + `val label`), stagger shared-vertex angle-arc radii ($\Delta r \ge 0.45\text{cm}$), and draw separate hatched walls above/below a clear central bore rather than solid unhatched rectangles across centerlines.
-- **Workspace Folders & Mode-Scoped Fidelity (v3.3.1):** never create a shared `LaTeX/` dump folder; each note gets its own content-named folder in the workspace root (outputs inside it), the shared core stays in the plugin, every note has `\tableofcontents` + `\enablePageBorder`, RTL tables use `\entcell`/`\lr{}`, and 3D spur gears use `\drawGearThreeD`. The strict zero-omission, zero-addition fidelity rule applies **ONLY to `mode=faithful`** (default) and **NEVER** overrides `mode=selfstudy` (source content + clearly separated pedagogical additions) or `mode=konkur` (condensing/dropping non-testable filler + adding tagged `[نکته تستی تکمیلی]` / `[دام طراح]` / `[میانبر حل سریع]` exam guidance with verified math and explicit validity conditions using existing `styles.tex` styles).
+- **Workspace Folders & Mode-Scoped Fidelity (v3.3.2):** never create a shared `LaTeX/` dump folder and never copy dev scripts (`tex_to_onenote.py`, `build_catalog.py`) into generated note folders; each note gets its own content-named folder in the workspace root (outputs inside it), the shared core (`styles.tex`, `icons.tex`, `icons/`) stays in the plugin, every note has `\tableofcontents` + `\enablePageBorder`, RTL tables use `\entcell`/`\lr{}`, and 3D spur gears use `\drawGearThreeD`. Load only the relevant `rules/*.md` file(s) for the active task. The strict zero-omission, zero-addition fidelity rule applies **ONLY to `mode=faithful`** (default) and **NEVER** overrides `mode=selfstudy` or `mode=konkur`.
 - **Git Checkpoint Safety:** Before major upgrades, create a baseline commit + `pre-v...` tag and always report the exact `git reset --hard <tag>` rollback command.
 - Always place `\pic` elements with `positioning` using `anchor=center` and `<ref>-box.center`.
 - Always detect installed Persian/Latin fonts via `fc-list :lang=fa family` before configuring `xepersian`, load `xepersian` as the absolute last package, wrap every `tikzpicture` in `\begin{latin}...\end{latin}`, and use `endiagramcard`/`ensubcard` for English card titles.
