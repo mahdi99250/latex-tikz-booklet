@@ -63,9 +63,10 @@ An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`lat
 - **Automated Log + PNG Visual QA Loop:** Runs `./build.sh` (`latexmk` + `pdftoppm -r 100 -png`), inspects logs for errors/`Overfull \hbox`, and visually reviews rendered PNGs via `read_file` up to 5 rounds.
 
 ## Components
-- `agents/latex-tikz-builder.md` — Dedicated subagent implementing `AGENT_RULES.md` v3.2.
+- `agents/latex-tikz-builder.md` — Dedicated subagent referencing `AGENT_RULES.md` and `icons_index.md`.
 - `skills/latex-tikz-booklet/SKILL.md` — Skill entry point and workflow guardrails.
-- `skills/latex-tikz-booklet/resources/` — Verified v3.2 starter templates (`.gitignore`, `AGENT_RULES.md`, `styles.tex`, `icons.tex`, `build.sh`, `build_catalog.py`, `tex_to_onenote.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`, `Test_v3_Infographic_Mindmap/`, `tests/...`).
+- `skills/latex-tikz-booklet/resources/` — Verified v3.2 shared core (`AGENT_RULES.md`, `icons_index.md`, `styles.tex`, `icons.tex`, `icons/*.tex`, `build.sh`, `build_catalog.py`, `tex_to_onenote.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`).
+- `tests/` & `examples/` — Standalone TeX/Python verification suites (`tests/test_tex_to_onenote.py`, `tests/test-*.tex`) and example booklets (`examples/Test_v3_Infographic_Mindmap/`).
 - `plugin.json` — Plugin manifest (v3.2.0).
 
 ## Installation

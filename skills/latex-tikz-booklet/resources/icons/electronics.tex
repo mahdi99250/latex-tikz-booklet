@@ -1,0 +1,84 @@
+% 5. ELECTRONICS AND MICROCONTROLLERS
+% Loaded by ../icons.tex -- do not leave blank lines inside \tikzset{...}.
+\tikzset{
+  opamp/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.55cm, minimum height=1.2cm] (-box) at (0,0) {};
+      \draw[draw=primaryBlue, fill=lightBlue, thick, line join=round]
+        (-0.45,-0.48) -- (-0.45,0.48) -- (0.48,0) -- cycle;
+      \draw[draw=darkSlate, thick] (-0.72,0.22) -- (-0.45,0.22);
+      \draw[draw=darkSlate, thick] (-0.72,-0.22) -- (-0.45,-0.22);
+      \draw[draw=darkSlate, thick] (0.48,0) -- (0.74,0);
+      \node[font=\tiny\bfseries, text=primaryBlue] at (-0.31,0.22) {$+$};
+      \node[font=\tiny\bfseries, text=dangerRed] at (-0.31,-0.22) {$-$};
+      \coordinate (-inp) at (-0.72,0.22);
+      \coordinate (-inn) at (-0.72,-0.22);
+      \coordinate (-out) at (0.74,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  resistor/.pic={
+    \engiconparse{#1}\engiconset{accentAmber}{lightAmber}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.5cm, minimum height=0.95cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, thick] (-0.72,0) -- (-0.42,0);
+      \draw[draw=\engiconstroke, line width=1.1pt, line join=round]
+        (-0.42,0) -- (-0.35,0.16) -- (-0.21,-0.16) -- (-0.07,0.16)
+        -- (0.07,-0.16) -- (0.21,0.16) -- (0.35,-0.16) -- (0.42,0);
+      \draw[draw=darkSlate, thick] (0.42,0) -- (0.72,0);
+      \coordinate (-p1) at (-0.72,0);
+      \coordinate (-p2) at (0.72,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  capacitor/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.35cm, minimum height=0.95cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, thick] (-0.65,0) -- (-0.11,0);
+      \draw[draw=primaryBlue, line width=1.5pt] (-0.11,-0.32) -- (-0.11,0.32);
+      \draw[draw=primaryBlue, line width=1.5pt] (0.11,-0.32) -- (0.11,0.32);
+      \draw[draw=darkSlate, thick] (0.11,0) -- (0.65,0);
+      \coordinate (-p1) at (-0.65,0);
+      \coordinate (-p2) at (0.65,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  mosfet/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.45cm, minimum height=1.25cm] (-box) at (0,0) {};
+      \draw[draw=zoneBorder, fill=lightSlate, line width=0.6pt] (0.04,0) circle (0.48cm);
+      \draw[draw=darkSlate, thick] (-0.68,-0.18) -- (-0.22,-0.18);
+      \draw[draw=primaryBlue, line width=1.3pt] (-0.22,-0.26) -- (-0.22,0.26);
+      \draw[draw=primaryBlue, line width=1.3pt] (-0.10,0.15) -- (-0.10,0.28);
+      \draw[draw=primaryBlue, line width=1.3pt] (-0.10,-0.065) -- (-0.10,0.065);
+      \draw[draw=primaryBlue, line width=1.3pt] (-0.10,-0.28) -- (-0.10,-0.15);
+      \draw[draw=darkSlate, thick] (-0.10,0.21) -- (0.24,0.21) -- (0.24,0.58);
+      \draw[draw=darkSlate, thick] (-0.10,-0.21) -- (0.24,-0.21) -- (0.24,-0.58);
+      \draw[draw=accentTeal, line width=0.9pt, -{Stealth[length=3.5pt, width=3pt]}] (0.24,0) -- (-0.08,0);
+      \draw[draw=darkSlate, thick] (0.24,0) -- (0.24,-0.21);
+      \coordinate (-g) at (-0.68,-0.18);
+      \coordinate (-d) at (0.24,0.58);
+      \coordinate (-s) at (0.24,-0.58);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  mcu/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.6cm, minimum height=1.35cm] (-box) at (0,0) {};
+      \foreach \p in {-0.28,-0.14,0,0.14,0.28} {
+        \draw[draw=mechGray, line width=1.1pt] (\p,0.40) -- (\p,0.56) (\p,-0.40) -- (\p,-0.56);
+        \draw[draw=mechGray, line width=1.1pt] (-0.42,\p) -- (-0.58,\p) (0.42,\p) -- (0.58,\p);
+      }
+      \draw[draw=darkSlate, fill=lightBlue, thick, rounded corners=2pt] (-0.42,-0.40) rectangle (0.42,0.40);
+      \draw[draw=primaryBlue, line width=0.5pt, rounded corners=1.2pt] (-0.35,-0.33) rectangle (0.35,0.33);
+      \fill[accentTeal] (-0.26,0.24) circle (0.045cm);
+      \node[font=\scriptsize\bfseries\sffamily, text=darkSlate] at (0,-0.02) {MCU};
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  }
+}
+\endinput

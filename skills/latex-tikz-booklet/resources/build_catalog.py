@@ -1,15 +1,34 @@
 #!/usr/bin/env python3
-"""Parse icons.tex and auto-generate catalog_grid.tex using ensubcard grids."""
+"""Parse icons.tex (and modular icons/*.tex) to auto-generate catalog_grid.tex and icons_index.md."""
 
 from __future__ import annotations
 
 import argparse
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 CATEGORY_RE = re.compile(r"^\s*%\s*(\d+)\.\s+([A-Z0-9][A-Z0-9 ,&/\-]+?)\s*$")
 PIC_RE = re.compile(r"^\s*([a-zA-Z0-9][a-zA-Z0-9 _-]*?)\s*/\.pic\s*=")
+INPUT_RE = re.compile(r"^\s*\\input\{([^}]+)\}")
+COORD_RE = re.compile(r"\\coordinate\s*\((-[a-zA-Z0-9_]+)\)")
+NODE_ANCHOR_RE = re.compile(r"\\node\[[^\]]*\]\s*\((-[a-zA-Z0-9_]+)\)")
 ACRONYMS = {"DC", "AC", "RF", "MCU", "PID", "ADC", "DAC", "IMU", "L2", "LED", "VPN", "ROS", "2D", "3D"}
+
+
+@dataclass
+class PicSpec:
+    name: str
+    anchors: list[str]
+    source_file: str
+
+
+@dataclass
+class CategorySpec:
+    num: int
+    title: str
+    raw_title: str
+    pics: list[PicSpec]
 
 
 def format_category_title(raw_title: str) -> str:
@@ -26,30 +45,65 @@ def format_category_title(raw_title: str) -> str:
     return " ".join(words).replace("&", r"\&")
 
 
-def parse_icons(icons_path: Path) -> list[tuple[int, str, list[str]]]:
-    """Extract (category_number, category_title, [pic_names]) from icons.tex."""
-    text = icons_path.read_text(encoding="utf-8")
-    categories: list[tuple[int, str, list[str]]] = []
-    in_library = False
+def _expand_icon_sources(icons_path: Path) -> list[tuple[str, list[str]]]:
+    """Return ordered list of (relative_source_name, lines) from icons.tex and any \\input subfiles."""
+    base_dir = icons_path.parent
+    master_lines = icons_path.read_text(encoding="utf-8").splitlines()
+    subfiles: list[Path] = []
+    for line in master_lines:
+        m_in = INPUT_RE.match(line)
+        if m_in:
+            rel = m_in.group(1).strip()
+            cand = base_dir / (rel if rel.endswith(".tex") else f"{rel}.tex")
+            if cand.exists():
+                subfiles.append(cand)
+    if subfiles:
+        return [(p.relative_to(base_dir).as_posix(), p.read_text(encoding="utf-8").splitlines()) for p in subfiles]
+    return [(icons_path.name, master_lines)]
 
-    for line in text.splitlines():
-        if not in_library:
-            if re.match(r"^\s*\\tikzset\{\s*%\s*=+", line):
-                in_library = True
-            continue
 
-        cat_match = CATEGORY_RE.match(line)
-        if cat_match:
-            cat_num = int(cat_match.group(1))
-            cat_title = format_category_title(cat_match.group(2))
-            categories.append((cat_num, cat_title, []))
-            continue
+def parse_icons(icons_path: Path) -> list[CategorySpec]:
+    """Extract ordered categories, pic names, and named anchor coordinates."""
+    sources = _expand_icon_sources(icons_path)
+    categories: list[CategorySpec] = []
+    monolithic = len(sources) == 1 and sources[0][0] == icons_path.name
 
-        pic_match = PIC_RE.match(line)
-        if pic_match and categories:
-            categories[-1][2].append(pic_match.group(1).strip())
+    for src_name, lines in sources:
+        in_library = not monolithic
+        current_pic: PicSpec | None = None
 
-    if not categories or sum(len(pics) for _, _, pics in categories) == 0:
+        for line in lines:
+            if not in_library:
+                if re.match(r"^\s*\\tikzset\{\s*%\s*=+", line):
+                    in_library = True
+                continue
+
+            cat_match = CATEGORY_RE.match(line)
+            if cat_match:
+                cat_num = int(cat_match.group(1))
+                raw_title = cat_match.group(2).strip()
+                cat_title = format_category_title(raw_title)
+                categories.append(CategorySpec(cat_num, cat_title, raw_title, []))
+                current_pic = None
+                continue
+
+            pic_match = PIC_RE.match(line)
+            if pic_match and categories:
+                current_pic = PicSpec(name=pic_match.group(1).strip(), anchors=[], source_file=src_name)
+                categories[-1].pics.append(current_pic)
+                continue
+
+            if current_pic is not None:
+                for m_c in COORD_RE.finditer(line):
+                    anc = m_c.group(1)
+                    if anc not in current_pic.anchors:
+                        current_pic.anchors.append(anc)
+                for m_n in NODE_ANCHOR_RE.finditer(line):
+                    anc = m_n.group(1)
+                    if anc not in ("-box", "-label") and anc not in current_pic.anchors:
+                        current_pic.anchors.append(anc)
+
+    if not categories or sum(len(cat.pics) for cat in categories) == 0:
         raise RuntimeError(f"No icon categories or .pic definitions found in {icons_path}")
     return categories
 
@@ -77,21 +131,22 @@ def row_spacing(row_len: int) -> str:
     return "2.65cm"
 
 
-def render_catalog(categories: list[tuple[int, str, list[str]]], max_cols: int) -> str:
+def render_catalog(categories: list[CategorySpec], max_cols: int) -> str:
     """Render all extracted categories into ensubcard TikZ catalog grids."""
     lines = [
         "% AUTO-GENERATED by build_catalog.py from icons.tex -- DO NOT EDIT BY HAND",
         "",
     ]
 
-    for cat_num, cat_title, pics in categories:
-        count = len(pics)
+    for cat in categories:
+        count = len(cat.pics)
         noun = "pic" if count == 1 else "pics"
-        lines.append(f"% --- Category {cat_num}: {cat_title} ({count} {noun}) ---")
-        lines.append(f"\\begin{{ensubcard}}{{{cat_num}. {cat_title} ({count} {noun})}}")
+        lines.append(f"% --- Category {cat.num}: {cat.title} ({count} {noun}) ---")
+        lines.append(f"\\begin{{ensubcard}}{{{cat.num}. {cat.title} ({count} {noun})}}")
         lines.append("\\begin{latin}\\centering")
         lines.append("\\begin{tikzpicture}")
 
+        pics = [p.name for p in cat.pics]
         rows = [pics[i : i + max_cols] for i in range(0, len(pics), max_cols)]
         placed_ids: list[tuple[str, str]] = []
         row_starts: list[str] = []
@@ -100,7 +155,7 @@ def render_catalog(categories: list[tuple[int, str, list[str]]], max_cols: int) 
         for r_idx, row in enumerate(rows):
             x_step = row_spacing(len(row))
             for c_idx, pic_name in enumerate(row):
-                node_id = f"CAT{cat_num}I{idx}"
+                node_id = f"CAT{cat.num}I{idx}"
                 if r_idx == 0 and c_idx == 0:
                     pos = "at (0,0)"
                 elif c_idx == 0:
@@ -130,19 +185,46 @@ def render_catalog(categories: list[tuple[int, str, list[str]]], max_cols: int) 
     return "\n".join(lines)
 
 
+def render_markdown_index(categories: list[CategorySpec]) -> str:
+    """Render a lightweight Markdown lookup index (category, pic name, named anchors)."""
+    total = sum(len(cat.pics) for cat in categories)
+    lines = [
+        "# Icons Index (Auto-Generated)",
+        "",
+        f"Total: **{total} icons** across **{len(categories)} categories** (loaded by `\\input{{icons}}`).",
+        "Every `pic` defines `(-box)` and `(-label)`, and supports `label=`, `scale=` (plus `color=` on `pid block`, `encoder`, `dc motor`, `resistor`, `switch l2`).",
+        "Read this index first for lookup instead of loading `icons.tex` or `icons/*.tex`.",
+        "",
+    ]
+    for cat in categories:
+        src = cat.pics[0].source_file if cat.pics else "icons.tex"
+        clean_title = cat.title.replace(r"\&", "&")
+        lines.append(f"## {cat.num}. {clean_title} (`{src}`, {len(cat.pics)})")
+        lines.append("")
+        lines.append("| `pic` Name | Named Anchors |")
+        lines.append("|---|---|")
+        for pic in cat.pics:
+            anc_str = ", ".join(f"`{a}`" for a in pic.anchors) if pic.anchors else "`-box`"
+            lines.append(f"| `{pic.name}` | {anc_str} |")
+        lines.append("")
+    return "\n".join(lines)
+
+
 def main() -> None:
     base_dir = Path(__file__).resolve().parent
-    parser = argparse.ArgumentParser(description="Generate catalog_grid.tex from icons.tex.")
+    parser = argparse.ArgumentParser(description="Generate catalog_grid.tex and icons_index.md from icons.tex.")
     parser.add_argument("--icons", type=Path, default=base_dir / "icons.tex", help="Path to icons.tex")
     parser.add_argument("--output", type=Path, default=base_dir / "catalog_grid.tex", help="Output .tex path")
+    parser.add_argument("--index", type=Path, default=base_dir / "icons_index.md", help="Output Markdown index path")
     parser.add_argument("--cols", type=int, default=6, help="Maximum icons per row (default: 6)")
     args = parser.parse_args()
 
     categories = parse_icons(args.icons)
     args.output.write_text(render_catalog(categories, max(1, args.cols)), encoding="utf-8")
+    args.index.write_text(render_markdown_index(categories), encoding="utf-8")
 
-    total = sum(len(pics) for _, _, pics in categories)
-    print(f"Generated {args.output} ({len(categories)} categories, {total} icons).")
+    total = sum(len(cat.pics) for cat in categories)
+    print(f"Generated {args.output} and {args.index} ({len(categories)} categories, {total} icons).")
 
 
 if __name__ == "__main__":

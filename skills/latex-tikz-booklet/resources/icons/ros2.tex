@@ -1,0 +1,84 @@
+% 9. ROS 2 ECOSYSTEM AND MIDDLEWARE
+% Loaded by ../icons.tex -- do not leave blank lines inside \tikzset{...}.
+\tikzset{
+  ros2 node/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[draw=primaryBlue, fill=lightBlue, thick, rounded corners=9pt,
+            minimum width=1.7cm, minimum height=0.95cm] (-box) at (0,0) {};
+      % لوگوی ۹ نقطه‌ای (3x3) ROS 2 در سمت چپ گره
+      \foreach \ix in {-0.56,-0.44,-0.32} {
+        \foreach \iy in {-0.12,0,0.12} {
+          \fill[primaryBlue] (\ix,\iy) circle (0.032cm);
+        }
+      }
+      \draw[draw=softBlue, line width=0.5pt] (-0.21,-0.28) -- (-0.21,0.28);
+      \node[font=\scriptsize\bfseries\sffamily, text=darkSlate] at (0.24,0) {ROS 2};
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  ros2 topic/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[draw=accentTeal, fill=lightTeal, thick, rounded corners=11pt,
+            minimum width=1.7cm, minimum height=0.85cm] (-box) at (0,0) {};
+      % آیکون پاکت پیام (Pub/Sub Message)
+      \draw[draw=accentTeal, fill=cardBg, line width=0.75pt, rounded corners=1pt]
+        (-0.58,-0.13) rectangle (-0.24,0.13);
+      \draw[draw=accentTeal, line width=0.7pt]
+        (-0.58,0.13) -- (-0.41,-0.02) -- (-0.24,0.13);
+      \node[font=\tiny\bfseries\ttfamily, text=accentTeal] at (0.22,0) {/topic};
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  ros2 service/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[draw=accentAmber, fill=lightAmber, thick, rounded corners=4pt,
+            minimum width=1.7cm, minimum height=0.90cm] (-box) at (0,0) {};
+      % فلش‌های رفت و برگشت Request / Response
+      \draw[draw=primaryBlue, line width=0.95pt, -{Stealth[length=3.5pt, width=3pt]}]
+        (-0.62,0.11) -- (-0.24,0.11);
+      \draw[draw=accentAmber, line width=0.95pt, -{Stealth[length=3.5pt, width=3pt]}]
+        (-0.24,-0.11) -- (-0.62,-0.11);
+      \node[font=\tiny\bfseries\ttfamily, text=darkSlate] at (0.24,0) {SRV/ACT};
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  tf2 transform/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[draw=zoneBorder, fill=lightSlate, thick, rounded corners=4pt,
+            minimum width=1.6cm, minimum height=1.0cm] (-box) at (0,0) {};
+      % دستگاه مبدا (Parent Frame)
+      \draw[draw=primaryBlue, line width=0.9pt, ->] (-0.52,-0.28) -- (-0.52,0.02);
+      \draw[draw=dangerRed, line width=0.9pt, ->] (-0.52,-0.28) -- (-0.22,-0.28);
+      % دستگاه مقصد (Child Frame)
+      \draw[draw=primaryBlue, line width=0.9pt, ->] (0.22,0.02) -- (0.12,0.30);
+      \draw[draw=dangerRed, line width=0.9pt, ->] (0.22,0.02) -- (0.50,0.12);
+      % بردار تبدیل tf2
+      \draw[draw=accentTeal, dashed, line width=0.9pt, -{Stealth[length=3.5pt, width=3pt]}]
+        (-0.46,-0.22) to[bend left=22] (0.18,0.02);
+      \node[font=\tiny\bfseries\ttfamily, text=accentTeal] at (0.26,-0.24) {tf2};
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  urdf model/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[draw=darkSlate, fill=lightSlate, thick, rounded corners=4pt,
+            minimum width=1.55cm, minimum height=1.05cm] (-box) at (0,0) {};
+      % مکعب سه‌بعدی مش / هندسه ربات
+      \draw[draw=primaryBlue, fill=lightBlue, line width=0.8pt]
+        (-0.48,-0.12) -- (-0.22,-0.24) -- (-0.22,0.06) -- (-0.48,0.18) -- cycle;
+      \draw[draw=primaryBlue, fill=lightIndigo, line width=0.8pt]
+        (-0.22,-0.24) -- (0.04,-0.12) -- (0.04,0.18) -- (-0.22,0.06) -- cycle;
+      \draw[draw=primaryBlue, fill=cardBg, line width=0.8pt]
+        (-0.48,0.18) -- (-0.22,0.30) -- (0.04,0.18) -- (-0.22,0.06) -- cycle;
+      \node[font=\tiny\bfseries\ttfamily, text=darkSlate] at (0.38,0.04) {URDF};
+      \node[font=\tiny\ttfamily, text=mechGray] at (0.38,-0.16) {Xacro};
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  }
+}
+\endinput

@@ -1,0 +1,451 @@
+% 11. ROLLING-ELEMENT BEARINGS
+% Loaded by ../icons.tex -- do not leave blank lines inside \tikzset{...}.
+\tikzset{
+  ball bearing/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.15cm, minimum height=1.45cm] (-box) at (0,0) {};
+      \foreach \s in {1,-1} {
+        % رینگ بیرونی (هاشور شمال‌شرقی)
+        \draw[draw=darkSlate, fill=lightBlue, thick] (-0.36,\s*0.44) rectangle (0.36,\s*0.64);
+        \fill[hatch ring] (-0.36,\s*0.44) rectangle (0.36,\s*0.64);
+        \draw[draw=darkSlate, thick] (-0.36,\s*0.44) rectangle (0.36,\s*0.64);
+        % رینگ درونی (هاشور شمال‌غربی)
+        \draw[draw=darkSlate, fill=lightSlate, thick] (-0.36,\s*0.14) rectangle (0.36,\s*0.30);
+        \fill[hatch ring alt] (-0.36,\s*0.14) rectangle (0.36,\s*0.30);
+        \draw[draw=darkSlate, thick] (-0.36,\s*0.14) rectangle (0.36,\s*0.30);
+        % ساچمه (Ball)
+        \draw[draw=primaryBlue, fill=cardBg, thick] (0,\s*0.37) circle (0.145cm);
+        \fill[lightBlue] (-0.04,\s*0.37+0.04) circle (0.04cm);
+      }
+      \draw[center line] (-0.54,0) -- (0.54,0);
+      \coordinate (-left) at (-0.36,0);
+      \coordinate (-right) at (0.36,0);
+      \coordinate (-top) at (0,0.64);
+      \coordinate (-bottom) at (0,-0.64);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  angular contact bearing/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.15cm, minimum height=1.45cm] (-box) at (0,0) {};
+      \foreach \s in {1,-1} {
+        % رینگ بیرونی نامتقارن
+        \draw[draw=darkSlate, fill=lightBlue, thick]
+          (-0.36,\s*0.64) -- (0.36,\s*0.64) -- (0.36,\s*0.42) -- (0.08,\s*0.48) -- (-0.36,\s*0.48) -- cycle;
+        \fill[hatch ring]
+          (-0.36,\s*0.64) -- (0.36,\s*0.64) -- (0.36,\s*0.42) -- (0.08,\s*0.48) -- (-0.36,\s*0.48) -- cycle;
+        \draw[draw=darkSlate, thick]
+          (-0.36,\s*0.64) -- (0.36,\s*0.64) -- (0.36,\s*0.42) -- (0.08,\s*0.48) -- (-0.36,\s*0.48) -- cycle;
+        % رینگ درونی نامتقارن
+        \draw[draw=darkSlate, fill=lightSlate, thick]
+          (-0.36,\s*0.14) -- (0.36,\s*0.14) -- (0.36,\s*0.26) -- (-0.08,\s*0.26) -- (-0.36,\s*0.33) -- cycle;
+        \fill[hatch ring alt]
+          (-0.36,\s*0.14) -- (0.36,\s*0.14) -- (0.36,\s*0.26) -- (-0.08,\s*0.26) -- (-0.36,\s*0.33) -- cycle;
+        \draw[draw=darkSlate, thick]
+          (-0.36,\s*0.14) -- (0.36,\s*0.14) -- (0.36,\s*0.26) -- (-0.08,\s*0.26) -- (-0.36,\s*0.33) -- cycle;
+        % ساچمه و خط زاویه تماس
+        \draw[draw=primaryBlue, fill=cardBg, thick] (0,\s*0.37) circle (0.14cm);
+        \draw[draw=dangerRed, dashed, line width=0.7pt] (-0.22,\s*0.22) -- (0.22,\s*0.52);
+      }
+      \draw[center line] (-0.54,0) -- (0.54,0);
+      \coordinate (-left) at (-0.36,0);
+      \coordinate (-right) at (0.36,0);
+      \coordinate (-top) at (0,0.64);
+      \coordinate (-bottom) at (0,-0.64);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  cylindrical roller bearing/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.15cm, minimum height=1.45cm] (-box) at (0,0) {};
+      \foreach \s in {1,-1} {
+        % رینگ بیرونی لبه‌دار
+        \draw[draw=darkSlate, fill=lightTeal, thick]
+          (-0.36,\s*0.64) -- (0.36,\s*0.64) -- (0.36,\s*0.41) -- (0.22,\s*0.41) -- (0.22,\s*0.49)
+          -- (-0.22,\s*0.49) -- (-0.22,\s*0.41) -- (-0.36,\s*0.41) -- cycle;
+        \fill[hatch ring]
+          (-0.36,\s*0.64) -- (0.36,\s*0.64) -- (0.36,\s*0.41) -- (0.22,\s*0.41) -- (0.22,\s*0.49)
+          -- (-0.22,\s*0.49) -- (-0.22,\s*0.41) -- (-0.36,\s*0.41) -- cycle;
+        \draw[draw=darkSlate, thick]
+          (-0.36,\s*0.64) -- (0.36,\s*0.64) -- (0.36,\s*0.41) -- (0.22,\s*0.41) -- (0.22,\s*0.49)
+          -- (-0.22,\s*0.49) -- (-0.22,\s*0.41) -- (-0.36,\s*0.41) -- cycle;
+        % رینگ درونی
+        \draw[draw=darkSlate, fill=lightSlate, thick] (-0.36,\s*0.14) rectangle (0.36,\s*0.27);
+        \fill[hatch ring alt] (-0.36,\s*0.14) rectangle (0.36,\s*0.27);
+        \draw[draw=darkSlate, thick] (-0.36,\s*0.14) rectangle (0.36,\s*0.27);
+        % غلتک استوانه‌ای
+        \draw[draw=accentTeal, fill=cardBg, thick, rounded corners=1.2pt] (-0.20,\s*0.27) rectangle (0.20,\s*0.49);
+      }
+      \draw[center line] (-0.54,0) -- (0.54,0);
+      \coordinate (-left) at (-0.36,0);
+      \coordinate (-right) at (0.36,0);
+      \coordinate (-top) at (0,0.64);
+      \coordinate (-bottom) at (0,-0.64);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  tapered roller bearing/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.2cm, minimum height=1.45cm] (-box) at (0,0) {};
+      \foreach \s in {1,-1} {
+        % کاسه (Cup - رینگ بیرونی مخروطی)
+        \draw[draw=darkSlate, fill=lightAmber, thick]
+          (-0.38,\s*0.64) -- (0.38,\s*0.64) -- (0.38,\s*0.43) -- (-0.38,\s*0.54) -- cycle;
+        \fill[hatch ring]
+          (-0.38,\s*0.64) -- (0.38,\s*0.64) -- (0.38,\s*0.43) -- (-0.38,\s*0.54) -- cycle;
+        \draw[draw=darkSlate, thick]
+          (-0.38,\s*0.64) -- (0.38,\s*0.64) -- (0.38,\s*0.43) -- (-0.38,\s*0.54) -- cycle;
+        % مخروط درونی (Cone با لبه تکیه‌گاهی)
+        \draw[draw=darkSlate, fill=lightSlate, thick]
+          (-0.38,\s*0.14) -- (0.38,\s*0.14) -- (0.38,\s*0.23) -- (-0.22,\s*0.32) -- (-0.22,\s*0.41) -- (-0.38,\s*0.41) -- cycle;
+        \fill[hatch ring alt]
+          (-0.38,\s*0.14) -- (0.38,\s*0.14) -- (0.38,\s*0.23) -- (-0.22,\s*0.32) -- (-0.22,\s*0.41) -- (-0.38,\s*0.41) -- cycle;
+        \draw[draw=darkSlate, thick]
+          (-0.38,\s*0.14) -- (0.38,\s*0.14) -- (0.38,\s*0.23) -- (-0.22,\s*0.32) -- (-0.22,\s*0.41) -- (-0.38,\s*0.41) -- cycle;
+        % غلتک مخروطی
+        \draw[draw=accentAmber, fill=cardBg, thick, rounded corners=1pt]
+          (-0.20,\s*0.33) -- (0.28,\s*0.26) -- (0.28,\s*0.43) -- (-0.20,\s*0.50) -- cycle;
+      }
+      \draw[center line] (-0.56,0) -- (0.56,0);
+      \coordinate (-left) at (-0.38,0);
+      \coordinate (-right) at (0.38,0);
+      \coordinate (-top) at (0,0.64);
+      \coordinate (-bottom) at (0,-0.64);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  thrust ball bearing/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.15cm, minimum height=1.45cm] (-box) at (0,0) {};
+      \foreach \s in {1,-1} {
+        % واشر شفت (چپ)
+        \draw[draw=darkSlate, fill=lightSlate, thick] (-0.34,\s*0.16) rectangle (-0.12,\s*0.60);
+        \fill[hatch ring alt] (-0.34,\s*0.16) rectangle (-0.12,\s*0.60);
+        \draw[draw=darkSlate, thick] (-0.34,\s*0.16) rectangle (-0.12,\s*0.60);
+        % واشر محفظه (راست)
+        \draw[draw=darkSlate, fill=lightBlue, thick] (0.12,\s*0.20) rectangle (0.34,\s*0.64);
+        \fill[hatch ring] (0.12,\s*0.20) rectangle (0.34,\s*0.64);
+        \draw[draw=darkSlate, thick] (0.12,\s*0.20) rectangle (0.34,\s*0.64);
+        % ساچمه محوری
+        \draw[draw=primaryBlue, fill=cardBg, thick] (0,\s*0.40) circle (0.135cm);
+      }
+      \draw[center line] (-0.52,0) -- (0.52,0);
+      \coordinate (-left) at (-0.34,0);
+      \coordinate (-right) at (0.34,0);
+      \coordinate (-top) at (0,0.64);
+      \coordinate (-bottom) at (0,-0.64);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  bearing symbol/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=0.9cm, minimum height=1.2cm] (-box) at (0,0) {};
+      \foreach \s in {1,-1} {
+        \draw[draw=darkSlate, fill=lightSlate, thick] (-0.22,\s*0.14) rectangle (0.22,\s*0.52);
+        \draw[draw=mechGray, line width=0.65pt] (-0.22,\s*0.14) -- (0.22,\s*0.52) (-0.22,\s*0.52) -- (0.22,\s*0.14);
+      }
+      \draw[center line] (-0.42,0) -- (0.42,0);
+      \coordinate (-left) at (-0.22,0);
+      \coordinate (-right) at (0.22,0);
+      \coordinate (-top) at (0,0.52);
+      \coordinate (-bottom) at (0,-0.52);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  self aligning ball bearing/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.25cm, minimum height=1.45cm] (-box) at (0,0) {};
+      \foreach \s in {1,-1} {
+        % Spherical outer raceway (concave arc clipped strictly to outer ring)
+        \fill[lightBlue]
+          (-0.42,\s*0.64) -- (0.42,\s*0.64) -- (0.42,\s*0.48)
+          arc[start angle={\s*56}, end angle={\s*124}, radius=0.52cm] -- cycle;
+        \begin{scope}
+          \clip (-0.42,\s*0.64) -- (0.42,\s*0.64) -- (0.42,\s*0.48)
+            arc[start angle={\s*56}, end angle={\s*124}, radius=0.52cm] -- cycle;
+          \fill[hatch ring] (-0.44,\s*0.42) rectangle (0.44,\s*0.66);
+        \end{scope}
+        \draw[draw=darkSlate, thick]
+          (-0.42,\s*0.64) -- (0.42,\s*0.64) -- (0.42,\s*0.48)
+          arc[start angle={\s*56}, end angle={\s*124}, radius=0.52cm] -- cycle;
+        % Inner ring with twin grooves
+        \draw[draw=darkSlate, fill=lightSlate, thick]
+          (-0.42,\s*0.14) -- (0.42,\s*0.14) -- (0.42,\s*0.29)
+          -- (0.04,\s*0.29) -- (0,\s*0.33) -- (-0.04,\s*0.29) -- (-0.42,\s*0.29) -- cycle;
+        \fill[hatch ring alt]
+          (-0.42,\s*0.14) -- (0.42,\s*0.14) -- (0.42,\s*0.29)
+          -- (0.04,\s*0.29) -- (0,\s*0.33) -- (-0.04,\s*0.29) -- (-0.42,\s*0.29) -- cycle;
+        \draw[draw=darkSlate, thick]
+          (-0.42,\s*0.14) -- (0.42,\s*0.14) -- (0.42,\s*0.29)
+          -- (0.04,\s*0.29) -- (0,\s*0.33) -- (-0.04,\s*0.29) -- (-0.42,\s*0.29) -- cycle;
+        % Double-row balls
+        \draw[draw=primaryBlue, fill=cardBg, thick] (-0.17,\s*0.39) circle (0.11cm);
+        \fill[lightBlue] (-0.20,\s*0.39+0.03) circle (0.03cm);
+        \draw[draw=primaryBlue, fill=cardBg, thick] (0.17,\s*0.39) circle (0.11cm);
+        \fill[lightBlue] (0.14,\s*0.39+0.03) circle (0.03cm);
+      }
+      \draw[center line] (-0.58,0) -- (0.58,0);
+      \coordinate (-left) at (-0.42,0);
+      \coordinate (-right) at (0.42,0);
+      \coordinate (-top) at (0,0.64);
+      \coordinate (-bottom) at (0,-0.64);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  double row ball bearing/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.30cm, minimum height=1.45cm] (-box) at (0,0) {};
+      \foreach \s in {1,-1} {
+        \draw[draw=darkSlate, fill=lightBlue, thick] (-0.46,\s*0.44) rectangle (0.46,\s*0.64);
+        \fill[hatch ring] (-0.46,\s*0.44) rectangle (0.46,\s*0.64);
+        \draw[draw=darkSlate, thick] (-0.46,\s*0.44) rectangle (0.46,\s*0.64);
+        \draw[draw=darkSlate, fill=lightSlate, thick] (-0.46,\s*0.14) rectangle (0.46,\s*0.30);
+        \fill[hatch ring alt] (-0.46,\s*0.14) rectangle (0.46,\s*0.30);
+        \draw[draw=darkSlate, thick] (-0.46,\s*0.14) rectangle (0.46,\s*0.30);
+        \draw[draw=primaryBlue, fill=cardBg, thick] (-0.21,\s*0.37) circle (0.13cm);
+        \fill[lightBlue] (-0.24,\s*0.37+0.03) circle (0.035cm);
+        \draw[draw=primaryBlue, fill=cardBg, thick] (0.21,\s*0.37) circle (0.13cm);
+        \fill[lightBlue] (0.18,\s*0.37+0.03) circle (0.035cm);
+      }
+      \draw[center line] (-0.60,0) -- (0.60,0);
+      \coordinate (-left) at (-0.46,0);
+      \coordinate (-right) at (0.46,0);
+      \coordinate (-top) at (0,0.64);
+      \coordinate (-bottom) at (0,-0.64);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  ball bearing 3d/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.65cm, minimum height=1.55cm] (-box) at (0,0) {};
+      \begin{scope}[iso view, shift={(-0.10,-0.04,0)}]
+        % 1. Back outer cylinder mantle (z=0.34 -> z=0) over 270 deg solid sector (90..360)
+        \begin{scope}[canvas is xy plane at z=0.34]
+          \filldraw[iso steel, line width=0.75pt]
+            (0,0.62) arc[start angle=90, end angle=360, radius=0.62cm]
+            -- (0.47,0) arc[start angle=360, end angle=90, radius=0.47cm] -- cycle;
+        \end{scope}
+        \draw[iso steel, line width=0.8pt]
+          ({0.62*cos(135)}, {0.62*sin(135)}, 0.34)
+          -- ({0.62*cos(135)}, {0.62*sin(135)}, 0)
+          -- plot[domain=0:1, samples=12, variable=\u]
+             ({0.62*cos(135 + 185*\u)}, {0.62*sin(135 + 185*\u)}, 0)
+          -- ({0.62*cos(320)}, {0.62*sin(320)}, 0.34)
+          -- plot[domain=0:1, samples=12, variable=\u]
+             ({0.62*cos(320 - 185*\u)}, {0.62*sin(320 - 185*\u)}, 0.34) -- cycle;
+        % 2. Inner ring bore & rear mantle
+        \begin{scope}[canvas is xy plane at z=0.34]
+          \filldraw[iso steel, line width=0.7pt]
+            (0,0.31) arc[start angle=90, end angle=360, radius=0.31cm]
+            -- (0.19,0) arc[start angle=360, end angle=90, radius=0.19cm] -- cycle;
+        \end{scope}
+        % 3. Brass cage & shaded steel balls at z=0.17
+        \begin{scope}[canvas is xy plane at z=0.17]
+          \draw[draw=brassGold, fill=lightBrass, line width=0.75pt]
+            (105:0.43) arc[start angle=105, end angle=345, radius=0.43cm]
+            -- (345:0.35) arc[start angle=345, end angle=105, radius=0.35cm] -- cycle;
+        \end{scope}
+        \foreach \ang in {112,152,192,232,272,312,345} {
+          \begin{scope}[canvas is xy plane at z=0.17]
+            \draw[iso steel, line width=0.7pt] ({0.39*cos(\ang)}, {0.39*sin(\ang)}) circle (0.115cm);
+            \fill[cardBg] ({0.39*cos(\ang)-0.03}, {0.39*sin(\ang)+0.035}) circle (0.032cm);
+          \end{scope}
+        }
+        % 4. Front 270-deg outer & inner ring faces (z=0)
+        \begin{scope}[canvas is xy plane at z=0]
+          \filldraw[iso side face, line width=0.85pt]
+            (0,0.62) arc[start angle=90, end angle=360, radius=0.62cm]
+            -- (0.47,0) arc[start angle=360, end angle=90, radius=0.47cm] -- cycle;
+          \filldraw[iso side face, line width=0.85pt]
+            (0,0.31) arc[start angle=90, end angle=360, radius=0.31cm]
+            -- (0.19,0) arc[start angle=360, end angle=90, radius=0.19cm] -- cycle;
+        \end{scope}
+        % 5. Cutaway cross-section faces at 90 deg (top) and 0 deg (right)
+        \filldraw[draw=darkSlate, fill=lightBlue, thick]
+          (0,0.47,0) -- (0,0.62,0) -- (0,0.62,0.34) -- (0,0.47,0.34) -- cycle;
+        \filldraw[draw=darkSlate, fill=lightSlate, thick]
+          (0,0.19,0) -- (0,0.31,0) -- (0,0.31,0.34) -- (0,0.19,0.34) -- cycle;
+        \filldraw[draw=darkSlate, fill=lightBlue, thick]
+          (0.47,0,0) -- (0.62,0,0) -- (0.62,0,0.34) -- (0.47,0,0.34) -- cycle;
+        \filldraw[draw=darkSlate, fill=lightSlate, thick]
+          (0.19,0,0) -- (0.31,0,0) -- (0.31,0,0.34) -- (0.19,0,0.34) -- cycle;
+      \end{scope}
+      \coordinate (-left) at (-0.67,-0.04);
+      \coordinate (-right) at (0.58,-0.04);
+      \coordinate (-top) at (-0.05,0.64);
+      \coordinate (-bottom) at (-0.10,-0.66);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  spherical roller bearing/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.25cm, minimum height=1.45cm] (-box) at (0,0) {};
+      \foreach \s in {1,-1} {
+        % Spherical outer ring (clipped strictly to outer ring)
+        \fill[lightAmber]
+          (-0.44,\s*0.64) -- (0.44,\s*0.64) -- (0.44,\s*0.48)
+          arc[start angle={\s*54}, end angle={\s*126}, radius=0.52cm] -- cycle;
+        \begin{scope}
+          \clip (-0.44,\s*0.64) -- (0.44,\s*0.64) -- (0.44,\s*0.48)
+            arc[start angle={\s*54}, end angle={\s*126}, radius=0.52cm] -- cycle;
+          \fill[hatch ring] (-0.46,\s*0.42) rectangle (0.46,\s*0.66);
+        \end{scope}
+        \draw[draw=darkSlate, thick]
+          (-0.44,\s*0.64) -- (0.44,\s*0.64) -- (0.44,\s*0.48)
+          arc[start angle={\s*54}, end angle={\s*126}, radius=0.52cm] -- cycle;
+        % Inner ring with center guide flange
+        \draw[draw=darkSlate, fill=lightSlate, thick]
+          (-0.44,\s*0.14) -- (0.44,\s*0.14) -- (0.44,\s*0.28) -- (0.04,\s*0.28)
+          -- (0.04,\s*0.36) -- (-0.04,\s*0.36) -- (-0.04,\s*0.28) -- (-0.44,\s*0.28) -- cycle;
+        \fill[hatch ring alt]
+          (-0.44,\s*0.14) -- (0.44,\s*0.14) -- (0.44,\s*0.28) -- (0.04,\s*0.28)
+          -- (0.04,\s*0.36) -- (-0.04,\s*0.36) -- (-0.04,\s*0.28) -- (-0.44,\s*0.28) -- cycle;
+        \draw[draw=darkSlate, thick]
+          (-0.44,\s*0.14) -- (0.44,\s*0.14) -- (0.44,\s*0.28) -- (0.04,\s*0.28)
+          -- (0.04,\s*0.36) -- (-0.04,\s*0.36) -- (-0.04,\s*0.28) -- (-0.44,\s*0.28) -- cycle;
+        % Double-row barrel rollers
+        \draw[draw=accentAmber, fill=cardBg, thick]
+          (-0.34,\s*0.31) .. controls (-0.24,\s*0.27) and (-0.14,\s*0.29) .. (-0.06,\s*0.34)
+          -- (-0.08,\s*0.47) .. controls (-0.18,\s*0.49) and (-0.28,\s*0.47) .. (-0.36,\s*0.43) -- cycle;
+        \draw[draw=accentAmber, fill=cardBg, thick]
+          (0.34,\s*0.31) .. controls (0.24,\s*0.27) and (0.14,\s*0.29) .. (0.06,\s*0.34)
+          -- (0.08,\s*0.47) .. controls (0.18,\s*0.49) and (0.28,\s*0.47) .. (0.36,\s*0.43) -- cycle;
+      }
+      \draw[center line] (-0.58,0) -- (0.58,0);
+      \coordinate (-left) at (-0.44,0);
+      \coordinate (-right) at (0.44,0);
+      \coordinate (-top) at (0,0.64);
+      \coordinate (-bottom) at (0,-0.64);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  needle roller bearing/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.25cm, minimum height=1.35cm] (-box) at (0,0) {};
+      \foreach \s in {1,-1} {
+        % Drawn outer cup with retaining lips
+        \draw[draw=darkSlate, fill=lightCyan, thick]
+          (-0.44,\s*0.36) -- (-0.36,\s*0.36) -- (-0.36,\s*0.50) -- (0.36,\s*0.50)
+          -- (0.36,\s*0.36) -- (0.44,\s*0.36) -- (0.44,\s*0.58) -- (-0.44,\s*0.58) -- cycle;
+        \fill[hatch ring]
+          (-0.44,\s*0.36) -- (-0.36,\s*0.36) -- (-0.36,\s*0.50) -- (0.36,\s*0.50)
+          -- (0.36,\s*0.36) -- (0.44,\s*0.36) -- (0.44,\s*0.58) -- (-0.44,\s*0.58) -- cycle;
+        \draw[draw=darkSlate, thick]
+          (-0.44,\s*0.36) -- (-0.36,\s*0.36) -- (-0.36,\s*0.50) -- (0.36,\s*0.50)
+          -- (0.36,\s*0.36) -- (0.44,\s*0.36) -- (0.44,\s*0.58) -- (-0.44,\s*0.58) -- cycle;
+        % Thin inner ring
+        \draw[draw=darkSlate, fill=lightSlate, thick] (-0.44,\s*0.14) rectangle (0.44,\s*0.26);
+        \fill[hatch ring alt] (-0.44,\s*0.14) rectangle (0.44,\s*0.26);
+        \draw[draw=darkSlate, thick] (-0.44,\s*0.14) rectangle (0.44,\s*0.26);
+        % Thin high-aspect-ratio needle roller
+        \draw[draw=aeroCyan, fill=cardBg, thick, rounded corners=0.8pt] (-0.33,\s*0.27) rectangle (0.33,\s*0.39);
+      }
+      \draw[center line] (-0.58,0) -- (0.58,0);
+      \coordinate (-left) at (-0.44,0);
+      \coordinate (-right) at (0.44,0);
+      \coordinate (-top) at (0,0.58);
+      \coordinate (-bottom) at (0,-0.58);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  thrust roller bearing/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.15cm, minimum height=1.45cm] (-box) at (0,0) {};
+      \foreach \s in {1,-1} {
+        % Shaft washer (left)
+        \draw[draw=darkSlate, fill=lightSlate, thick] (-0.34,\s*0.16) rectangle (-0.12,\s*0.60);
+        \fill[hatch ring alt] (-0.34,\s*0.16) rectangle (-0.12,\s*0.60);
+        \draw[draw=darkSlate, thick] (-0.34,\s*0.16) rectangle (-0.12,\s*0.60);
+        % Housing washer (right)
+        \draw[draw=darkSlate, fill=lightBrass, thick] (0.12,\s*0.20) rectangle (0.34,\s*0.64);
+        \fill[hatch ring] (0.12,\s*0.20) rectangle (0.34,\s*0.64);
+        \draw[draw=darkSlate, thick] (0.12,\s*0.20) rectangle (0.34,\s*0.64);
+        % Axial cylindrical roller
+        \draw[draw=brassGold, fill=cardBg, thick, rounded corners=1pt] (-0.11,\s*0.26) rectangle (0.11,\s*0.56);
+      }
+      \draw[center line] (-0.52,0) -- (0.52,0);
+      \coordinate (-left) at (-0.34,0);
+      \coordinate (-right) at (0.34,0);
+      \coordinate (-top) at (0,0.64);
+      \coordinate (-bottom) at (0,-0.64);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  roller bearing 3d/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.65cm, minimum height=1.55cm] (-box) at (0,0) {};
+      \begin{scope}[iso view, shift={(-0.10,-0.04,0)}]
+        % 1. Back outer cup (z=0.38) & tapered outer mantle
+        \begin{scope}[canvas is xy plane at z=0.38]
+          \filldraw[iso steel, line width=0.75pt]
+            (0,0.62) arc[start angle=90, end angle=360, radius=0.62cm]
+            -- (0.48,0) arc[start angle=360, end angle=90, radius=0.48cm] -- cycle;
+        \end{scope}
+        \draw[iso steel, line width=0.8pt]
+          ({0.62*cos(135)}, {0.62*sin(135)}, 0.38)
+          -- ({0.62*cos(135)}, {0.62*sin(135)}, 0)
+          -- plot[domain=0:1, samples=12, variable=\u]
+             ({0.62*cos(135 + 185*\u)}, {0.62*sin(135 + 185*\u)}, 0)
+          -- ({0.62*cos(320)}, {0.62*sin(320)}, 0.38)
+          -- plot[domain=0:1, samples=12, variable=\u]
+             ({0.62*cos(320 - 185*\u)}, {0.62*sin(320 - 185*\u)}, 0.38) -- cycle;
+        % 2. Inner cone rear & brass cage ring
+        \begin{scope}[canvas is xy plane at z=0.38]
+          \filldraw[iso indigo, line width=0.7pt]
+            (0,0.32) arc[start angle=90, end angle=360, radius=0.32cm]
+            -- (0.19,0) arc[start angle=360, end angle=90, radius=0.19cm] -- cycle;
+        \end{scope}
+        \begin{scope}[canvas is xy plane at z=0.19]
+          \draw[draw=brassGold, fill=lightBrass, line width=0.7pt]
+            (105:0.44) arc[start angle=105, end angle=345, radius=0.44cm]
+            -- (345:0.35) arc[start angle=345, end angle=105, radius=0.35cm] -- cycle;
+        \end{scope}
+        % 3. Cylindrical/tapered rollers arranged radially in the raceway
+        \foreach \ang in {115,155,195,235,275,315,345} {
+          \draw[iso brass, line width=0.65pt]
+            ({0.33*cos(\ang)}, {0.33*sin(\ang)}, 0.05)
+            -- ({0.46*cos(\ang)}, {0.46*sin(\ang)}, 0.05)
+            -- ({0.43*cos(\ang)}, {0.43*sin(\ang)}, 0.33)
+            -- ({0.31*cos(\ang)}, {0.31*sin(\ang)}, 0.33) -- cycle;
+        }
+        % 4. Front 270-deg outer cup & inner cone faces (z=0)
+        \begin{scope}[canvas is xy plane at z=0]
+          \filldraw[iso side face, line width=0.85pt]
+            (0,0.62) arc[start angle=90, end angle=360, radius=0.62cm]
+            -- (0.48,0) arc[start angle=360, end angle=90, radius=0.48cm] -- cycle;
+          \filldraw[iso indigo, line width=0.85pt]
+            (0,0.30) arc[start angle=90, end angle=360, radius=0.30cm]
+            -- (0.19,0) arc[start angle=360, end angle=90, radius=0.19cm] -- cycle;
+        \end{scope}
+        % 5. Cutaway cross-section faces at 90 deg (top) and 0 deg (right)
+        \filldraw[draw=darkSlate, fill=lightSteel, thick]
+          (0,0.48,0) -- (0,0.62,0) -- (0,0.62,0.38) -- (0,0.48,0.38) -- cycle;
+        \filldraw[draw=deepIndigo, fill=lightIndigo, thick]
+          (0,0.19,0) -- (0,0.30,0) -- (0,0.32,0.38) -- (0,0.19,0.38) -- cycle;
+        \filldraw[draw=darkSlate, fill=lightSteel, thick]
+          (0.48,0,0) -- (0.62,0,0) -- (0.62,0,0.38) -- (0.48,0,0.38) -- cycle;
+        \filldraw[draw=deepIndigo, fill=lightIndigo, thick]
+          (0.19,0,0) -- (0.30,0,0) -- (0.32,0,0.38) -- (0.19,0,0.38) -- cycle;
+      \end{scope}
+      \coordinate (-left) at (-0.67,-0.04);
+      \coordinate (-right) at (0.58,-0.04);
+      \coordinate (-top) at (-0.05,0.64);
+      \coordinate (-bottom) at (-0.10,-0.66);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  }
+}
+\endinput

@@ -1,0 +1,77 @@
+% 4. MECHANICAL SYSTEMS AND POWER TRANSMISSION
+% Loaded by ../icons.tex -- do not leave blank lines inside \tikzset{...}.
+\tikzset{
+  mass block/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.25cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=lightSlate, thick, rounded corners=2pt] (-0.48,-0.36) rectangle (0.48,0.36);
+      \node[font=\small\bfseries, text=darkSlate] at (0,0) {$m$};
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  spring/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.5cm, minimum height=0.95cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, thick] (-0.68,0) -- (-0.42,0);
+      \draw[draw=primaryBlue, thick, decorate,
+            decoration={zigzag, segment length=5pt, amplitude=4.5pt}] (-0.42,0) -- (0.42,0);
+      \draw[draw=darkSlate, thick] (0.42,0) -- (0.68,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  damper/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.5cm, minimum height=0.95cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, thick] (-0.68,0) -- (-0.05,0);
+      \draw[draw=accentTeal, line width=1.2pt] (-0.05,-0.16) -- (-0.05,0.16);
+      \draw[draw=darkSlate, thick] (-0.22,0.24) -- (0.24,0.24) -- (0.24,-0.24) -- (-0.22,-0.24);
+      \draw[draw=darkSlate, thick] (0.24,0) -- (0.68,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  gear pair/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.5cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \foreach \a in {0,36,...,324} {
+        \draw[draw=primaryBlue, line width=1.2pt] (-0.24,0.06) ++(\a:0.22cm) -- ++(\a:0.08cm);
+      }
+      \draw[draw=primaryBlue, fill=lightBlue, thick] (-0.24,0.06) circle (0.22cm);
+      \fill[darkSlate] (-0.24,0.06) circle (0.05cm);
+      \foreach \a in {15,45,...,345} {
+        \draw[draw=accentTeal, line width=1.2pt] (0.24,-0.08) ++(\a:0.28cm) -- ++(\a:0.08cm);
+      }
+      \draw[draw=accentTeal, fill=lightTeal, thick] (0.24,-0.08) circle (0.28cm);
+      \fill[darkSlate] (0.24,-0.08) circle (0.05cm);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  gear/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.1cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \foreach \a in {0,40,...,320} {
+        \draw[draw=mechGray, fill=mutedBg, line width=0.6pt, rotate=\a]
+          (0.28,-0.065) rectangle (0.43,0.065);
+      }
+      \draw[draw=mechGray, fill=mutedBg, thick] (0,0) circle (0.33cm);
+      \draw[draw=mechGray, fill=cardBg, line width=0.6pt] (0,0) circle (0.1cm);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  fixed wall/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=0.7cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, line width=1.3pt] (0.14,-0.42) -- (0.14,0.42);
+      \foreach \y in {-0.34,-0.20,-0.06,0.08,0.22,0.36} {
+        \draw[draw=mechGray, line width=0.7pt] (0.14,\y) -- (-0.06,\y-0.12);
+      }
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  }
+}
+\endinput

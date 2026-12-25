@@ -1,0 +1,49 @@
+% 8. NETWORK, SECURITY AND SYSTEMS
+% Loaded by ../icons.tex -- do not leave blank lines inside \tikzset{...}.
+\tikzset{
+  router/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.4cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=primaryBlue, fill=softBlue, thick, rounded corners=2pt] (-0.55,-0.2) rectangle (0.55,0.2);
+      \draw[white, line width=0.8pt, {Stealth[length=3pt]}-{Stealth[length=3pt]}] (-0.3,0) -- (0.3,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  switch l2/.pic={
+    \engiconparse{#1}\engiconset{primaryBlue}{lightBlue}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.4cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=\engiconstroke, fill=\engiconfill, thick, rounded corners=2pt] (-0.55,-0.17) rectangle (0.55,0.17);
+      \foreach \x in {-0.36,-0.12,0.12,0.36} {
+        \draw[draw=\engiconstroke, fill=cardBg, line width=0.4pt] (\x-0.07,-0.07) rectangle (\x+0.07,0.07);
+      }
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  firewall/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.2cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=dangerRed, fill=lightRed, thick, rounded corners=2pt] (-0.5,-0.35) rectangle (0.5,0.35);
+      \draw[draw=dangerRed, line width=0.4pt]
+        (-0.5,-0.117) -- (0.5,-0.117) (-0.5,0.117) -- (0.5,0.117)
+        (0,-0.35) -- (0,-0.117) (-0.25,-0.117) -- (-0.25,0.117)
+        (0.25,-0.117) -- (0.25,0.117) (0,0.117) -- (0,0.35);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  server/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=0.9cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=mutedBg, thick, rounded corners=2pt] (-0.25,-0.45) rectangle (0.25,0.45);
+      \foreach \y in {0.25,0.05,-0.15} {
+        \draw[draw=mechGray, fill=cardBg, line width=0.4pt] (-0.18,\y) rectangle (0.18,\y+0.12);
+      }
+      \fill[safeGreen] (0,-0.32) circle (0.035cm);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  }
+}
+\endinput

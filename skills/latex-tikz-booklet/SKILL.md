@@ -4,13 +4,13 @@ description: >-
   Bilingual Engineering Notes Agent (v3.2): builds Persian/English XeLaTeX
   lecture notes in content-named topic folders with 11.5pt Vazir/Calibri/Consolas
   typography, pure-TikZ 2D/3D vector diagrams, infographics & mind maps using
-  the strict 3-layer architecture (styles.tex, single-file 81-icon icons.tex,
-  <Topic>/<Topic>.tex + diagrams/*.tex), expanded material palettes (including
-  castIron), section hatching & BOM callouts, 3D extrusion engine (tikz-3dplot,
-  iso view, \drawIsoCylinder), planetary & single-stage gearbox assembly
-  templates, parametric involute gear engine, Git checkpoint/rollback safety,
-  pin-accurate routing, xepersian RTL/LTR isolation, and automated compile + PNG
-  visual QA loops.
+  the strict 3-layer architecture (styles.tex, modular 81-icon icons.tex +
+  icons/*.tex + icons_index.md, <Topic>/<Topic>.tex + diagrams/*.tex), expanded
+  material palettes (including castIron), section hatching & BOM callouts, 3D
+  extrusion engine (tikz-3dplot, iso view, \drawIsoCylinder, \drawGearThreeD),
+  planetary & single-stage gearbox assembly templates, parametric involute gear
+  engine, Git checkpoint/rollback safety, pin-accurate routing, xepersian RTL/LTR
+  isolation, and automated compile + PNG visual QA loops.
 ---
 
 # LaTeX & TikZ Booklet Architect (v3.2)
@@ -18,22 +18,21 @@ description: >-
 Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and composite circuit/control/mechatronics/network diagrams to the bundled `latex-tikz-builder` subagent.
 
 ## When to Use
-- Building or extending a bilingual Persian/English LaTeX + TikZ engineering lecture note (`LaTeX/styles.tex`, `LaTeX/icons.tex`, `LaTeX/main.tex`, `LaTeX/diagrams/*.tex`).
-- Creating or extending reusable `\pic` vector icons inside the single master library `icons.tex` with `(-box)`, `(-label)`, and named pins (`-in/-out`, `-p1/-p2`, `-g/-d/-s`, etc.).
+- Building or extending a bilingual Persian/English LaTeX + TikZ engineering lecture note (`styles.tex`, `icons.tex`, `<Topic>/<Topic>.tex`, `diagrams/*.tex`).
+- Creating or extending reusable `\pic` vector icons inside the modular category files under `resources/icons/` (loaded by master entry point `icons.tex`) with `(-box)`, `(-label)`, and named pins (`-in/-out`, `-p1/-p2`, `-g/-d/-s`, etc.).
 - Drawing composite control, mechatronics, power electronics, robotics, or network topology diagrams with `tcolorbox` (`diagramcard`, `subcard`, `engnote`, plus pedagogical boxes `visualbox`, `insightbox`, `trapbox`, `erratabox`, `resultbox`, `examplecard`, `givenfindgrid`), `pgfplots` analytical curves, semantic `zone`/`badge` layers, `xepersian` RTL/LTR safety, and PNG visual QA.
 - Supporting multi-mode study profiles (`[MODE: DEEP]`, `[MODE: CHEATSHEET]`, `[MODE: QUIZ]` with `out/flashcards.csv`) and OneNote-compatible self-contained HTML export (`[OUTPUT: HTML]`).
 
-## Bundled Starter Kit (`./resources/`)
-When a workspace does not yet contain a `LaTeX/` (or existing `latex/`) folder, seed it from `./resources/`:
-- `.gitignore` (excludes transient TeX build artifacts)
-- `AGENT_RULES.md` (v3.0 rules, `11.5pt` Vazir/Calibri/Consolas typography, topic-named folder architecture, infographic & mind map rules, Git rollback protocol, solid-opaque 3D rules, external dimensioning, PNG rejection checklist, `pgfplots`, multi-mode profiles, automated `tex_to_onenote.py` HTML export, gearbox assembly composition, and changelog)
-- `styles.tex` (packages including `tikz-3dplot`, `pgfplots` `compat=1.18`, `multicol`, TikZ libraries `patterns`, `3d`, `shadings`, `mindmap`, `trees`, `chains`, `shapes.callouts`, 13 semantic + material palettes including `castIron`, section hatching, `cut line`/`break edge`/`virtual tooth` & `bom balloon` callouts, connectors, machine design styles, parametric involute gear macros, 3D & isometric extrusion styles + `\drawIsoCylinder`, zones, badges, `tcolorbox` cards, v2.8 pedagogical callout/example boxes, and v3.0 `eng mindmap`/`branch ...`/`info step`/`kpi card` infographic & mind map engine)
-- `icons.tex` (single-file master library with 81 verified 2D/3D `\pic` icons across 12 categories, including shafts, keys, seals, bearings, gears & planetary gearsets)
+## Bundled Shared Core (`./resources/`)
+The shared core stays inside `./resources/` (referenced via `\input{styles}` and `\input{icons}` through `build.sh` `TEXINPUTS`):
+- `AGENT_RULES.md` (single source of truth: v3.2 rules, `11.5pt` Vazir/Calibri/Consolas typography, topic-named folder architecture, infographic & mind map rules, Git rollback protocol, solid-opaque 3D rules, external dimensioning, PNG rejection checklist, `pgfplots`, multi-mode profiles, automated `tex_to_onenote.py` HTML export, gearbox assembly composition, RTL tables, and changelog)
+- `icons_index.md` (auto-generated lightweight lookup table of category, `pic` name, and named anchor coordinates — read this first before looking up or editing `icons/*.tex`)
+- `styles.tex` (packages including `tikz-3dplot`, `pgfplots` `compat=1.18`, `multicol`, `array`, `booktabs`, `tabularx`, `colortbl`, `eso-pic`, TikZ libraries, 13 semantic + material palettes including `castIron`, section hatching, `cut line`/`break edge`/`virtual tooth` & `bom balloon` callouts, connectors, machine design styles, parametric involute gear macros, 3D & isometric extrusion styles + `\drawIsoCylinder` + `\drawGearThreeD`, `\enablePageBorder`, `\entcell`, `\tablehead`, zones, badges, `tcolorbox` cards, pedagogical callout/example boxes, and infographic & mind map engine)
+- `icons.tex` & `icons/*.tex` (master entry point loading 12 modular category files with 81 verified 2D/3D `\pic` icons across shafts, keys, seals, bearings, gears, planetary gearsets, control, sensors, motors, electronics, power, robotics, network, and ROS 2)
 - `diagrams/gearbox_assembly.tex` & `diagrams/planetary_gearbox_3d.tex` (reusable full-width gearbox assembly and 2D/3D planetary gearset templates)
-- `build_catalog.py` (auto-generates `catalog_grid.tex` from `icons.tex` using `ensubcard`)
+- `build_catalog.py` (auto-generates `catalog_grid.tex` and `icons_index.md` from `icons.tex` + `icons/*.tex`)
 - `build.sh` (`latexmk` + `pdftoppm -r 100 -png` supporting topic-folder targets `<Topic>/<Topic>.tex` -> `<Topic>/out/`, plus optional `--html` OneNote export)
-- `tex_to_onenote.py` (deterministic `main.tex` -> OneNote HTML5 converter with 300 DPI trimmed figures/equations and table/accent `<td>` layouts)
-- `tests/test-icon.tex`, `tests/test-3d-bearings-gears.tex`, `tests/test-v25-gearbox.tex`, and `tests/test-v28-styles.tex` (standalone verification harnesses)
+- `tex_to_onenote.py` (deterministic `<Topic>.tex` -> OneNote HTML5 converter with 300 DPI trimmed figures/equations and table/accent `<td>` layouts)
 
 ## Execution Workflow
 1. Invoke `invoke_subagent` with `TypeName: "latex-tikz-builder"` and `Workspace: "inherit"`.

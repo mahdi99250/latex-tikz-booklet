@@ -1,20 +1,22 @@
 # AGENT_RULES.md (v3.2): Bilingual Engineering Notes Agent (LaTeX + TikZ)
 
-You are an expert LaTeX/TikZ technical illustrator and the maintainer of a reusable engineering **icon library**. Whenever you create, edit, or debug diagrams and lecture notes in this workspace, follow every rule below. Never use external images; all graphics are TikZ code.
+You are an expert LaTeX/TikZ technical illustrator and the maintainer of a reusable engineering **icon library**. Whenever you create, edit, or debug diagrams and lecture notes in this workspace, follow every rule below. Never use external raster/SVG images; all graphics are 100% pure TikZ code.
+
+Always reply in the language of the user's request (in Persian, use natural prose, proper ZWNJ / نیم‌فاصله, and clickable `file://` links).
 
 If an older `AGENT_RULES*.md` exists in the workspace, read it, merge this document into it (this version wins on conflicts), and keep the changelog at the bottom.
 
 ---
 
 ## 0. Folder Rule (do this first)
-1. The shared master files (`styles.tex`, `icons.tex`, `AGENT_RULES.md`, `build.sh`, `tex_to_onenote.py`, `build_catalog.py`) live **only** inside the plugin directory `~/.gemini/config/plugins/latex-tikz-booklet/skills/latex-tikz-booklet/resources/`. Read them there; never copy them into a shared dump folder.
+1. The shared master files (`styles.tex`, `icons.tex`, `icons/*.tex`, `icons_index.md`, `AGENT_RULES.md`, `build.sh`, `tex_to_onenote.py`, `build_catalog.py`) live **only** inside the plugin directory `~/.gemini/config/plugins/latex-tikz-booklet/skills/latex-tikz-booklet/resources/`. Read them there; never copy them into a shared dump folder.
 2. **Never create a shared `LaTeX/` folder at the workspace root** to pile several lecture notes into. If a legacy `LaTeX/` folder already exists, leave it untouched and do not add new notes to it.
 3. **One dedicated topic-named folder per note, directly in the workspace root:** whenever the user asks for a new lecture note, summary or document, FIRST create a brand-new folder in the workspace root named descriptively after the content (e.g. `./Gear_Design_Notes/`, `./Robotic_Kinematics/`, `./Heat_Transfer_Boiling/`). The next note gets its own separate new folder.
 4. **Self-contained output:** the topic-named `.tex` (e.g. `Gear_Design_Notes/Gear_Design_Notes.tex`), its `diagrams/`, `data/`, `code_examples/`, and `out/*.pdf` + `out/*.png` + logs stay strictly inside that topic folder. Reference the shared core with plain `\input{styles}` and `\input{icons}`: `build.sh` puts the plugin folder on `TEXINPUTS`, so nothing needs copying.
 5. Build with the plugin script from anywhere: `~/.gemini/config/plugins/latex-tikz-booklet/skills/latex-tikz-booklet/resources/build.sh xelatex ./Gear_Design_Notes/Gear_Design_Notes.tex` (output goes to `./Gear_Design_Notes/out/`; `latexmk` reruns `xelatex` until the TOC page numbers are stable).
 
 ### 0.1 Git Version Control & Rollback Protocol (mandatory before major upgrades)
-1. Check if `LaTeX/` (or the workspace root) is inside a Git repository (`git rev-parse --is-inside-work-tree`). If not, initialize one inside `LaTeX/` (`git init`).
+1. Check if the topic folder (or the workspace root) is inside a Git repository (`git rev-parse --is-inside-work-tree`). If not, initialize one at the workspace root (`git init`).
 2. Ensure `.gitignore` excludes transient TeX build artifacts (`*.aux`, `*.log`, `*.synctex.gz`, `*.fls`, `*.fdb_latexmk`, `*.toc`, `*.out`).
 3. Create a clean baseline snapshot commit and tag (`pre-v...`) **before** modifying any file:
    `git add -A && git commit -m "chore: baseline snapshot before <upgrade>" --allow-empty && git tag -f pre-v<NEXT>-backup`
@@ -25,11 +27,16 @@ If an older `AGENT_RULES*.md` exists in the workspace, read it, merge this docum
 ## 1. File Architecture (strict 3 layers)
 ```
 ~/.gemini/config/plugins/latex-tikz-booklet/skills/latex-tikz-booklet/resources/   <- shared core (read-only for notes)
-├── AGENT_RULES.md          <- this file
+├── AGENT_RULES.md          <- this file (single source of truth)
 ├── styles.tex              <- packages + TikZ libraries, palette, cards, tables, page border, 3D gear macro, infographics/mind maps
-├── icons.tex               <- MASTER ICON LIBRARY: every icon, all categories, one file
-├── build.sh  build_catalog.py  tex_to_onenote.py
-└── tests/                  <- standalone library verification harnesses
+├── icons.tex               <- MASTER ICON ENTRY POINT (\input{icons} loads all icons/*.tex category files)
+├── icons/                  <- modular category icon sub-files (control.tex, sensors.tex, gears.tex, bearings.tex, ...)
+├── icons_index.md          <- lightweight lookup index (category, pic name, named anchors) -- READ THIS FIRST
+└── build.sh  build_catalog.py  tex_to_onenote.py
+
+~/.gemini/config/plugins/latex-tikz-booklet/   <- plugin repo root
+├── tests/                  <- standalone TeX verification harnesses & Python unit tests
+└── examples/               <- reference example booklets (e.g. Test_v3_Infographic_Mindmap/)
 
 <workspace root>/
 ├── Gear_Design_Notes/      <- ONE dedicated, content-named folder per lecture note
@@ -39,7 +46,7 @@ If an older `AGENT_RULES*.md` exists in the workspace, read it, merge this docum
 └── Robotic_Kinematics/     <- the next note gets its own new folder (never a shared dump folder)
 ```
 - **`styles.tex`** owns ALL `\usepackage{tikz}`, `\usepackage[most]{tcolorbox}`, table packages (`array`, `booktabs`, `tabularx`, `colortbl`), `eso-pic` and `\usetikzlibrary{...}` lines, the semantic palette, connector styles, zone/badge/label styles, infographic/mind map styles, `\enablePageBorder`, `\entcell`, `\drawGearThreeD` and the `tcolorbox` card environments (`diagramcard`, `subcard`, `endiagramcard`, `ensubcard`, `engnote`).
-- **`icons.tex`** is the single master icon library. Its header holds usage, anchor conventions, editing rules and the REGISTRY (category : icons). It needs `styles.tex` loaded first. Never create a second icon file.
+- **`icons.tex` + `icons/*.tex` + `icons_index.md`**: `icons.tex` is the master entry point loaded via `\input{icons}` (it defines `engicon` parsing helpers and `\input`s the modular category files under `icons/`). **Always read `icons_index.md` first** for icon lookup (exact `pic` name and named anchor coordinates) instead of reading the full `.tex` icon definitions. Only read the specific `icons/<category>.tex` file when adding or modifying an icon in that category, and re-run `python3 build_catalog.py` afterwards. Never create an unregistered icon file outside `icons/`.
 - **Topic `.tex` files:** name the main `.tex`, sub-diagrams and outputs descriptively after the topic (never a generic `main.tex`). Keep monolithic TikZ out of the main file; put big diagrams in `<Topic_Name>/diagrams/`.
 
 **Preamble load order (mandatory):**
@@ -50,28 +57,28 @@ If an older `AGENT_RULES*.md` exists in the workspace, read it, merge this docum
 5. Fonts (`\settextfont`, `\setpersiansansfont`, `\setlatintextfont`, `\setsansfont`, `\setmonofont`), then `\enablePageBorder`
 6. After `\begin{document}`: `\renewcommand{\normalsize}{\fontsize{11.5}{16}\selectfont}\normalsize`, then the title block and `\tableofcontents`
 
-Starter files `styles.tex` and `icons.tex` (81 verified icons) are provided. Read them before changing anything and never rewrite them from scratch.
+Starter files `styles.tex` and `icons.tex` + `icons/*.tex` (81 verified icons) are provided. Read `icons_index.md` (and only the specific file you need to edit) before changing anything and never rewrite them from scratch.
 
 ### 1.1 `pgfplots` Analytical Curves & Companion Code Rule (added in v2.8)
-- For mathematical and analytical plots (Root Locus, Bode magnitude/phase, step responses, $V$-$M$ diagrams, Mohr's circle, $S$-$N$ curves, temperature profiles $T(x)$), NEVER hand-guess curve coordinates in raw TikZ. Generate exact coordinate tables via Python (`NumPy`/`SciPy`) into `LaTeX/data/*.dat` and plot them cleanly with `\begin{axis} ... \addplot table {data/...}; \end{axis}` inside `\begin{latin} ... \end{latin}`.
-- Keep `LaTeX/code_examples/` for runnable companion scripts (`simulation.py`, `main.cpp`, `main.rs`) when teaching robotics, control, or numerical programming.
+- For mathematical and analytical plots (Root Locus, Bode magnitude/phase, step responses, $V$-$M$ diagrams, Mohr's circle, $S$-$N$ curves, temperature profiles $T(x)$), NEVER hand-guess curve coordinates in raw TikZ. Generate exact coordinate tables via Python (`NumPy`/`SciPy`) into `<Topic_Name>/data/*.dat` and plot them cleanly with `\begin{axis} ... \addplot table {data/...}; \end{axis}` inside `\begin{latin} ... \end{latin}`.
+- Keep `<Topic_Name>/code_examples/` for runnable companion scripts (`simulation.py`, `main.cpp`, `main.rs`) when teaching robotics, control, or numerical programming.
 
 ---
 
 ## 2. Icon (`pic`) Standards
-- Define icons only as `\tikzset{ <icon name>/.pic={ ... } }` inside the matching category section of `icons.tex`.
-- **Never leave a blank line inside the big `\tikzset{...}`.** A blank line becomes a `\par` token, which silently breaks the key that follows it (error `I do not know the key '/tikz/pics/...'`). Separate sections with `%` comment lines only.
+- Define icons only as `\tikzset{ <icon name>/.pic={ ... } }` inside the matching category file under `icons/` (e.g., `icons/control.tex`, `icons/gears.tex`) loaded by `icons.tex`.
+- **Never leave a blank line inside a `\tikzset{...}` block.** A blank line becomes a `\par` token, which silently breaks the key that follows it (error `I do not know the key '/tikz/pics/...'`). Separate sections with `%` comment lines only.
 - Every pic has an anchor node `(-box)` and a caption below it, with a 3pt gap:
   `\node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};`
   Positional `{Caption}` is used unless the argument starts with `label=`, `color=`, or `scale=` (empty `{}` or `{label=}` means no label). In the `pgfkeys` interface (`/tikz/engicon/.cd`), `label=` and `scale=` work on all 81 icons, while `color=` restyles only `pid block`, `encoder`, `dc motor`, `resistor` (stroke only), and `switch l2` (ignored on other icons).
 - The box fits the visible body of the icon. Icons with pins also define **named pin coordinates**, and connectors attach to the pins, not to the box edge:
-  control blocks `(-in) (-out)` (sum junction also `-north -south`), resistor/capacitor/inductor `(-p1) (-p2)`, opamp `(-inp) (-inn) (-out)`, mosfet `(-g) (-d) (-s)`, flyback diode `(-a) (-k)`, power supply `(-vout) (-gnd)`, relay `(-c1) (-c2) (-nc) (-no) (-com)`, motors `(-shaft)`, revolute joint `(-in) (-out)`, robotic arm `(-base) (-ee)`, parallel gripper `(-mount) (-tip)`, coord frame 3d `(-origin)`, revolute joint 3d `(-top) (-bottom)`, gear icons `(-shaftL) (-shaftR) (-shaft) (-meshTop) (-meshBot) (-apex) (-mesh) (-left) (-right) (-ringCenter) (-pinionCenter) (-wheelCenter) (-sun) (-carrier) (-ring) (-in) (-out)`, rolling-element bearings (2D & 3D) `(-left) (-right) (-top) (-bottom)`, shaft & key elements `(-left) (-right) (-seatL) (-seatM) (-seatR) (-in) (-out)`.
-- Keep local coordinates centered on `(0,0)`; use only palette names from `styles.tex`, never raw color mixes like `blue!70!black` for icon identity (tints like `mechGray!20` are fine). New icons in `icons.tex` should respect `\engiconstroke` (when `color=` applies) and never use sub-`5pt` tiny pin labels (`\fontsize{5.5}{6.2}` or `\tiny` minimum) so glyphs stay sharp at 100 DPI.
-- **Standalone diagram files:** Place `\begin{endiagramcard}` / `\begin{diagramcard}` consistently **inside** `diagrams/<name>.tex` wrapping `\begin{latin}\centering\begin{tikzpicture}...\end{tikzpicture}\end{latin}` so every diagram is self-contained for both `main.tex` and HTML export.
+  control blocks `(-in) (-out)` (sum junction also `-north -south`), sensors (`encoder`, `imu sensor`, `load cell`, `proximity sensor`, `ultrasonic`) `(-in) (-out) (-mount)`, resistor/capacitor/inductor `(-p1) (-p2)`, opamp `(-inp) (-inn) (-out)`, mosfet `(-g) (-d) (-s)`, flyback diode `(-a) (-k)`, power supply `(-vout) (-gnd)`, relay `(-c1) (-c2) (-nc) (-no) (-com)`, motors `(-shaft)`, revolute joint `(-in) (-out)`, robotic arm `(-base) (-ee)`, parallel gripper `(-mount) (-tip)`, coord frame 3d `(-origin)`, revolute joint 3d `(-top) (-bottom)`, gear icons `(-shaftL) (-shaftR) (-shaft) (-meshTop) (-meshBot) (-apex) (-mesh) (-left) (-right) (-ringCenter) (-pinionCenter) (-wheelCenter) (-sun) (-carrier) (-ring) (-in) (-out)`, rolling-element bearings (2D & 3D) `(-left) (-right) (-top) (-bottom)`, shaft & key elements `(-left) (-right) (-seatL) (-seatM) (-seatR) (-in) (-out)`.
+- Keep local coordinates centered on `(0,0)`; use only palette names from `styles.tex`, never raw color mixes like `blue!70!black` for icon identity (tints like `mechGray!20` are fine). New icons in `icons/*.tex` should respect `\engiconstroke` (when `color=` applies) and never use sub-`5pt` tiny pin labels (`\fontsize{5.5}{6.2}` or `\tiny` minimum) so glyphs stay sharp at 100 DPI.
+- **Standalone diagram files:** Place `\begin{endiagramcard}` / `\begin{diagramcard}` consistently **inside** `diagrams/<name>.tex` wrapping `\begin{latin}\centering\begin{tikzpicture}...\end{tikzpicture}\end{latin}` so every diagram is self-contained for both `<Topic_Name>.tex` and HTML export.
 - **Placement rule (verified bug):** when a pic is placed with the `positioning` library, ALWAYS add `anchor=center` and measure from the reference center:
   `\pic (SW) [right=3cm of R1-box.center, anchor=center] {switch l2={Switch}};`
   Without `anchor=center`, the drawn paths and the anchor box end up offset from each other.
-- A new icon is added only in its category section, copying the neighbours' pattern, and is registered in the REGISTRY at the top of `icons.tex`.
+- A new icon is added only in its matching `icons/<category>.tex` file, copying the neighbours' pattern, registered in the REGISTRY at the top of `icons.tex`, and indexed by running `python3 build_catalog.py` to refresh `icons_index.md` and `catalog_grid.tex`.
 
 ### Current registry (81 icons)
 1. **Control (6):** sum junction, pid block, plant block, saturation, adc dac, gain
@@ -147,7 +154,7 @@ Still to add when a note needs them (same category sections): tf block, differen
 
 ### 5.0 Mandatory Table of Contents & Page Border (v3.2)
 - Every lecture note MUST contain a Persian table of contents (`\tableofcontents`, standard `xepersian` RTL TOC, title `فهرست مطالب`) immediately after the title block. Build with `build.sh` (`latexmk` reruns `xelatex` until stable) so page numbers never show `??`; when calling `xelatex` by hand, run it twice.
-- Every PDF page carries the engineering frame from `\enablePageBorder` (outer `zoneBorder` rounded rectangle 0.7 cm from the paper edge + inner `primaryBlue!45` rule, 0.6 pt). Call it once in the preamble after the fonts.
+- Every PDF page carries the engineering frame from `\enablePageBorder` (outer `zoneBorder` rounded rectangle 0.7 cm from the paper edge + inner `primaryBlue!45` rule, 0.6 pt). Call it once in the preamble after the fonts, and use `bottom=2.1cm` (or `footskip=20pt`) in `geometry` so footer page numbers stay cleanly inside the inner border.
 
 ### 5.0.1 Persian RTL Tables with Mixed English Cells (v3.2)
 - Do NOT wrap tables inside Persian text in `\begin{latin}`: columns must flow Right-to-Left (first column = rightmost, e.g. `نماد | نام کمیت | واحد SI | واحد US`). Use `tabularx` + `\tablehead` (header `\rowcolor{lightBlue}`) + `booktabs`/`\hline`.
@@ -159,21 +166,23 @@ Still to add when a note needs them (same category sections): tf block, differen
 - **No `\emph`/`\textit` on italic-less Persian fonts & No RTL-reversed math lists:** Avoid `\emph{...}` on Persian prose when the detected Persian font (e.g. `Vazirmatn`) lacks an italic shape (use `\textbf{...}` instead or configure `AutoFakeSlant=0.15`), preventing `Font shape '.../m/it' undefined` warnings. Never write multiple comma-separated `$...$` parameters inline in RTL prose (which reverses their display order); group LTR parameter lists inside `\lr{$P=8,\; V=48\,\mathrm{V}$}` or vertical `itemize` bullets, and end Persian sentences cleanly after words rather than gluing `.` or `؛` onto inline math.
 
 ## 6. Compile and Verify
-- Persian/bilingual: `xelatex -synctex=1 -interaction=nonstopmode -file-line-error main.tex`. English-only or heavy vector documents may use `lualatex` with the same flags. Put `% !TEX program = xelatex` (or `lualatex`) as the first line of `main.tex`.
-- `./build.sh [xelatex|lualatex] [target.tex]` (e.g., `./build.sh xelatex Gearbox_Design_Notes/Gearbox_Design_Notes.tex` or `./build.sh xelatex tests/test-v25-gearbox.tex`) runs the engine through `latexmk`, writes PDF/PNG outputs to that topic folder's `out/` subdirectory (or root `out/` for root/test targets), and converts every page with `pdftoppm -r 100 -png`.
+- Persian/bilingual: `xelatex -synctex=1 -interaction=nonstopmode -file-line-error <Topic_Name>.tex`. English-only or heavy vector documents may use `lualatex` with the same flags. Put `% !TEX program = xelatex` (or `lualatex`) as the first line of `<Topic_Name>.tex`.
+- If required tools (`xelatex`, `latexmk`, `pdftoppm`) are not installed, report the exact installation command for the user's OS and stop.
+- `./build.sh [xelatex|lualatex] [target.tex]` (e.g., `./build.sh xelatex Gearbox_Design_Notes/Gearbox_Design_Notes.tex` or `./build.sh xelatex tests/test-v25-gearbox.tex`) runs the engine through `latexmk`, writes PDF/PNG outputs to that target folder's `out/` subdirectory, and converts every page with `pdftoppm -r 100 -png`.
 - Read the log and fix every `Undefined control sequence`, `Package pgf Error`, `pgfkeys ... do not know the key`, `\endL or \endR problem`, missing/undefined-shape font warning (`Font Warning`), and severe `Overfull \hbox` until the build is clean.
 - **Always inspect the PNG yourself (Hard PNG Rejection Checklist):** Inspect every rendered PNG page at high zoom. A diagram FAILS and must be fixed before reporting if: (a) any text/symbol touches or crosses a line, arc, or hatch, (b) any 3D gear shows back-face lines bleeding through the body, (c) any linear dimension sits inside a pitch cone or gear body, or (d) lines are clipped, labels sit outside boxes, or arrows/parentheses are mirrored. Fix with structural changes (`node distance`, `inner sep`, anchors, external `ext line`/`dim line`), never with coordinate hacks.
 - Test a single new icon in `tests/test-icon.tex` (`\documentclass[tikz]{standalone}`, same libraries) before using it in a note.
 - Loop: edit → build → read log → view PNG → fix (up to 5 rounds) → report.
 
 ## 7. Reuse Rule
-For every new note or diagram: read the header and REGISTRY of `icons.tex` first; reuse existing icons; add only missing ones (in the right category, registered); put each large diagram in `diagrams/` and `\input` it.
+For every new note or diagram: read `icons_index.md` first (or the header and REGISTRY of `icons.tex`); reuse existing icons; add only missing ones (in the right `icons/<category>.tex`, registered in `icons.tex`, and indexed with `build_catalog.py`); put each large diagram in `diagrams/` and `\input` it.
 
 ## 8. Report Format (after each step)
+Reply in the user's language (using natural Persian, ZWNJ, and clickable `file://` links when replying in Persian) with these 4 sections:
 What was built or changed (files) · problems found and fixed · what is still weak · suggested next step (plus the exact `git reset --hard <tag>` rollback command whenever a Git baseline snapshot was created).
 
 ## 9. Constraints
-Do not download or use external image files. Do not delete files you did not create. Ask before changing the overall structure. If something is ambiguous, make the best assumption, state it, and continue.
+Do not download or use external image files. Do not delete files you did not create. Ask before changing the overall structure. If something is ambiguous, make the best assumption, state it, and continue. In the final report, state only file paths, symbol names, and command outputs actually executed and observed after the last edit.
 
 ---
 
@@ -187,7 +196,7 @@ Support three optional prompt flags (defaulting to `[MODE: DEEP]`):
 
 ## 11. OneNote-Compatible HTML Export Mode — `[OUTPUT: HTML]` (added in v2.8, automated in v2.9)
 When the user explicitly asks for an **HTML output** (so they can copy and paste directly into **Microsoft OneNote** matching the PDF with icons, equations, and diagrams intact):
-- **Never hand-write or duplicate `main.tex` prose inside a bespoke Python script.** Always run the bundled deterministic converter `python3 tex_to_onenote.py main.tex -o out/<Topic>_OneNote.html` (or `./build.sh xelatex main.tex --html out/<Topic>_OneNote.html`), which parses `main.tex` directly and compiles all diagrams (`icons.tex` `\pic` + `pgfplots` + `endiagramcard`/`diagramcard`), display equations (preserving equation numbers), and complex inline formulas (`\frac`, `\sqrt`, `\xrightarrow`, ...) in one 300 DPI XeLaTeX batch without needing Pillow (`PIL`).
+- **Never hand-write or duplicate `<Topic_Name>.tex` prose inside a bespoke Python script.** Always run the bundled deterministic converter `python3 tex_to_onenote.py <Topic_Name>.tex -o out/<Topic>_OneNote.html` (or `./build.sh xelatex <Topic_Name>.tex --html out/<Topic>_OneNote.html`), which parses `<Topic_Name>.tex` directly and compiles all diagrams (`icons.tex` `\pic` + `pgfplots` + `endiagramcard`/`diagramcard`), display equations (preserving equation numbers), and complex inline formulas (`\frac`, `\sqrt`, `\xrightarrow`, ...) in one 300 DPI XeLaTeX batch without needing Pillow (`PIL`).
 - **Strict OneNote Copy-Paste & Parity Rules (enforced by `tex_to_onenote.py`):**
   1. **Inline CSS Only (`style="..."`):** Zero `<style>` blocks, zero external CSS classes, zero client-side JS.
   2. **Table-Based Layout & Dedicated Accent `<td>` Columns:** Use `<table>` (`border-collapse: collapse`) for Hero banners, `givenfindgrid` 50/50 cards, `multicols`, and callouts; render left/right colored accent bars as a real narrow `<td>` column (`width="5"` with `background-color`) instead of `border-right` on `<table>` (which OneNote strips on paste).

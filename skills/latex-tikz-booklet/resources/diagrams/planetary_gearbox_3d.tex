@@ -55,46 +55,25 @@
     \end{scope}
     \node[sig label, text=darkSlate] at (-0.75, -1.55) {3D Planetary Cutaway};
 
-    % Right: 3D keyed involute spur gear on stepped shaft
-    \begin{scope}[shift={(2.25, 0.15)}, iso view, scale=1.22]
+    % Right: 3D keyed involute spur gear on stepped shaft using strict Painter's order macro
+    \begin{scope}[shift={(2.25, 0.10)}, iso view, scale=1.18]
       % Rear stepped shaft (z=0.35..0.95)
       \drawIsoCylinder{0.35}{0.95}{0.18}{iso steel}
-      % Rear involute face (z=0.35, N=12 <= 20)
-      \begin{scope}[canvas is xy plane at z=0.35]
-        \drawInvoluteSector{0.095}{12}{20}{0}{-6}{5}{draw=steelBlue, fill=lightSteel, line width=0.8pt}
-      \end{scope}
-      % Visible extruded tooth flanks & root bridges
-      \foreach \k in {-2,-1,0,1,2,3,4,5} {
-        \pgfmathsetmacro{\aOne}{\k*30 - 5.2}
-        \pgfmathsetmacro{\aTwo}{\k*30 + 5.2}
-        \pgfmathsetmacro{\aFlank}{\k*30 + 11.5}
-        \draw[iso curved blue, line width=0.6pt]
-          ({0.451*cos(\aFlank)}, {0.451*sin(\aFlank)}, 0.35)
-          -- ({0.451*cos(\aFlank)}, {0.451*sin(\aFlank)}, 0)
-          -- ({0.665*cos(\aTwo)}, {0.665*sin(\aTwo)}, 0)
-          -- ({0.665*cos(\aTwo)}, {0.665*sin(\aTwo)}, 0.35) -- cycle;
-        \draw[iso curved blue, line width=0.6pt]
-          ({0.665*cos(\aOne)}, {0.665*sin(\aOne)}, 0.35)
-          -- ({0.665*cos(\aOne)}, {0.665*sin(\aOne)}, 0)
-          -- ({0.665*cos(\aTwo)}, {0.665*sin(\aTwo)}, 0)
-          -- ({0.665*cos(\aTwo)}, {0.665*sin(\aTwo)}, 0.35) -- cycle;
-      }
-      % Front involute face (z=0)
-      \begin{scope}[canvas is xy plane at z=0]
-        \drawInvoluteSector{0.095}{12}{20}{0}{-6}{5}{draw=primaryBlue, fill=lightBlue, line width=0.95pt}
-      \end{scope}
-      % Front stepped shaft + parallel key
-      \drawIsoCylinder{-0.55}{0}{0.18}{iso steel}
+      % Strict back-to-front involute spur gear (N=12 <= 20, m=0.095, phi=20, b=0.35)
+      \drawGearThreeD{0.095}{12}{20}{0.35}
+      % Extended front shaft + brass parallel key in front of hub
+      \drawIsoCylinder{-0.62}{-0.20}{0.14}{iso steel}
       \filldraw[iso brass, line width=0.6pt]
-        (-0.04,0.17,-0.45) -- (0.04,0.17,-0.45) -- (0.04,0.23,-0.45) -- (-0.04,0.23,-0.45) -- cycle;
+        (-0.04,0.13,-0.55) -- (0.04,0.13,-0.55) -- (0.04,0.19,-0.55) -- (-0.04,0.19,-0.55) -- cycle;
       \filldraw[iso brass, line width=0.6pt]
-        (0.04,0.17,-0.45) -- (0.04,0.17,-0.02) -- (0.04,0.23,-0.02) -- (0.04,0.23,-0.45) -- cycle;
+        (0.04,0.13,-0.55) -- (0.04,0.13,-0.22) -- (0.04,0.19,-0.22) -- (0.04,0.19,-0.55) -- cycle;
       \filldraw[iso brass, line width=0.6pt]
-        (-0.04,0.23,-0.45) -- (0.04,0.23,-0.45) -- (0.04,0.23,-0.02) -- (-0.04,0.23,-0.02) -- cycle;
-      \draw[axis z] (0,0,0.95) -- (0,0,1.40) node[above right, font=\tiny\sffamily] {$z$};
+        (-0.04,0.19,-0.55) -- (0.04,0.19,-0.55) -- (0.04,0.19,-0.22) -- (-0.04,0.19,-0.22) -- cycle;
+      \coordinate (KeyMid) at (0.0, 0.19, -0.40);
+      \draw[axis z] (0,0,0.95) -- (0,0,1.42) node[above right, font=\tiny\sffamily] {$z$};
     \end{scope}
-    \node[sig label, text=brassGold] (PK) at (2.15, 1.35) {Parallel Key};
-    \draw[callout dot] (PK.south) -- (2.00, 0.25);
+    \node[val label, text=brassGold] (PK) at (1.35, 1.30) {Parallel Key};
+    \draw[callout dot] (PK.south east) -- (KeyMid);
     \node[sig label, text=darkSlate] at (2.20, -1.55) {3D Keyed Involute Gear ($N=12$)};
   \end{scope}
 \end{tikzpicture}

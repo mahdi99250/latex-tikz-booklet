@@ -1,10 +1,10 @@
 % !TEX program = xelatex
-% Build from core root:  ./build.sh xelatex Test_v3_Infographic_Mindmap/Test_v3_Infographic_Mindmap.tex
+% Build from repo root:  ./skills/latex-tikz-booklet/resources/build.sh xelatex examples/Test_v3_Infographic_Mindmap/Test_v3_Infographic_Mindmap.tex
 \documentclass[11pt,a4paper]{article}
 \usepackage[a4paper,top=1.4cm,bottom=1.4cm,left=1.5cm,right=1.5cm]{geometry}
 \usepackage{amsmath,amssymb}
-\input{../styles}
-\input{../icons}
+\input{styles}
+\input{icons}
 \usepackage{xepersian}
 
 % Font verification (via fc-list):
@@ -38,8 +38,9 @@
 \begin{latin}
 \begin{tcolorbox}[colback=mutedBg, colframe=zoneBorder, boxrule=0.5pt, arc=3pt, top=4pt, bottom=4pt, left=8pt, right=8pt]
 \ttfamily\small
-./build.sh xelatex Test\_v3\_Infographic\_Mindmap/Test\_v3\_Infographic\_Mindmap.tex\\
-\textcolor{accentTeal}{\# Output: Test\_v3\_Infographic\_Mindmap/out/Test\_v3\_Infographic\_Mindmap.pdf \& *.png}
+./skills/latex-tikz-booklet/resources/build.sh xelatex \textbackslash\\
+\quad examples/Test\_v3\_Infographic\_Mindmap/Test\_v3\_Infographic\_Mindmap.tex\\
+\textcolor{accentTeal}{\# Output: examples/Test\_v3\_Infographic\_Mindmap/out/Test\_v3\_Infographic\_Mindmap.pdf \& *.png}
 \end{tcolorbox}
 \end{latin}
 

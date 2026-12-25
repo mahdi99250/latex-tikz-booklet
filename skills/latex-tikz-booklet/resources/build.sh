@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# build.sh (v3.2) -- compile any topic folder .tex file (workspace root or plugin tests/)
+# build.sh (v3.2) -- compile any topic folder .tex file (workspace root or repo tests/)
 #   ./build.sh xelatex /path/to/workspace/Gear_Design_Notes/Gear_Design_Notes.tex
 #   ./build.sh xelatex tests/test-v28-styles.tex
 # Output (PDF + PNG + logs) always goes to <folder-of-target>/out/ .
-# Core libraries (styles.tex, icons.tex) are found through TEXINPUTS (this script's folder).
+# Core libraries (styles.tex, icons.tex, icons/*.tex) are found through TEXINPUTS.
 set -euo pipefail
 
 CALL_DIR="$PWD"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$ROOT/../../.." 2>/dev/null && pwd || echo "$ROOT")"
 
 for cmd in latexmk pdftoppm; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
@@ -31,9 +32,11 @@ case "$ENGINE" in
     ;;
 esac
 
-# Resolve target: caller-relative first, then plugin-root-relative (tests/...)
+# Resolve target: caller-relative first, then repo-root-relative, then resources-relative
 if [ -f "$TARGET" ]; then
   TARGET_ABS="$(cd "$(dirname "$TARGET")" && pwd)/$(basename "$TARGET")"
+elif [ -f "$REPO_ROOT/$TARGET" ]; then
+  TARGET_ABS="$(cd "$(dirname "$REPO_ROOT/$TARGET")" && pwd)/$(basename "$TARGET")"
 elif [ -f "$ROOT/$TARGET" ]; then
   TARGET_ABS="$(cd "$(dirname "$ROOT/$TARGET")" && pwd)/$(basename "$TARGET")"
 else
@@ -45,13 +48,8 @@ TARGET_DIR="$(dirname "$TARGET_ABS")"
 TEXFILE="$(basename "$TARGET_ABS")"
 BASENAME="$(basename "$TARGET_ABS" .tex)"
 
-if [ "$TARGET_DIR" = "$ROOT/tests" ]; then
-  WORK_DIR="$ROOT"
-  TEX_ARG="tests/$TEXFILE"
-else
-  WORK_DIR="$TARGET_DIR"
-  TEX_ARG="$TEXFILE"
-fi
+WORK_DIR="$TARGET_DIR"
+TEX_ARG="$TEXFILE"
 
 if [ "$(basename "$ROOT")" = "core" ]; then
   CORE_DIR="$ROOT"
@@ -61,8 +59,13 @@ else
   LATEX_PARENT="$ROOT"
 fi
 
+case "$(uname -s 2>/dev/null || echo Linux)" in
+  MINGW*|MSYS*|CYGWIN*) TEXSEP=";" ;;
+  *) TEXSEP=":" ;;
+esac
+
 OUT_DIR="$WORK_DIR/out"
-export TEXINPUTS="$WORK_DIR:$ROOT:$CORE_DIR:$LATEX_PARENT:${TEXINPUTS:-}"
+export TEXINPUTS="${WORK_DIR}${TEXSEP}${ROOT}${TEXSEP}${CORE_DIR}${TEXSEP}${LATEX_PARENT}${TEXSEP}${TEXINPUTS:-}"
 
 HTML_OUT_RESOLVED=""
 if [ -n "$HTML_OUT" ]; then

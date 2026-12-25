@@ -1,0 +1,455 @@
+% 10. GEAR TYPES - 2D & 3D VIEWS
+% Loaded by ../icons.tex -- do not leave blank lines inside \tikzset{...}.
+\tikzset{
+  spur gear side/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.4cm, minimum height=1.35cm] (-box) at (0,0) {};
+      % شفت و توپی
+      \draw[draw=darkSlate, fill=mutedBg, thick] (-0.64,-0.11) rectangle (0.36,0.11);
+      \draw[draw=darkSlate, fill=lightBlue, thick, rounded corners=0.6pt] (-0.38,-0.25) rectangle (-0.06,0.25);
+      \draw[draw=darkSlate, dashed, line width=0.55pt] (-0.38,0.11) -- (0.28,0.11) (-0.38,-0.11) -- (0.28,-0.11);
+      % بدنه دنده‌دار (نمای جانبی ساده با تراکم پرسپکتیو خطوط دنده)
+      \draw[draw=primaryBlue, fill=lightBlue, thick] (-0.06,-0.58) rectangle (0.28,0.58);
+      \foreach \y in {-0.51,-0.43,-0.33,-0.21,-0.07,0.07,0.21,0.33,0.43,0.51} {
+        \draw[draw=primaryBlue, line width=0.55pt] (-0.06,\y) -- (0.28,\y);
+      }
+      \draw[center line] (-0.72,0) -- (0.50,0);
+      \coordinate (-shaftL) at (-0.64,0);
+      \coordinate (-shaftR) at (0.36,0);
+      \coordinate (-meshTop) at (0.11,0.58);
+      \coordinate (-meshBot) at (0.11,-0.58);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  helical gear rh/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.4cm, minimum height=1.35cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=mutedBg, thick] (-0.64,-0.11) rectangle (0.36,0.11);
+      \draw[draw=darkSlate, fill=lightAmber, thick, rounded corners=0.6pt] (-0.38,-0.25) rectangle (-0.06,0.25);
+      \draw[draw=darkSlate, dashed, line width=0.55pt] (-0.38,0.11) -- (0.28,0.11) (-0.38,-0.11) -- (0.28,-0.11);
+      \begin{scope}
+        \clip (-0.06,-0.58) rectangle (0.28,0.58);
+        \fill[lightAmber] (-0.06,-0.58) rectangle (0.28,0.58);
+        \foreach \y in {-0.75,-0.59,-0.43,-0.27,-0.11,0.05,0.21,0.37,0.53} {
+          \draw[draw=accentAmber, line width=0.65pt] (-0.06,\y) -- (0.28,\y+0.20);
+        }
+      \end{scope}
+      \draw[draw=accentAmber, thick] (-0.06,-0.58) rectangle (0.28,0.58);
+      \draw[center line] (-0.72,0) -- (0.50,0);
+      \coordinate (-shaftL) at (-0.64,0);
+      \coordinate (-shaftR) at (0.36,0);
+      \coordinate (-meshTop) at (0.11,0.58);
+      \coordinate (-meshBot) at (0.11,-0.58);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  helical gear lh/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.4cm, minimum height=1.35cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=mutedBg, thick] (-0.64,-0.11) rectangle (0.36,0.11);
+      \draw[draw=darkSlate, fill=lightTeal, thick, rounded corners=0.6pt] (-0.38,-0.25) rectangle (-0.06,0.25);
+      \draw[draw=darkSlate, dashed, line width=0.55pt] (-0.38,0.11) -- (0.28,0.11) (-0.38,-0.11) -- (0.28,-0.11);
+      \begin{scope}
+        \clip (-0.06,-0.58) rectangle (0.28,0.58);
+        \fill[lightTeal] (-0.06,-0.58) rectangle (0.28,0.58);
+        \foreach \y in {-0.55,-0.39,-0.23,-0.07,0.09,0.25,0.41,0.57,0.73} {
+          \draw[draw=accentTeal, line width=0.65pt] (-0.06,\y) -- (0.28,\y-0.20);
+        }
+      \end{scope}
+      \draw[draw=accentTeal, thick] (-0.06,-0.58) rectangle (0.28,0.58);
+      \draw[center line] (-0.72,0) -- (0.50,0);
+      \coordinate (-shaftL) at (-0.64,0);
+      \coordinate (-shaftR) at (0.36,0);
+      \coordinate (-meshTop) at (0.11,0.58);
+      \coordinate (-meshBot) at (0.11,-0.58);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  bevel gear side/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.55cm, minimum height=1.4cm] (-box) at (0,0) {};
+      % شفت و توپی
+      \draw[draw=darkSlate, fill=mutedBg, thick] (-0.70,-0.10) rectangle (-0.12,0.10);
+      \draw[draw=darkSlate, fill=lightRed, thick] (-0.44,-0.24) rectangle (-0.12,0.24);
+      \draw[draw=darkSlate, dashed, line width=0.55pt] (-0.44,0.10) -- (-0.12,0.10) (-0.44,-0.10) -- (-0.12,-0.10);
+      % مخروط ناقص دنده‌دار (دنده‌ها همگرا به راس مخروط گام)
+      \draw[draw=dangerRed, fill=lightRed, thick, line join=round]
+        (-0.12,-0.58) -- (0.24,-0.40) -- (0.24,0.40) -- (-0.12,0.58) -- cycle;
+      \foreach \t in {-0.82,-0.62,-0.40,-0.16,0.16,0.40,0.62,0.82} {
+        \draw[draw=dangerRed, line width=0.55pt] (-0.12,\t*0.58) -- (0.24,\t*0.40);
+      }
+      \draw[center line] (-0.76,0) -- (0.78,0);
+      \coordinate (-shaft) at (-0.70,0);
+      \coordinate (-apex) at (0.76,0);
+      \coordinate (-meshTop) at (0.06,0.49);
+      \coordinate (-meshBot) at (0.06,-0.49);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  worm screw/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.7cm, minimum height=1.0cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=mutedBg, thick] (-0.78,-0.09) rectangle (0.78,0.09);
+      \draw[draw=darkSlate, fill=lightPurple, thick] (-0.60,-0.22) rectangle (-0.38,0.22);
+      \begin{scope}
+        \clip (-0.38,-0.32) rectangle (0.58,0.32);
+        \fill[lightPurple] (-0.38,-0.32) rectangle (0.58,0.32);
+        \foreach \x in {-0.46,-0.24,-0.02,0.20,0.42} {
+          \draw[draw=tunnelPurple, line width=1.0pt] (\x,-0.32) -- (\x+0.18,0.32);
+        }
+      \end{scope}
+      \draw[draw=tunnelPurple, thick] (-0.38,-0.32) rectangle (0.58,0.32);
+      \draw[draw=darkSlate, dashed, line width=0.55pt] (-0.60,0.09) -- (0.58,0.09) (-0.60,-0.09) -- (0.58,-0.09);
+      \draw[center line] (-0.84,0) -- (0.84,0);
+      \coordinate (-shaftL) at (-0.78,0);
+      \coordinate (-shaftR) at (0.78,0);
+      \coordinate (-mesh) at (0.10,-0.32);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  herringbone gear/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.45cm, minimum height=1.35cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=lightSteel, thick] (-0.66,-0.11) rectangle (0.40,0.11);
+      \draw[draw=darkSlate, fill=lightIndigo, thick, rounded corners=0.6pt] (-0.40,-0.25) rectangle (-0.08,0.25);
+      \draw[hidden edge] (-0.40,0.11) -- (0.32,0.11) (-0.40,-0.11) -- (0.32,-0.11);
+      \begin{scope}
+        \clip (-0.08,-0.58) rectangle (0.32,0.58);
+        \fill[lightIndigo] (-0.08,-0.58) rectangle (0.32,0.58);
+        \foreach \y in {-0.72,-0.56,-0.40,-0.24,-0.08,0.08,0.24,0.40,0.56} {
+          \draw[draw=deepIndigo, line width=0.65pt] (-0.08,\y) -- (0.12,\y+0.14) -- (0.32,\y);
+        }
+        \draw[draw=deepIndigo, line width=0.45pt, densely dotted] (0.12,-0.58) -- (0.12,0.58);
+      \end{scope}
+      \draw[draw=deepIndigo, thick] (-0.08,-0.58) rectangle (0.32,0.58);
+      \draw[center line] (-0.74,0) -- (0.50,0);
+      \coordinate (-shaftL) at (-0.66,0);
+      \coordinate (-shaftR) at (0.40,0);
+      \coordinate (-meshTop) at (0.12,0.58);
+      \coordinate (-meshBot) at (0.12,-0.58);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  rack and pinion/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.6cm, minimum height=1.45cm] (-box) at (0,0) {};
+      % Linear rack (bottom): p = pi*0.056 = 0.176, tooth centered at +-0.088, +-0.264, +-0.440, +-0.616
+      \draw[draw=steelBlue, fill=lightSteel, thick, line join=round]
+        (-0.72,-0.46) -- (0.72,-0.46) -- (0.72,-0.16)
+        -- (0.66,-0.16) -- (0.64,-0.03) -- (0.59,-0.03) -- (0.57,-0.16)
+        -- (0.48,-0.16) -- (0.46,-0.03) -- (0.41,-0.03) -- (0.39,-0.16)
+        -- (0.31,-0.16) -- (0.29,-0.03) -- (0.24,-0.03) -- (0.22,-0.16)
+        -- (0.13,-0.16) -- (0.11,-0.03) -- (0.06,-0.03) -- (0.04,-0.16)
+        -- (-0.04,-0.16) -- (-0.06,-0.03) -- (-0.11,-0.03) -- (-0.13,-0.16)
+        -- (-0.22,-0.16) -- (-0.24,-0.03) -- (-0.29,-0.03) -- (-0.31,-0.16)
+        -- (-0.39,-0.16) -- (-0.41,-0.03) -- (-0.46,-0.03) -- (-0.48,-0.16)
+        -- (-0.57,-0.16) -- (-0.59,-0.03) -- (-0.64,-0.03) -- (-0.66,-0.16)
+        -- (-0.72,-0.16) -- cycle;
+      \draw[pitch circle] (-0.74,-0.09) -- (0.74,-0.09);
+      % Circular pinion (top): rp = 0.336, center at (0, 0.25), tooth pointing down at -90 deg into rack space at x=0
+      \begin{scope}[shift={(0,0.25)}]
+        \drawInvoluteSector{0.056}{12}{20}{90}{-6}{5}{draw=primaryBlue, fill=lightBlue, thick}
+        \draw[pitch circle] (0,0) circle (0.336cm);
+        \draw[draw=darkSlate, fill=cardBg, thick] (0,0) circle (0.11cm);
+        \draw[center line] (-0.46,0) -- (0.46,0) (0,-0.44) -- (0,0.44);
+      \end{scope}
+      \draw[rot arrow] (-0.36,0.54) arc[start angle=135, end angle=55, radius=0.48cm];
+      \coordinate (-shaft) at (0,0.25);
+      \coordinate (-left) at (-0.72,-0.31);
+      \coordinate (-right) at (0.72,-0.31);
+      \coordinate (-mesh) at (0,-0.09);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  internal gear/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.4cm, minimum height=1.4cm] (-box) at (0,0) {};
+      % Annular ring gear (N2=16, m=0.052 -> rp2=0.416, space at 0 deg)
+      \fill[lightSteel] (0,0) circle (0.62cm);
+      \draw[draw=steelBlue, thick] (0,0) circle (0.62cm);
+      \fill[cardBg] (0,0) circle (0.48cm);
+      \foreach \k in {0,...,15} {
+        \begin{scope}[rotate={\k*22.5 + 11.25}]
+          \fill[lightSteel] (-0.044,0.485) -- (-0.028,0.37) -- (0.028,0.37) -- (0.044,0.485) -- cycle;
+          \draw[draw=steelBlue, line width=0.65pt]
+            (-0.072,0.48) -- (-0.044,0.48) -- (-0.028,0.37) -- (0.028,0.37) -- (0.044,0.48) -- (0.072,0.48);
+        \end{scope}
+      }
+      \draw[pitch circle] (0,0) circle (0.416cm);
+      % Internal meshing pinion (N1=8, m=0.052 -> rp1=0.208, center at (0.208,0), tooth at 0 deg)
+      \begin{scope}[shift={(0.208,0)}]
+        \drawInvoluteSector{0.052}{8}{20}{0}{-4}{3}{draw=primaryBlue, fill=lightBlue, thick}
+        \draw[pitch circle] (0,0) circle (0.208cm);
+        \draw[draw=darkSlate, fill=cardBg, thick] (0,0) circle (0.075cm);
+      \end{scope}
+      \draw[center line] (-0.68,0) -- (0.68,0) (0,-0.68) -- (0,0.68);
+      \coordinate (-ringCenter) at (0,0);
+      \coordinate (-pinionCenter) at (0.208,0);
+      \coordinate (-left) at (-0.62,0);
+      \coordinate (-right) at (0.62,0);
+      \coordinate (-mesh) at (0.416,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  worm and wheel/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.65cm, minimum height=1.5cm] (-box) at (0,0) {};
+      % Throated brass worm wheel (bottom)
+      \begin{scope}[shift={(0,-0.22)}]
+        \fill[lightBrass] (0,0) circle (0.44cm);
+        \foreach \k in {0,...,17} {
+          \begin{scope}[rotate={\k*20}]
+            \draw[draw=brassGold, fill=lightBrass, line width=0.6pt]
+              (-0.042,0.36) -- (-0.025,0.46) -- (0.025,0.46) -- (0.042,0.36) -- cycle;
+          \end{scope}
+        }
+        \draw[draw=brassGold, fill=lightBrass, thick] (0,0) circle (0.37cm);
+        \draw[draw=brassGold, fill=lightSteel, thick] (0,0) circle (0.16cm);
+        \draw[draw=darkSlate, fill=cardBg, thick] (0,0) circle (0.085cm);
+        \draw[center line] (-0.52,0) -- (0.52,0) (0,-0.52) -- (0,0.52);
+      \end{scope}
+      % Orthogonal worm screw (top)
+      \draw[draw=darkSlate, fill=lightSteel, thick] (-0.74,0.33) rectangle (0.74,0.47);
+      \begin{scope}
+        \clip (-0.42,0.23) rectangle (0.42,0.57);
+        \fill[lightSteel] (-0.42,0.23) rectangle (0.42,0.57);
+        \foreach \x in {-0.50,-0.32,-0.14,0.04,0.22,0.40} {
+          \draw[draw=steelBlue, line width=1.05pt] (\x,0.23) -- (\x+0.14,0.57);
+        }
+      \end{scope}
+      \draw[draw=steelBlue, thick] (-0.42,0.23) rectangle (0.42,0.57);
+      \draw[hidden edge] (-0.42,0.47) -- (0.42,0.47) (-0.42,0.33) -- (0.42,0.33);
+      \draw[center line] (-0.80,0.40) -- (0.80,0.40);
+      \coordinate (-shaftL) at (-0.74,0.40);
+      \coordinate (-shaftR) at (0.74,0.40);
+      \coordinate (-wheelCenter) at (0,-0.22);
+      \coordinate (-mesh) at (0,0.23);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  spur gear 3d/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.65cm, minimum height=1.55cm] (-box) at (0,0) {};
+      \begin{scope}[iso view, shift={(-0.08,0,0)}]
+        % v3.2: strict back-to-front painter order via \drawGearThreeD (styles.tex)
+        \drawGearThreeD{0.088}{12}{20}{0.30}
+      \end{scope}
+      \coordinate (-shaftL) at (-0.28,-0.08);
+      \coordinate (-shaftR) at (0.28,0.14);
+      \coordinate (-meshTop) at (-0.08,0.62);
+      \coordinate (-meshBot) at (-0.08,-0.62);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  bevel gear 3d/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.70cm, minimum height=1.55cm] (-box) at (0,0) {};
+      \begin{scope}[iso view, shift={(-0.10,0,0)}]
+        % Rear shaft hub (z=0.14 to z=0.44)
+        \drawIsoCylinder{0.14}{0.44}{0.19}{iso steel}
+        % Back cone base disk (z=0.14, R=0.60)
+        \begin{scope}[canvas is xy plane at z=0.14]
+          \filldraw[iso copper, line width=0.85pt] (0,0) circle (0.60cm);
+        \end{scope}
+        % Conical body connecting back base (R=0.60, z=0.14) to front crown (R=0.38, z=-0.16)
+        \draw[iso copper, line width=0.85pt]
+          ({0.60*cos(140)}, {0.60*sin(140)}, 0.14)
+          -- ({0.38*cos(140)}, {0.38*sin(140)}, -0.16)
+          -- plot[domain=0:1, samples=12, variable=\u]
+             ({0.38*cos(140 - 180*\u)}, {0.38*sin(140 - 180*\u)}, -0.16)
+          -- ({0.60*cos(-40)}, {0.60*sin(-40)}, 0.14)
+          -- plot[domain=0:1, samples=12, variable=\u]
+             ({0.60*cos(-40 + 180*\u)}, {0.60*sin(-40 + 180*\u)}, 0.14) -- cycle;
+        % Converging 3D bevel teeth on visible cone flanks (Painter back-to-front around 43 deg)
+        \foreach \aMid in {210,180,240,150,270,120,300,90,330,60,0,30} {
+          \pgfmathsetmacro{\aL}{\aMid - 7}
+          \pgfmathsetmacro{\aR}{\aMid + 7}
+          \draw[draw=copperOrange, fill=lightCopper, line width=0.55pt]
+            ({0.62*cos(\aL)}, {0.62*sin(\aL)}, 0.14)
+            -- ({0.41*cos(\aL)}, {0.41*sin(\aL)}, -0.16)
+            -- ({0.41*cos(\aR)}, {0.41*sin(\aR)}, -0.16)
+            -- ({0.62*cos(\aR)}, {0.62*sin(\aR)}, 0.14) -- cycle;
+        }
+        % Front crown face & bore with keyway (z=-0.16)
+        \begin{scope}[canvas is xy plane at z=-0.16]
+          \filldraw[draw=copperOrange, fill=lightCopper, thick] (0,0) circle (0.37cm);
+          \filldraw[draw=darkSlate, fill=darkSlate!22, thick] (0,0) circle (0.11cm);
+          \filldraw[draw=darkSlate, fill=darkSlate!30, line width=0.5pt]
+            (-0.032,0.095) rectangle (0.032,0.145);
+        \end{scope}
+        \draw[center line] (0,0,-0.36) -- (0,0,0.58);
+      \end{scope}
+      \coordinate (-shaft) at (0.22,0.22);
+      \coordinate (-apex) at (-0.34,-0.18);
+      \coordinate (-meshTop) at (-0.10,0.58);
+      \coordinate (-meshBot) at (-0.10,-0.58);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  internal ring gear/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.45cm, minimum height=1.45cm] (-box) at (0,0) {};
+      \fill[lightIron] (0,0) circle (0.64cm);
+      \draw[draw=castIron, thick] (0,0) circle (0.64cm);
+      \fill[cardBg] (0,0) circle (0.48cm);
+      \foreach \k in {0,...,15} {
+        \begin{scope}[rotate={\k*22.5}]
+          \fill[lightSteel] (-0.045,0.485) -- (-0.028,0.37) -- (0.028,0.37) -- (0.045,0.485) -- cycle;
+          \draw[draw=steelBlue, line width=0.65pt]
+            (-0.072,0.48) -- (-0.045,0.48) -- (-0.028,0.37) -- (0.028,0.37) -- (0.045,0.48) -- (0.072,0.48);
+        \end{scope}
+      }
+      % Mounting bolt holes on outer ring flange
+      \foreach \ang in {45,135,225,315} {
+        \draw[draw=castIron, fill=cardBg, line width=0.55pt] ({\ang}:0.56) circle (0.04cm);
+      }
+      \draw[pitch circle] (0,0) circle (0.42cm);
+      \draw[center line] (-0.70,0) -- (0.70,0) (0,-0.70) -- (0,0.70);
+      \coordinate (-ringCenter) at (0,0);
+      \coordinate (-pinionCenter) at (0.21,0); % suggested center for a pinion with r_p = r_p_ring/2
+      \coordinate (-left) at (-0.64,0);
+      \coordinate (-right) at (0.64,0);
+      \coordinate (-mesh) at (0.42,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  planetary gearset/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.55cm, minimum height=1.55cm] (-box) at (0,0) {};
+      % Outer Ring Gear (R): N_R = N_S + 2*N_P = 10 + 16 = 26, rp_R = 0.468
+      \fill[lightIron] (0,0) circle (0.68cm);
+      \draw[draw=castIron, thick] (0,0) circle (0.68cm);
+      \fill[cardBg] (0,0) circle (0.513cm);
+      \foreach \k in {0,...,25} {
+        \begin{scope}[rotate={\k*360/26}]
+          \draw[draw=castIron, fill=lightSteel, line width=0.45pt]
+            (-0.034,0.513) -- (-0.020,0.432) -- (0.020,0.432) -- (0.034,0.513) -- cycle;
+        \end{scope}
+      }
+      \draw[pitch circle] (0,0) circle (0.468cm);
+      % Central Sun Gear (S)
+      \drawInvoluteSector{0.036}{10}{20}{90}{-5}{4}{draw=primaryBlue, fill=lightBlue, line width=0.5pt}
+      \draw[pitch circle] (0,0) circle (0.18cm);
+      \draw[draw=darkSlate, fill=cardBg, line width=0.55pt] (0,0) circle (0.065cm);
+      % 3 Planet Gears (P) at 90, 210, 330 deg (rp_planet = 0.144, orbit = 0.324, theta0 = 22.5)
+      \foreach \ang in {90,210,330} {
+        \begin{scope}[shift={(\ang:0.324)}]
+          \drawInvoluteSector{0.036}{8}{20}{22.5}{-4}{3}{draw=brassGold, fill=lightBrass, line width=0.45pt}
+          \draw[pitch circle] (0,0) circle (0.144cm);
+          \draw[draw=brassGold, fill=cardBg, line width=0.5pt] (0,0) circle (0.05cm);
+        \end{scope}
+        \draw[draw=accentTeal, line width=1.1pt] (0,0) -- (\ang:0.324);
+        \fill[accentTeal] (\ang:0.324) circle (0.028cm);
+      }
+      \draw[draw=accentTeal, dashed, line width=0.65pt] (0,0) circle (0.324cm);
+      \coordinate (-sun) at (0,0);
+      \coordinate (-carrier) at (0,-0.324);
+      \coordinate (-ring) at (0.68,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  planetary gearset 3d/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.75cm, minimum height=1.65cm] (-box) at (0,0) {};
+      \begin{scope}[iso view, shift={(-0.10,-0.04,0)}]
+        % 1. Rear internal ring gear cylinder (z=0.38 -> z=0.06, 270 deg cutaway)
+        \begin{scope}[canvas is xy plane at z=0.38]
+          \filldraw[iso iron, line width=0.75pt]
+            (0,0.64) arc[start angle=90, end angle=360, radius=0.64cm]
+            -- (0.50,0) arc[start angle=360, end angle=90, radius=0.50cm] -- cycle;
+        \end{scope}
+        \draw[iso iron, line width=0.8pt]
+          ({0.64*cos(135)}, {0.64*sin(135)}, 0.38)
+          -- ({0.64*cos(135)}, {0.64*sin(135)}, 0.06)
+          -- plot[domain=0:1, samples=12, variable=\u]
+             ({0.64*cos(135 + 185*\u)}, {0.64*sin(135 + 185*\u)}, 0.06)
+          -- ({0.64*cos(320)}, {0.64*sin(320)}, 0.38)
+          -- plot[domain=0:1, samples=12, variable=\u]
+             ({0.64*cos(320 - 185*\u)}, {0.64*sin(320 - 185*\u)}, 0.38) -- cycle;
+        % 2. Front Ring cutaway face (z=0.06) + cut faces (drawn before planets at z=-0.04)
+        \begin{scope}[canvas is xy plane at z=0.06]
+          \filldraw[iso side face, line width=0.8pt]
+            (0,0.64) arc[start angle=90, end angle=360, radius=0.64cm]
+            -- (0.50,0) arc[start angle=360, end angle=90, radius=0.50cm] -- cycle;
+        \end{scope}
+        \filldraw[draw=castIron, fill=lightIron, thick]
+          (0,0.50,0.06) -- (0,0.64,0.06) -- (0,0.64,0.38) -- (0,0.50,0.38) -- cycle;
+        \filldraw[draw=castIron, fill=lightIron, thick]
+          (0.50,0,0.06) -- (0.64,0,0.06) -- (0.64,0,0.38) -- (0.50,0,0.38) -- cycle;
+        % 3. 3 Shaded Planet gears & brass pins (z=0.14 -> z=-0.04)
+        \foreach \ang in {90,210,330} {
+          \begin{scope}[shift={({0.35*cos(\ang)}, {0.35*sin(\ang)}, 0)}]
+            \drawIsoCylinder{-0.04}{0.14}{0.15}{iso brass}
+            \begin{scope}[canvas is xy plane at z=-0.04]
+              \draw[draw=brassGold, fill=lightBrass, line width=0.55pt] (0,0) circle (0.15cm);
+              \filldraw[draw=darkSlate, fill=cardBg, line width=0.5pt] (0,0) circle (0.05cm);
+            \end{scope}
+          \end{scope}
+        }
+        % 4. Front Carrier Y-spider (z=-0.06)
+        \draw[draw=accentTeal, line width=2.2pt, line cap=round]
+          (0,0,-0.06) -- ({0.35*cos(90)}, {0.35*sin(90)}, -0.06)
+          (0,0,-0.06) -- ({0.35*cos(210)}, {0.35*sin(210)}, -0.06)
+          (0,0,-0.06) -- ({0.35*cos(330)}, {0.35*sin(330)}, -0.06);
+        \begin{scope}[canvas is xy plane at z=-0.06]
+          \foreach \ang in {90,210,330} {
+            \fill[accentTeal] ({0.35*cos(\ang)}, {0.35*sin(\ang)}) circle (0.045cm);
+          }
+        \end{scope}
+        % 5. Central Sun gear shaft protruding forward (z=-0.24 -> z=0.02)
+        \drawIsoCylinder{-0.24}{-0.04}{0.14}{iso curved blue}
+        \begin{scope}[canvas is xy plane at z=-0.24]
+          \filldraw[draw=primaryBlue, fill=lightBlue, thick] (0,0) circle (0.14cm);
+          \filldraw[draw=darkSlate, fill=darkSlate!20, line width=0.55pt] (0,0) circle (0.055cm);
+        \end{scope}
+      \end{scope}
+      \coordinate (-sun) at (-0.23,-0.14);
+      \coordinate (-carrier) at (-0.10,-0.41);
+      \coordinate (-ring) at (0.52,-0.04);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  gearbox assembly/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.80cm, minimum height=1.45cm] (-box) at (0,0) {};
+      % Cast-iron gearbox housing & oil bath
+      \draw[draw=castIron, fill=lightIron, thick, rounded corners=3pt] (-0.72,-0.58) rectangle (0.72,0.58);
+      \fill[lightCyan, opacity=0.7] (-0.66,-0.54) rectangle (0.66,-0.24);
+      \draw[draw=aeroCyan, dashed, line width=0.55pt] (-0.66,-0.24) -- (0.66,-0.24);
+      \draw[draw=castIron, fill=cardBg, rounded corners=1.5pt, line width=0.6pt] (-0.64,-0.50) rectangle (0.64,0.50);
+      \fill[lightCyan, opacity=0.55] (-0.64,-0.50) rectangle (0.64,-0.24);
+      % Input shaft (top) + bearings + pinion
+      \draw[draw=steelBlue, fill=lightSteel, thick] (-0.84,0.16) rectangle (0.50,0.28);
+      \draw[draw=primaryBlue, fill=lightBlue, thick] (-0.10,0.03) rectangle (0.14,0.41);
+      \foreach \bx in {-0.62,0.46} {
+        \draw[draw=darkSlate, fill=lightSteel, line width=0.55pt] (\bx,0.11) rectangle (\bx+0.12,0.33);
+      }
+      % Output shaft (bottom) + bearings + larger driven gear
+      \draw[draw=steelBlue, fill=lightSteel, thick] (-0.50,-0.28) rectangle (0.84,-0.16);
+      \draw[draw=brassGold, fill=lightBrass, thick] (-0.10,-0.44) rectangle (0.14,0.03);
+      \foreach \bx in {-0.58,0.50} {
+        \draw[draw=darkSlate, fill=lightSteel, line width=0.55pt] (\bx,-0.33) rectangle (\bx+0.12,-0.11);
+      }
+      \draw[center line] (-0.88,0.22) -- (0.64,0.22) (-0.64,-0.22) -- (0.88,-0.22);
+      \coordinate (-in) at (-0.84,0.22);
+      \coordinate (-out) at (0.84,-0.22);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  }
+}
+\endinput

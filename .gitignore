@@ -6,6 +6,12 @@
 *.toc
 *.out
 out/
-skills/latex-tikz-booklet/resources/tests/*.pdf
-skills/latex-tikz-booklet/resources/tests/*.png
-skills/latex-tikz-booklet/resources/tests/out/
+tests/out/
+tests/*.pdf
+tests/*.png
+examples/**/out/
+examples/**/*.pdf
+examples/**/*.png
+skills/latex-tikz-booklet/resources/catalog_grid.tex
+__pycache__/
+*.pyc

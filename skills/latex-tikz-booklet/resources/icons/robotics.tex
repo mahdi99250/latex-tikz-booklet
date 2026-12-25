@@ -1,0 +1,157 @@
+% 7. ROBOTICS
+% Loaded by ../icons.tex -- do not leave blank lines inside \tikzset{...}.
+\tikzset{
+  coord frame/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.3cm, minimum height=1.1cm] (-box) at (0,0) {};
+      \draw[draw=dangerRed, line width=0.9pt, -{Stealth[length=3.5pt]}] (0,0) -- (0.6,0);
+      \draw[draw=safeGreen, line width=0.9pt, -{Stealth[length=3.5pt]}] (0,0) -- (0,0.5);
+      \draw[draw=primaryBlue, line width=0.9pt, -{Stealth[length=3.5pt]}] (0,0) -- (-0.32,-0.32);
+      \node[font=\scriptsize, text=dangerRed] at (0.72,-0.1) {$x$};
+      \node[font=\scriptsize, text=safeGreen] at (0.12,0.6) {$y$};
+      \node[font=\scriptsize, text=primaryBlue] at (-0.46,-0.44) {$z$};
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  revolute joint/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.4cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=lightAmber, thick, rounded corners=1pt] (-0.68,-0.08) rectangle (-0.15,0.08);
+      \draw[draw=darkSlate, fill=lightAmber, thick, rounded corners=1pt] (0.15,-0.08) rectangle (0.68,0.08);
+      \draw[draw=darkSlate, fill=cardBg, thick] (0,0) circle (0.2cm);
+      \fill[darkSlate] (0,0) circle (0.04cm);
+      \coordinate (-in) at (-0.68,0);  \coordinate (-out) at (0.68,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  robotic arm/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.75cm, minimum height=1.4cm] (-box) at (0,0) {};
+      % پایه ثابت ربات (Base & J1 Turret)
+      \draw[draw=darkSlate, fill=mechGray!35, thick, rounded corners=1pt]
+        (-0.62,-0.56) rectangle (0.04,-0.44);
+      \draw[draw=darkSlate, fill=lightSlate, thick]
+        (-0.46,-0.44) rectangle (-0.12,-0.25);
+      \draw[draw=primaryBlue, line width=0.7pt] (-0.46,-0.34) -- (-0.12,-0.34);
+      % بازوی اول (Link 1: Shoulder to Elbow)
+      \draw[draw=darkSlate, fill=lightBlue, line width=1.1pt, line cap=round]
+        (-0.29,-0.20) -- (-0.48,0.22);
+      \draw[draw=primaryBlue, line width=3.2pt, line cap=round]
+        (-0.29,-0.20) -- (-0.48,0.22);
+      \draw[draw=lightBlue, line width=1.2pt, line cap=round]
+        (-0.29,-0.20) -- (-0.48,0.22);
+      % ساعد و مچ (Link 2 & Wrist J4/J5/J6)
+      \draw[draw=primaryBlue, line width=2.6pt, line cap=round]
+        (-0.48,0.22) -- (0.14,0.34);
+      \draw[draw=lightBlue, line width=0.9pt, line cap=round]
+        (-0.48,0.22) -- (0.14,0.34);
+      % مفاصل چرخشی (Joints J2, J3, Wrist)
+      \draw[draw=darkSlate, fill=cardBg, thick] (-0.29,-0.20) circle (0.10cm);
+      \fill[accentAmber] (-0.29,-0.20) circle (0.04cm);
+      \draw[draw=darkSlate, fill=cardBg, thick] (-0.48,0.22) circle (0.09cm);
+      \fill[accentAmber] (-0.48,0.22) circle (0.035cm);
+      \draw[draw=darkSlate, fill=lightTeal, thick] (0.14,0.34) circle (0.085cm);
+      % مجری نهایی / گریپر موازی (End-Effector / Gripper)
+      \draw[draw=darkSlate, fill=mechGray!40, thick]
+        (0.22,0.27) rectangle (0.36,0.41);
+      \draw[draw=accentTeal, line width=1.2pt, line join=round]
+        (0.36,0.39) -- (0.56,0.39) -- (0.62,0.35);
+      \draw[draw=accentTeal, line width=1.2pt, line join=round]
+        (0.36,0.29) -- (0.56,0.29) -- (0.62,0.33);
+      % نقاط اتصال مرجع پایه و مجری نهایی
+      \coordinate (-base) at (-0.29,-0.56);
+      \coordinate (-ee) at (0.64,0.34);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  parallel gripper/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.45cm, minimum height=1.1cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=lightSlate, thick, rounded corners=1.5pt]
+        (-0.56,-0.22) rectangle (-0.06,0.22);
+      \draw[draw=primaryBlue, line width=0.7pt] (-0.44,-0.22) -- (-0.44,0.22);
+      \draw[draw=accentTeal, fill=lightTeal, thick, line join=round]
+        (-0.06,0.18) -- (0.38,0.18) -- (0.52,0.08) -- (0.34,0.08) -- (0.34,0.11) -- (-0.06,0.11) -- cycle;
+      \draw[draw=accentTeal, fill=lightTeal, thick, line join=round]
+        (-0.06,-0.18) -- (0.38,-0.18) -- (0.52,-0.08) -- (0.34,-0.08) -- (0.34,-0.11) -- (-0.06,-0.11) -- cycle;
+      \coordinate (-mount) at (-0.56,0);
+      \coordinate (-tip) at (0.52,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  mobile robot/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.6cm, minimum height=1.15cm] (-box) at (0,0) {};
+      % برجک LiDAR روی شاسی
+      \draw[draw=accentTeal, fill=lightTeal, thick, rounded corners=1pt]
+        (-0.18,0.16) rectangle (0.18,0.34);
+      \draw[draw=accentTeal, line width=0.7pt] (0.18,0.25) -- (0.42,0.32) (0.18,0.25) -- (0.42,0.18);
+      % بدنه شاسی
+      \draw[draw=darkSlate, fill=lightBlue, thick, rounded corners=3pt]
+        (-0.58,-0.16) rectangle (0.58,0.16);
+      \draw[draw=primaryBlue, line width=0.8pt] (-0.46,0.04) -- (0.46,0.04);
+      % چرخ‌ها
+      \draw[draw=darkSlate, fill=mechGray!40, thick] (-0.34,-0.22) circle (0.18cm);
+      \fill[cardBg] (-0.34,-0.22) circle (0.07cm);
+      \draw[draw=darkSlate, fill=mechGray!40, thick] (0.34,-0.22) circle (0.18cm);
+      \fill[cardBg] (0.34,-0.22) circle (0.07cm);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  lidar sensor/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.45cm, minimum height=1.1cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=lightSlate, thick, rounded corners=2pt]
+        (-0.52,-0.28) rectangle (-0.08,0.28);
+      \draw[draw=accentTeal, fill=lightTeal, thick]
+        (-0.08,-0.20) rectangle (0.04,0.20);
+      \foreach \ang in {-32,-16,0,16,32} {
+        \draw[draw=dangerRed, line width=0.75pt, dashed] (0.04,0) -- ++(\ang:0.52cm);
+      }
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  coord frame 3d/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.35cm, minimum height=1.2cm] (-box) at (0,0) {};
+      \coordinate (-origin) at (-0.18,-0.22);
+      % محور Z (آبی)
+      \draw[draw=primaryBlue, line width=1.2pt, -{Stealth[length=4pt, width=3.5pt]}]
+        (-0.18,-0.22) -- (-0.18,0.42) node[above, font=\tiny\bfseries\sffamily, text=primaryBlue] {$Z$};
+      % محور X (قرمز)
+      \draw[draw=dangerRed, line width=1.2pt, -{Stealth[length=4pt, width=3.5pt]}]
+        (-0.18,-0.22) -- (0.44,-0.22) node[right, font=\tiny\bfseries\sffamily, text=dangerRed] {$X$};
+      % محور Y (سبزآبی)
+      \draw[draw=accentTeal, line width=1.2pt, -{Stealth[length=4pt, width=3.5pt]}]
+        (-0.18,-0.22) -- (-0.48,-0.44) node[left, font=\tiny\bfseries\sffamily, text=accentTeal] {$Y$};
+      \fill[darkSlate] (-0.18,-0.22) circle (0.055cm);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  revolute joint 3d/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.35cm, minimum height=1.15cm] (-box) at (0,0) {};
+      % محور چرخش
+      \draw[draw=mechGray, dashed, line width=0.8pt] (0,-0.46) -- (0,0.46);
+      % استوانه مفصل
+      \node[cylinder, draw=primaryBlue, fill=lightBlue, thick,
+            shape border rotate=90, minimum height=0.52cm, minimum width=0.62cm, aspect=0.32] at (0,0) {};
+      \draw[draw=mechGray, dashed, line width=0.8pt] (0,0.30) -- (0,0.46) (0,-0.46) -- (0,-0.30);
+      % فلش چرخش قوسی
+      \draw[draw=accentAmber, line width=1pt, -{Stealth[length=3.5pt, width=3pt]}]
+        (-0.34,0.28) arc (145:35:0.42cm and 0.16cm);
+      \coordinate (-top) at (0,0.46);
+      \coordinate (-bottom) at (0,-0.46);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  }
+}
+\endinput

@@ -1,0 +1,78 @@
+% 1. CONTROL BLOCK DIAGRAM ELEMENTS
+% Loaded by ../icons.tex -- do not leave blank lines inside \tikzset{...}.
+\tikzset{
+  sum junction/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=0.85cm, minimum height=0.85cm] (-box) at (0,0) {};
+      \draw[draw=primaryBlue, fill=lightBlue, thick] (0,0) circle (0.3cm);
+      \draw[draw=primaryBlue, line width=0.6pt] (-0.21,-0.21) -- (0.21,0.21) (-0.21,0.21) -- (0.21,-0.21);
+      \node[font=\tiny\bfseries, text=primaryBlue] at (-0.47,0.14) {$+$};
+      \node[font=\tiny\bfseries, text=dangerRed] at (0.15,-0.46) {$-$};
+      \coordinate (-in) at (-0.3,0);  \coordinate (-out) at (0.3,0);
+      \coordinate (-north) at (0,0.3);  \coordinate (-south) at (0,-0.3);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  pid block/.pic={
+    \engiconparse{#1}\engiconset{primaryBlue}{lightBlue}
+    \begin{scope}[engicon scope]
+      \node[draw=\engiconstroke, fill=\engiconfill, thick, rounded corners=3pt,
+            minimum width=1.55cm, minimum height=1.0cm] (-box) at (0,0) {};
+      \node[font=\small\bfseries\sffamily, text=darkSlate] at (0,-0.05) {PID};
+      \draw[draw=accentTeal, line width=0.7pt]
+        (-0.62,0.22) -- (-0.52,0.22) -- (-0.44,0.38)
+        .. controls (-0.36,0.26) and (-0.28,0.32) .. (-0.18,0.30);
+      \coordinate (-in) at (-0.775,0);  \coordinate (-out) at (0.775,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  plant block/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[draw=darkSlate, fill=lightSlate, thick, rounded corners=3pt,
+            minimum width=1.6cm, minimum height=1.0cm] (-box) at (0,0) {};
+      \draw[draw=mechGray, line width=0.5pt, rounded corners=2pt] (-0.72,-0.42) rectangle (0.72,0.42);
+      \node[font=\small\bfseries, text=darkSlate] at (0,0) {$G(s)$};
+      \coordinate (-in) at (-0.8,0);  \coordinate (-out) at (0.8,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  saturation/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[draw=accentAmber, fill=lightAmber, thick, rounded corners=3pt,
+            minimum width=1.25cm, minimum height=1.0cm] (-box) at (0,0) {};
+      \draw[draw=mechGray, line width=0.5pt] (-0.42,0) -- (0.42,0) (0,-0.36) -- (0,0.36);
+      \draw[draw=accentAmber, line width=1.2pt] (-0.36,-0.24) -- (-0.16,-0.24) -- (0.16,0.24) -- (0.36,0.24);
+      \coordinate (-in) at (-0.625,0);  \coordinate (-out) at (0.625,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  adc dac/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[draw=primaryBlue, fill=lightBlue, thick, rounded corners=3pt,
+            minimum width=1.35cm, minimum height=1.0cm] (-box) at (0,0) {};
+      \draw[draw=primaryBlue, thick] (-0.58,-0.42) -- (0.58,0.42);
+      \draw[draw=accentTeal, line width=0.8pt]
+        (-0.48,0.16) sin (-0.36,0.28) cos (-0.24,0.16) sin (-0.12,0.04) cos (0,0.16);
+      \draw[draw=darkSlate, line width=0.8pt]
+        (0.08,-0.26) -- (0.18,-0.26) -- (0.18,-0.10) -- (0.32,-0.10) -- (0.32,-0.26) -- (0.46,-0.26);
+      \coordinate (-in) at (-0.675,0);  \coordinate (-out) at (0.675,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  gain/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.0cm, minimum height=1.0cm] (-box) at (0,0) {};
+      \draw[draw=primaryBlue, fill=lightBlue, thick, line join=round]
+        (-0.4,-0.4) -- (-0.4,0.4) -- (0.45,0) -- cycle;
+      \node[font=\small, text=darkSlate] at (-0.17,0) {$K$};
+      \coordinate (-in) at (-0.4,0);  \coordinate (-out) at (0.45,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  }
+}
+\endinput

@@ -1,0 +1,50 @@
+% 3. MOTORS AND ACTUATORS
+% Loaded by ../icons.tex -- do not leave blank lines inside \tikzset{...}.
+\tikzset{
+  dc motor/.pic={
+    \engiconparse{#1}\engiconset{primaryBlue}{lightBlue}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.5cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=\engiconfill, thick] (-0.12,-0.07) rectangle (0.62,0.07);
+      \draw[draw=\engiconstroke, fill=darkSlate, line width=0.6pt] (-0.15,-0.45) rectangle (0.05,0.45);
+      \draw[draw=\engiconstroke, fill=cardBg, thick] (-0.05,0) circle (0.37cm);
+      \node[font=\small\bfseries\sffamily, text=\engiconstroke] at (-0.05,0) {M};
+      \coordinate (-shaft) at (0.62,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  servo actuator/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.5cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=mechGray!20, thick, rounded corners=2pt] (-0.42,-0.30) rectangle (0.38,0.30);
+      \draw[draw=darkSlate, fill=lightSlate, thick] (-0.54,-0.16) rectangle (-0.42,0.16) (0.38,-0.16) rectangle (0.50,0.16);
+      \draw[draw=primaryBlue, fill=lightBlue, thick] (0.16,0.30) circle (0.15cm);
+      \fill[darkSlate] (0.16,0.30) circle (0.05cm);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  hydraulic cylinder/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.65cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=lightSlate, thick] (-0.65,-0.25) rectangle (0.20,0.25);
+      \draw[draw=primaryBlue, fill=lightBlue, thick] (-0.22,-0.23) rectangle (-0.08,0.23);
+      \draw[draw=darkSlate, fill=mechGray!30, thick] (-0.08,-0.07) rectangle (0.68,0.07);
+      \draw[draw=accentTeal, thick] (-0.50,0.25) -- (-0.50,0.38) (0.08,0.25) -- (0.08,0.38);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  inverter drive/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[draw=accentAmber, fill=lightAmber, thick, rounded corners=3pt,
+            minimum width=1.35cm, minimum height=1.0cm] (-box) at (0,0) {};
+      \draw[draw=accentAmber, thick] (-0.58,-0.42) -- (0.58,0.42);
+      \node[font=\footnotesize\bfseries, text=darkSlate] at (-0.28,0.18) {$=$};
+      \node[font=\footnotesize\bfseries, text=accentAmber] at (0.28,-0.18) {$\sim$};
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  }
+}
+\endinput

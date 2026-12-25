@@ -1,0 +1,145 @@
+"""Lightweight smoke tests for tex_to_onenote.py using Python's built-in unittest."""
+
+from __future__ import annotations
+
+import base64
+import struct
+import sys
+import tempfile
+import unittest
+import zlib
+from pathlib import Path
+
+RESOURCES_DIR = Path(__file__).resolve().parent.parent / "skills" / "latex-tikz-booklet" / "resources"
+sys.path.insert(0, str(RESOURCES_DIR))
+
+import tex_to_onenote as tto  # noqa: E402
+
+
+def _make_tiny_png(path: Path, width: int = 8, height: int = 8) -> None:
+    """Write a valid 8x8 RGB PNG with a white border and dark center pixel."""
+    rows = bytearray()
+    for y in range(height):
+        rows.append(0)
+        for x in range(width):
+            if 2 <= x <= 5 and 2 <= y <= 5:
+                rows.extend((29, 78, 216))  # primaryBlue square
+            else:
+                rows.extend((255, 255, 255))
+
+    def chunk(ctype: bytes, payload: bytes) -> bytes:
+        return struct.pack(">I", len(payload)) + ctype + payload + struct.pack(">I", zlib.crc32(ctype + payload) & 0xFFFFFFFF)
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    idat = zlib.compress(bytes(rows))
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b""))
+
+
+class TestTexToOneNoteHelpers(unittest.TestCase):
+    def test_persian_digits_and_comments(self) -> None:
+        self.assertEqual(tto.to_persian_digits("2-10"), "۲-۱۰")
+        src = "text % comment\nkept \\% literal % real comment"
+        stripped = tto.strip_tex_comments(src)
+        self.assertEqual(stripped, "text \nkept \\% literal ")
+
+    def test_balanced_braces_and_nested_env(self) -> None:
+        sample = "{outer {inner} tail}rest"
+        inner, nxt = tto.read_balanced(sample, 0)
+        self.assertEqual(inner, "outer {inner} tail")
+        self.assertEqual(sample[nxt:], "rest")
+
+        nested = "A\\begin{itemize}\\item X\\end{itemize}B\\end{itemize}AFTER"
+        body, after = tto.find_matching_env_end(nested, 0, "itemize")
+        self.assertEqual(body, "A\\begin{itemize}\\item X\\end{itemize}B")
+        self.assertEqual(nested[after:], "AFTER")
+
+    def test_trim_and_encode_png_crops_white_margin(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            png_path = Path(tmp) / "tiny.png"
+            _make_tiny_png(png_path, 12, 12)
+            b64, w, h = tto.trim_and_encode_png(png_path, pad=1)
+            raw = base64.b64decode(b64)
+            self.assertTrue(raw.startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertLess(w, 12)
+            self.assertLess(h, 12)
+
+
+class TestTexToOneNoteConverter(unittest.TestCase):
+    def _make_converter(self, body: str, preamble: str = "") -> tto.OneNoteConverter:
+        with tempfile.TemporaryDirectory() as tmp:
+            tex_path = Path(tmp) / "sample.tex"
+            tex_path.write_text(
+                f"\\documentclass[11pt]{{article}}\n{preamble}\n\\begin{{document}}\n{body}\n\\end{{document}}\n",
+                encoding="utf-8",
+            )
+            return tto.OneNoteConverter(tex_path)
+
+    def test_simple_math_and_unary_minus(self) -> None:
+        conv = self._make_converter("")
+        html_exp = conv.convert_inline(r"مقیاس $10^{-3}$ و تفاضل $a - b$ و $\omega_n$")
+        self.assertIn('dir="ltr"', html_exp)
+        self.assertIn("unicode-bidi: isolate", html_exp)
+        self.assertIn("10<sup>&minus;3</sup>", html_exp)
+        self.assertIn("a &minus; b", html_exp)
+        self.assertIn("&omega;<sub>n</sub>", html_exp)
+
+    def test_complex_and_display_math_queued(self) -> None:
+        conv = self._make_converter(
+            "رابطه $G(s) = \\frac{K}{\\tau s + 1}$ است.\n\\[ \\sigma_H = C_p \\sqrt{W_t} \\]\n"
+        )
+        skeleton = conv.parse_blocks(conv.body)
+        self.assertEqual(conv.stats["inline_math_png"], 1)
+        self.assertEqual(conv.stats["display_math"], 1)
+        self.assertEqual(len(conv.renderer.items), 2)
+        self.assertEqual(conv.renderer.items[0][0], "inline_math")
+        self.assertEqual(conv.renderer.items[1][0], "display_math")
+        self.assertIn("__INLINE_IMG_0__", skeleton)
+        self.assertIn("__IMG_1__", skeleton)
+
+    def test_rtl_persian_prose_entcell_and_tabularx(self) -> None:
+        body = (
+            "\\renewcommand{\\normalsize}{\\fontsize{11.5}{16}\\selectfont}\\normalsize\n"
+            "\\section{تحلیل بار چرخدنده}\n"
+            "نیروی مماسی (\\lr{Transmitted Load}) در جدول زیر آمده است.\n"
+            "\\begin{tabularx}{\\linewidth}{|c|c|c|}\n"
+            "\\tablehead نماد & نام کمیت & واحد \\\\\n"
+            "\\hline\n"
+            "$W_t$ & نیروی مماسی (\\lr{Transmitted Load}) & \\entcell{N / kN} \\\\\n"
+            "\\hline\n"
+            "\\end{tabularx}\n"
+        )
+        conv = self._make_converter(body, preamble="\\enablePageBorder\n")
+        html_out = conv.build_html()
+        self.assertNotIn("11.516", html_out)
+        self.assertIn('dir="rtl"', html_out)
+        self.assertIn('<span dir="ltr" style="unicode-bidi: isolate;">Transmitted Load</span>', html_out)
+        self.assertIn('<span dir="ltr" style="unicode-bidi: isolate;">N / kN</span>', html_out)
+        self.assertEqual(conv.stats["sections"], 1)
+        self.assertEqual(conv.stats["tables"], 1)
+        self.assertNotIn("<style", html_out.lower())
+        self.assertNotIn("<script", html_out.lower())
+
+    def test_callout_boxes_and_givenfindgrid_onenote_safe(self) -> None:
+        body = (
+            "\\begin{insightbox}\nنکتهٔ مهندسی بسیار مهم.\n\\end{insightbox}\n"
+            "\\begin{givenfindgrid}\nسرعت $n = 1200$\n\\tcblower\nگشتاور $T$\n\\end{givenfindgrid}\n"
+        )
+        conv = self._make_converter(body)
+        html_out = conv.build_html()
+        self.assertIn("نکتهٔ پنهان / ظرافت مهندسی", html_out)
+        self.assertIn('width="5"', html_out)
+        self.assertNotIn("border-right", html_out)
+        self.assertIn("Given", html_out)
+        self.assertIn("Find", html_out)
+
+    def test_resolve_inputs_skips_styles_and_icons(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "sub.tex").write_text("Included text", encoding="utf-8")
+            tex = "\\input{styles}\n\\input{../icons}\n\\input{sub}\n"
+            resolved = tto.resolve_inputs(tex, root)
+            self.assertEqual(resolved.strip(), "Included text")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,70 @@
+% !TEX program = xelatex
+% Build from repo root:  ./skills/latex-tikz-booklet/resources/build.sh xelatex tests/test-v32-features.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=1.8cm,bottom=2.1cm,left=1.5cm,right=1.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\input{styles}
+\input{icons}
+\usepackage{xepersian}
+
+\settextfont{Vazirmatn}
+\setpersiansansfont{Vazirmatn}
+\setlatintextfont[Scale=MatchLowercase]{Calibri}
+\setsansfont[Scale=MatchLowercase]{Calibri}
+\setmonofont[Scale=MatchLowercase]{Consolas}
+\enablePageBorder
+
+\begin{document}
+\renewcommand{\normalsize}{\fontsize{11.5}{16}\selectfont}\normalsize
+
+\begin{center}
+  {\Large\bfseries\cardtitlefamily آزمون جامع نسخهٔ \lr{3.2}: فهرست مطالب، قاب صفحه، جدول دوزبانه و چرخدندهٔ سه‌بعدی}
+\end{center}
+\vspace{4pt}
+
+\tableofcontents
+\vspace{8pt}
+
+\section{بررسی جدول دوزبانهٔ راست‌به‌چپ (\lr{RTL Mixed Table})}
+
+در جدول زیر ستون‌ها از راست به چپ چیده شده‌اند و عبارت‌های انگلیسی و واحدهای مرکب با \lr{\texttt{\textbackslash entcell}} ایزوله شده‌اند:
+
+\begin{center}
+\begin{tabularx}{\linewidth}{|c|Y|c|c|}
+\hline
+\tablehead \textbf{نماد} & \textbf{نام کمیت} & \textbf{واحد \lr{SI}} & \textbf{واحد \lr{US}} \\
+\hline
+$W_t$ & نیروی مماسی (\lr{Transmitted Load}) & \entcell{N / kN} & \entcell{lbf} \\
+\hline
+$\omega$ & سرعت زاویه‌ای (\lr{Angular Velocity}) & \entcell{rad/s} & \entcell{rpm} \\
+\hline
+$V$ & سرعت خطی گام (\lr{Pitch Line Velocity}) & \entcell{m/s} & \entcell{ft/min} \\
+\hline
+\end{tabularx}
+\end{center}
+
+\section{بررسی چرخدندهٔ سادهٔ سه‌بعدی (\lr{3D Involute Spur Gear})}
+
+\begin{endiagramcard}{3D Spur Gear: Strict Painter Z-Order \& External Force / Rotation Vectors}
+\begin{latin}\centering
+\begin{tikzpicture}
+  \begin{scope}[iso view, scale=1.25]
+    \drawGearThreeD{0.16}{14}{20}{0.52}
+    % Pitch point on lower-right arc (~ -65 deg, away from extruded teeth)
+    \pgfmathsetmacro{\rp}{0.5*0.16*14}
+    \pgfmathsetmacro{\ra}{\rp + 0.16}
+    % External force vectors W_t and W_r strictly outside addendum circle
+    \coordinate (Pext) at ({(\ra+0.14)*cos(-65)}, {(\ra+0.14)*sin(-65)}, 0);
+    \draw[force arrow] (Pext) -- ++({0.85*sin(-65)}, {-0.85*cos(-65)}, 0)
+      node[left=2pt, val label] {$W_t$};
+    \draw[force arrow] ({(\ra+0.92)*cos(-65)}, {(\ra+0.92)*sin(-65)}, 0) -- (Pext)
+      node[pos=0, below=2pt, val label] {$W_r$};
+    % Rotation arc omega outside front + extruded back tooth silhouettes
+    \draw[rot arc 3d] ({\ra+0.55}, 0.0, 0) arc[start angle=0, end angle=58, radius={\ra+0.55}]
+      node[above right=2pt, val label] {$\omega$};
+  \end{scope}
+\end{tikzpicture}
+\end{latin}
+\end{endiagramcard}
+
+\end{document}

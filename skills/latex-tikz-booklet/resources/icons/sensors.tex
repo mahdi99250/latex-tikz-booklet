@@ -1,0 +1,79 @@
+% 2. SENSORS AND FEEDBACK
+% Loaded by ../icons.tex -- do not leave blank lines inside \tikzset{...}.
+\tikzset{
+  encoder/.pic={
+    \engiconparse{#1}\engiconset{accentTeal}{lightTeal}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.25cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=\engiconstroke, fill=\engiconfill, thick] (0,0) circle (0.42cm);
+      \draw[draw=\engiconstroke, fill=cardBg, line width=0.6pt] (0,0) circle (0.24cm);
+      \foreach \a in {0,30,...,330} {
+        \draw[draw=\engiconstroke, line width=0.8pt] (\a:0.27cm) -- (\a:0.39cm);
+      }
+      \fill[darkSlate] (0,0) circle (0.07cm);
+      \coordinate (-in) at (-0.42,0);  \coordinate (-out) at (0.42,0);
+      \coordinate (-mount) at (0,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  imu sensor/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.3cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \foreach \p in {-0.22,0,0.22} {
+        \draw[draw=mechGray, line width=1pt] (\p,0.34) -- (\p,0.46) (\p,-0.34) -- (\p,-0.46);
+        \draw[draw=mechGray, line width=1pt] (0.34,\p) -- (0.46,\p) (-0.34,\p) -- (-0.46,\p);
+      }
+      \draw[draw=accentTeal, fill=lightTeal, thick, rounded corners=2pt] (-0.34,-0.34) rectangle (0.34,0.34);
+      \draw[draw=primaryBlue, line width=0.8pt, -{Stealth[length=3pt]}] (-0.1,-0.1) -- (-0.1,0.22);
+      \draw[draw=dangerRed, line width=0.8pt, -{Stealth[length=3pt]}] (-0.1,-0.1) -- (0.22,-0.1);
+      \draw[draw=accentAmber, line width=0.8pt, -{Stealth[length=3pt]}] (-0.1,-0.1) -- (-0.25,-0.25);
+      \coordinate (-in) at (-0.46,0);  \coordinate (-out) at (0.46,0);
+      \coordinate (-mount) at (0,-0.46);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  load cell/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.4cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=lightSlate, thick, rounded corners=2pt] (-0.45,-0.28) rectangle (0.45,0.28);
+      \draw[draw=accentTeal, line width=0.8pt]
+        (-0.25,0) -- (-0.18,0.12) -- (-0.10,-0.12) -- (-0.02,0.12) -- (0.06,-0.12) -- (0.14,0.12) -- (0.22,0);
+      \draw[draw=dangerRed, thick, -{Stealth[length=3.5pt]}] (-0.68,0) -- (-0.47,0);
+      \draw[draw=dangerRed, thick, -{Stealth[length=3.5pt]}] (0.68,0) -- (0.47,0);
+      \coordinate (-in) at (-0.68,0);  \coordinate (-out) at (0.68,0);
+      \coordinate (-mount) at (0,-0.28);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  proximity sensor/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.4cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=lightSlate, thick, rounded corners=1.5pt] (-0.55,-0.22) rectangle (-0.05,0.22);
+      \draw[draw=accentTeal, fill=accentTeal] (-0.05,-0.16) rectangle (0.03,0.16);
+      \foreach \r in {0.18,0.32,0.46} {
+        \draw[draw=accentTeal, thick] (0.05,0) ++(-35:\r) arc (-35:35:\r);
+      }
+      \coordinate (-in) at (-0.55,0);  \coordinate (-out) at (0.51,0);
+      \coordinate (-mount) at (-0.30,-0.22);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  ultrasonic/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.4cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=accentTeal, fill=lightTeal, thick, rounded corners=1.5pt] (-0.6,-0.22) rectangle (-0.12,0.22);
+      \draw[draw=accentTeal, fill=cardBg, thick] (-0.12,0) circle (0.13cm);
+      \foreach \r in {0.26,0.4,0.54} {
+        \draw[draw=accentTeal, thick] (-0.12,0) ++(-38:\r) arc (-38:38:\r);
+      }
+      \coordinate (-in) at (-0.60,0);  \coordinate (-out) at (0.42,0);
+      \coordinate (-mount) at (-0.36,-0.22);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  }
+}
+\endinput

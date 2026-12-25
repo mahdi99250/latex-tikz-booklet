@@ -337,8 +337,10 @@ class SnippetRenderer:
             st = line.strip()
             if st.startswith(skip_prefixes):
                 continue
-            # Remove geometry package because standalone handles page dimensions
+            # Remove geometry and page-border commands because standalone handles page dimensions
             if re.match(r"\\usepackage(?:\[[^\]]*\])?\{geometry\}", st):
+                continue
+            if st.startswith("\\enablePageBorder"):
                 continue
             cleaned_lines.append(line)
         clean_preamble = "\n".join(cleaned_lines)
@@ -380,7 +382,7 @@ class SnippetRenderer:
                 str(plugin_res / "core"),
                 ".",
             ]
-            env["TEXINPUTS"] = ":".join(dict.fromkeys(tex_roots)) + ":"
+            env["TEXINPUTS"] = os.pathsep.join(dict.fromkeys(tex_roots)) + os.pathsep
 
             cmd = [
                 "xelatex",
@@ -692,7 +694,7 @@ class OneNoteConverter:
                             continue
                     if pos_ws < n and src[pos_ws] == "{":
                         arg, after = read_balanced(src, pos_ws)
-                        if cmd == "lr":
+                        if cmd in ("lr", "entcell"):
                             out.append(f'<span dir="ltr" style="unicode-bidi: isolate;">{self.convert_inline(arg)}</span>')
                             i = after
                             continue
@@ -1030,8 +1032,11 @@ class OneNoteConverter:
                     i = after
                     continue
 
-                if env_name == "tabular":
+                if env_name in ("tabular", "tabularx"):
                     p2 = skip_ws(inner, pos)
+                    if env_name == "tabularx" and p2 < len(inner) and inner[p2] == "{":
+                        _, p2 = read_balanced(inner, p2)
+                        p2 = skip_ws(inner, p2)
                     col_spec = ""
                     if p2 < len(inner) and inner[p2] == "{":
                         col_spec, pos = read_balanced(inner, p2)
@@ -1144,8 +1149,8 @@ class OneNoteConverter:
 
     def _render_tabular(self, col_spec: str, raw_rows: str) -> str:
         self.stats["tables"] += 1
-        # Detect alignment per column letter
-        align_chars = [ch for ch in col_spec if ch in ("l", "c", "r", "p")]
+        # Detect alignment per column letter (including tabularx X / centered Y)
+        align_chars = [ch for ch in col_spec if ch in ("l", "c", "r", "p", "X", "Y")]
         # Split rows by \\ outside braces
         rows: List[str] = []
         buf: List[str] = []
@@ -1205,7 +1210,8 @@ class OneNoteConverter:
                 k += 1
             cells.append("".join(cbuf).strip())
 
-            is_header = (r_idx == 0) or (not header_done and not seen_midrule and len(html_rows) == 0)
+            is_header = (r"\\tablehead" in row or r"\tablehead" in row) or (r_idx == 0) or (not header_done and not seen_midrule and len(html_rows) == 0)
+            clean_r = re.sub(r"\\tablehead\b", "", clean_r).strip()
             header_done = True
             row_bg = "#E0E7FF" if is_header else ("#F8FAFC" if len(html_rows) % 2 == 1 else "#FFFFFF")
             td_tag = "th" if is_header else "td"
@@ -1220,7 +1226,7 @@ class OneNoteConverter:
                 al = "center"
                 if col_cursor < len(align_chars):
                     c_ch = align_chars[col_cursor]
-                    al = "left" if c_ch == "l" else ("right" if c_ch in ("r", "p") else "center")
+                    al = "left" if c_ch == "l" else ("right" if c_ch in ("r", "p", "X") else "center")
                 col_cursor += colspan
                 cs_attr = f' colspan="{colspan}"' if colspan > 1 else ""
                 bold_css = "font-weight: bold; color: #1E293B; " if is_header else ""

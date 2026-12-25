@@ -1,0 +1,84 @@
+% 6. POWER, PROTECTION AND SWITCHING
+% Loaded by ../icons.tex -- do not leave blank lines inside \tikzset{...}.
+\tikzset{
+  flyback diode/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.4cm, minimum height=0.95cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, thick] (-0.68,0) -- (-0.22,0);
+      \draw[draw=primaryBlue, fill=lightBlue, thick, line join=round]
+        (-0.22,-0.24) -- (-0.22,0.24) -- (0.20,0) -- cycle;
+      \draw[draw=dangerRed, line width=1.5pt] (0.20,-0.24) -- (0.20,0.24);
+      \draw[draw=darkSlate, thick] (0.20,0) -- (0.68,0);
+      \coordinate (-a) at (-0.68,0);
+      \coordinate (-k) at (0.68,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  inductor/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.5cm, minimum height=0.95cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, thick] (-0.72,0) -- (-0.48,0);
+      \draw[draw=accentTeal, line width=1.1pt]
+        (-0.48,0) arc (180:0:0.12) arc (180:0:0.12) arc (180:0:0.12) arc (180:0:0.12);
+      \draw[draw=mechGray, line width=0.9pt] (-0.44,0.20) -- (0.44,0.20);
+      \draw[draw=mechGray, line width=0.9pt] (-0.44,0.27) -- (0.44,0.27);
+      \draw[draw=darkSlate, thick] (0.48,0) -- (0.72,0);
+      \coordinate (-p1) at (-0.72,0);
+      \coordinate (-p2) at (0.72,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  power supply/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[draw=darkSlate, fill=lightSlate, thick, rounded corners=3pt,
+            minimum width=1.55cm, minimum height=1.2cm] (-box) at (0,0) {};
+      \fill[primaryBlue, rounded corners=1.5pt] (-0.68,0.28) rectangle (0.68,0.50);
+      \node[font=\tiny\bfseries\sffamily, text=cardBg] at (0,0.39) {DC PSU};
+      \draw[draw=accentAmber, fill=lightAmber, line width=0.6pt, rounded corners=1.5pt]
+        (-0.58,-0.40) rectangle (0.14,0.14);
+      \node[font=\scriptsize\bfseries\sffamily, text=darkSlate] at (-0.22,-0.13) {$+V_{CC}$};
+      \fill[dangerRed] (0.52,0.05) circle (0.06cm);
+      \node[font=\tiny\bfseries, text=dangerRed] at (0.33,0.05) {$+$};
+      \fill[darkSlate] (0.52,-0.27) circle (0.06cm);
+      \node[font=\tiny\bfseries, text=darkSlate] at (0.33,-0.27) {$-$};
+      \draw[draw=dangerRed, thick] (0.58,0.05) -- (0.90,0.05);
+      \draw[draw=darkSlate, thick] (0.58,-0.27) -- (0.90,-0.27);
+      \coordinate (-vout) at (0.90,0.05);
+      \coordinate (-gnd) at (0.90,-0.27);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  relay/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[draw=darkSlate, fill=lightSlate, thick, rounded corners=3pt,
+            minimum width=1.95cm, minimum height=1.45cm] (-box) at (0,0) {};
+      \draw[draw=primaryBlue, fill=lightBlue, thick, rounded corners=1pt]
+        (-0.66,-0.34) rectangle (-0.30,0.34);
+      \draw[draw=primaryBlue, line width=0.7pt] (-0.66,-0.22) -- (-0.30,0.22);
+      \draw[draw=darkSlate, thick] (-1.10,0.24) -- (-0.48,0.24) -- (-0.48,0.34);
+      \draw[draw=darkSlate, thick] (-1.10,-0.24) -- (-0.48,-0.24) -- (-0.48,-0.34);
+      \coordinate (-c1) at (-1.10,0.24);
+      \coordinate (-c2) at (-1.10,-0.24);
+      \draw[draw=mechGray, dashed, line width=0.7pt] (-0.30,0) -- (0.34,0.06);
+      \fill[accentTeal] (0.54,0.34) circle (0.05cm);
+      \draw[draw=darkSlate, thick] (0.54,0.34) -- (1.10,0.34);
+      \node[font=\tiny\sffamily, text=accentTeal] at (0.76,0.47) {NC};
+      \coordinate (-nc) at (1.10,0.34);
+      \fill[accentAmber] (0.54,0.04) circle (0.05cm);
+      \draw[draw=darkSlate, thick] (0.54,0.04) -- (1.10,0.04);
+      \node[font=\tiny\sffamily, text=accentAmber] at (0.76,0.17) {NO};
+      \coordinate (-no) at (1.10,0.04);
+      \fill[darkSlate] (0.20,-0.28) circle (0.055cm);
+      \draw[draw=darkSlate, thick] (0.20,-0.28) -- (1.10,-0.28);
+      \node[font=\tiny\sffamily, text=darkSlate] at (0.72,-0.42) {COM};
+      \coordinate (-com) at (1.10,-0.28);
+      \draw[draw=dangerRed, line width=1.2pt] (0.20,-0.28) -- (0.51,0.31);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  }
+}
+\endinput
