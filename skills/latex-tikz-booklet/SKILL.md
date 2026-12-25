@@ -1,11 +1,12 @@
 ---
 name: latex-tikz-booklet
 description: >-
-  Bilingual Engineering Notes Agent (v3.2): builds Persian/English XeLaTeX
-  lecture notes in content-named topic folders with 11.5pt Vazir/Calibri/Consolas
-  typography, pure-TikZ 2D/3D vector diagrams, infographics & mind maps using
-  the strict 3-layer architecture (styles.tex, modular 81-icon icons.tex +
-  icons/*.tex + icons_index.md, <Topic>/<Topic>.tex + diagrams/*.tex), expanded
+  Bilingual Engineering Notes Agent (v3.3): builds Persian/English XeLaTeX
+  lecture notes in content-named topic folders across 3 modes (faithful,
+  selfstudy, konkur) with 10pt Vazir/Calibri/Consolas typography, pure-TikZ 2D/3D
+  vector diagrams, electronics circuit coding, KPI strips, infographics & mind
+  maps using the strict 3-layer architecture (styles.tex, modular 99-icon
+  icons.tex + icons/*.tex + icons_index.md, <Topic>/<Topic>.tex + diagrams/*.tex),
   material palettes (including castIron), section hatching & BOM callouts, 3D
   extrusion engine (tikz-3dplot, iso view, \drawIsoCylinder, \drawGearThreeD),
   planetary & single-stage gearbox assembly templates, parametric involute gear
@@ -13,7 +14,7 @@ description: >-
   isolation, and automated compile + PNG visual QA loops.
 ---
 
-# LaTeX & TikZ Booklet Architect (v3.2)
+# LaTeX & TikZ Booklet Architect (v3.3)
 
 Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and composite circuit/control/mechatronics/network diagrams to the bundled `latex-tikz-builder` subagent.
 
@@ -25,10 +26,10 @@ Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and co
 
 ## Bundled Shared Core (`./resources/`)
 The shared core stays inside `./resources/` (referenced via `\input{styles}` and `\input{icons}` through `build.sh` `TEXINPUTS`):
-- `AGENT_RULES.md` (single source of truth: v3.2 rules, `11.5pt` Vazir/Calibri/Consolas typography, topic-named folder architecture, infographic & mind map rules, Git rollback protocol, solid-opaque 3D rules, external dimensioning, PNG rejection checklist, `pgfplots`, multi-mode profiles, automated `tex_to_onenote.py` HTML export, gearbox assembly composition, RTL tables, and changelog)
+- `AGENT_RULES.md` (single source of truth: v3.3 rules, 3-mode architecture `faithful`/`selfstudy`/`konkur`, `10pt` Vazir/Calibri/Consolas typography, topic-named folder architecture, electronics coding, infographic & mind map rules, Git rollback protocol, solid-opaque 3D rules, external dimensioning, PNG rejection checklist, `pgfplots`, automated `tex_to_onenote.py` HTML export, gearbox assembly composition, RTL tables, BiDi/outer-sep rules, and changelog)
 - `icons_index.md` (auto-generated lightweight lookup table of category, `pic` name, and named anchor coordinates — read this first before looking up or editing `icons/*.tex`)
-- `styles.tex` (packages including `tikz-3dplot`, `pgfplots` `compat=1.18`, `multicol`, `array`, `booktabs`, `tabularx`, `colortbl`, `eso-pic`, TikZ libraries, 13 semantic + material palettes including `castIron`, 4 selectable 6-stop themes via `\useBookletTheme{arctic|void|coral|chrome}`, section hatching, `cut line`/`break edge`/`virtual tooth` & `bom balloon` callouts, connectors, machine design styles, parametric involute gear macros, 3D & isometric extrusion styles + `\drawIsoCylinder` + `\drawGearThreeD`, `\enablePageBorder`, `\entcell`, `\tablehead`, zones, badges, `tcolorbox` cards, pedagogical callout/example boxes, and infographic & mind map engine)
-- `icons.tex` & `icons/*.tex` (master entry point loading 12 modular category files with 81 verified 2D/3D `\pic` icons across shafts, keys, seals, bearings, gears, planetary gearsets, control, sensors, motors, electronics, power, robotics, network, and ROS 2)
+- `styles.tex` (packages including `tikz-3dplot`, `pgfplots` `compat=1.18`, `multicol`, `array`, `booktabs`, `tabularx`, `colortbl`, `eso-pic`, `fancyhdr`, `lastpage`, TikZ libraries, 13 semantic + material palettes including `castIron`, 4 selectable 6-stop themes via `\useBookletTheme{arctic|void|coral|chrome}`, electronics schematic coding styles, `\setBookletHeaderFooter`, section hatching, `cut line`/`break edge`/`virtual tooth` & `bom balloon` callouts, connectors, machine design styles, parametric involute gear macros, 3D & isometric extrusion styles + `\drawIsoCylinder` + `\drawGearThreeD`, `\enablePageBorder`, `\entcell`, `\tablehead`, zones, badges, `tcolorbox` cards, pedagogical/Konkoor boxes `erratanote`/`examtrap`/`shortcutbox`/`kpistrip`/`roadmap`, and infographic & mind map engine)
+- `icons.tex` & `icons/*.tex` (master entry point loading 12 modular category files with 99 verified 2D/3D `\pic` icons across shafts, keys, seals, bearings, gears, planetary gearsets, control, sensors, motors, electronics, power, robotics, network, and ROS 2)
 - `diagrams/gearbox_assembly.tex` & `diagrams/planetary_gearbox_3d.tex` (reusable full-width gearbox assembly and 2D/3D planetary gearset templates)
 - `build_catalog.py` (auto-generates `catalog_grid.tex` and `icons_index.md` from `icons.tex` + `icons/*.tex`)
 - `build.sh` (`latexmk` + `pdftoppm -r 100 -png` supporting topic-folder targets `<Topic>/<Topic>.tex` -> `<Topic>/out/`, plus optional `--html` OneNote export)

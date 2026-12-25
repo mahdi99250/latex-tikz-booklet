@@ -17,6 +17,8 @@
 \usepackage{tabularx}
 \usepackage{colortbl}
 \usepackage{eso-pic}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
 \usepackage[most]{tcolorbox}
 \usetikzlibrary{
   positioning, shapes.geometric, shapes.misc, shapes.callouts, arrows.meta, calc,
@@ -250,7 +252,7 @@
   title={#2}, coltitle=darkSlate, colbacktitle=lightBlue,
   fonttitle=\small\bfseries\cardtitlefamily,
   toptitle=4pt, bottomtitle=4pt, lefttitle=8pt, righttitle=8pt,
-  top=8pt, bottom=8pt, left=8pt, right=8pt, #1
+  top=10pt, bottom=10pt, left=10pt, right=10pt, #1
 }
 \newtcolorbox{subcard}[2][]{
   enhanced, colback=cardBg, colframe=zoneBorder!70, boxrule=0.5pt, arc=3pt,
@@ -270,7 +272,7 @@
   title={\ifdefined\lr\lr{#2}\else#2\fi}, endiagram align, coltitle=darkSlate, colbacktitle=lightBlue,
   fonttitle=\small\bfseries\sffamily,
   toptitle=4pt, bottomtitle=4pt, lefttitle=8pt, righttitle=8pt,
-  top=8pt, bottom=8pt, left=8pt, right=8pt, #1
+  top=10pt, bottom=10pt, left=10pt, right=10pt, #1
 }
 \newtcolorbox{ensubcard}[2][]{
   enhanced, colback=cardBg, colframe=zoneBorder!70, boxrule=0.5pt, arc=3pt,
@@ -707,5 +709,117 @@
       (-0.3*\tdGrbore,0.9*\tdGrbore) rectangle (0.3*\tdGrbore,1.4*\tdGrbore);
   \end{scope}%
   \drawIsoCylinder{-\tdGhubL - 0.5*\tdGhubL}{-\tdGhubL}{\tdGrshaft}{iso steel}%
+}
+
+% ============================================================================
+% 12. HEADER/FOOTER MACRO, ELECTRONICS SCHEMATIC CODING & v3.3 BOXES
+% ============================================================================
+% --- 12.1 Centralized Header / Footer Macro (call once in preamble) ---------
+% \setBookletHeaderFooter{Course Title}{Session / Topic}{Instructor}
+\newcommand{\setBookletHeaderFooter}[3]{%
+  \setlength{\headheight}{14pt}%
+  \pagestyle{fancy}%
+  \fancyhf{}%
+  \fancyhead[R]{{\footnotesize\bfseries\cardtitlefamily\color{darkSlate}#1}}%
+  \fancyhead[L]{{\footnotesize\cardtitlefamily\color{mechGray}#2}}%
+  \fancyfoot[R]{{\scriptsize\cardtitlefamily\color{mechGray}#3}}%
+  \fancyfoot[C]{{\footnotesize\cardtitlefamily\color{darkSlate}\ifdefined\rl صفحه~\thepage\ از~\pageref{LastPage}\else Page~\thepage\ of~\pageref{LastPage}\fi}}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\footrulewidth}{0.4pt}%
+  \fancypagestyle{plain}{%
+    \fancyhf{}%
+    \fancyhead[R]{{\footnotesize\bfseries\cardtitlefamily\color{darkSlate}#1}}%
+    \fancyhead[L]{{\footnotesize\cardtitlefamily\color{mechGray}#2}}%
+    \fancyfoot[R]{{\scriptsize\cardtitlefamily\color{mechGray}#3}}%
+    \fancyfoot[C]{{\footnotesize\cardtitlefamily\color{darkSlate}\ifdefined\rl صفحه~\thepage\ از~\pageref{LastPage}\else Page~\thepage\ of~\pageref{LastPage}\fi}}%
+    \renewcommand{\headrulewidth}{0.4pt}%
+    \renewcommand{\footrulewidth}{0.4pt}%
+  }%
+}
+
+% --- 12.2 Electronics Circuit State, Signal Coding & Node Capsules ----------
+\tikzset{
+  state on/.style={draw=safeGreen, line width=1.25pt},
+  state off/.style={draw=softSteel, dashed, line width=0.95pt},
+  coupling cap/.style={draw=copperOrange, line width=1.1pt},
+  feedback elem/.style={draw=tunnelPurple, line width=1.1pt},
+  rail pos/.style={draw=dangerRed, line width=1.3pt},
+  rail neg/.style={draw=dangerRed, line width=1.3pt},
+  isolation line/.style={draw=dangerRed, dashed, line width=1.2pt},
+  wrong x/.style={draw=dangerRed, line width=1.8pt, opacity=0.85},
+  node volt red/.style={draw=dangerRed, fill=lightRed, rounded rectangle,
+                       font=\tiny\bfseries\sffamily, text=dangerRed, inner xsep=4pt, inner ysep=2pt},
+  node volt blue/.style={draw=primaryBlue, fill=lightBlue, rounded rectangle,
+                        font=\tiny\bfseries\sffamily, text=primaryBlue, inner xsep=4pt, inner ysep=2pt},
+  node volt green/.style={draw=safeGreen, fill=lightGreen, rounded rectangle,
+                         font=\tiny\bfseries\sffamily, text=safeGreen, inner xsep=4pt, inner ysep=2pt},
+  node volt amber/.style={draw=accentAmber, fill=lightAmber, rounded rectangle,
+                         font=\tiny\bfseries\sffamily, text=accentAmber, inner xsep=4pt, inner ysep=2pt},
+  pin circle/.style={circle, draw=primaryBlue, fill=lightBlue,
+                     font=\tiny\bfseries\sffamily, inner sep=1.2pt},
+  imp arrow/.style={draw=dangerRed, line width=0.9pt, -{Stealth[length=4pt, width=3pt]}},
+  kvl loop/.style={draw=dangerRed, dashed, line width=0.85pt, -{Stealth[length=4pt, width=3pt]}}
+}
+
+% --- 12.3 v3.3 Educational Boxes, KPI Strip & Roadmap -----------------------
+\newtcolorbox{erratanote}[1][]{
+  enhanced, breakable, colback=lightAmber, colframe=softAmber,
+  borderline west={3pt}{0pt}{accentAmber}, boxrule=0.5pt, arc=3pt,
+  title={\ifdefined\rl تذکر اصلاحی روی جزوه استاد\else Handout Errata Note\fi}, coltitle=darkSlate, colbacktitle=lightAmber,
+  fonttitle=\small\bfseries\cardtitlefamily,
+  toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt, righttitle=8pt,
+  top=6pt, bottom=6pt, left=8pt, right=8pt, fontupper=\small, #1
+}
+\newtcolorbox{examtrap}[1][]{
+  enhanced, breakable, colback=lightRed, colframe=softRed,
+  borderline west={3pt}{0pt}{dangerRed}, boxrule=0.5pt, arc=3pt,
+  title={\ifdefined\rl دام تستی و نکتهٔ پرتکرار کنکوری\else Exam Trap \& Red Flag\fi}, coltitle=darkSlate, colbacktitle=lightRed,
+  fonttitle=\small\bfseries\cardtitlefamily,
+  toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt, righttitle=8pt,
+  top=6pt, bottom=6pt, left=8pt, right=8pt, fontupper=\small, #1
+}
+\newtcolorbox{shortcutbox}[1][]{
+  enhanced, breakable, colback=lightTeal, colframe=softGreen,
+  borderline west={3pt}{0pt}{safeGreen}, boxrule=0.5pt, arc=3pt,
+  title={\ifdefined\rl تکنیک حل سریع و چشمی\else Speed Shortcut \& Mental Math\fi}, coltitle=darkSlate, colbacktitle=lightTeal,
+  fonttitle=\small\bfseries\cardtitlefamily,
+  toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt, righttitle=8pt,
+  top=6pt, bottom=6pt, left=8pt, right=8pt, fontupper=\small, #1
+}
+\newcommand{\kpimetric}[2]{%
+  \tcbox[enhanced, colback=cardBg, colframe=primaryBlue!60, boxrule=0.6pt, arc=3pt,
+         top=4pt, bottom=4pt, left=5pt, right=5pt, nobeforeafter]{%
+    \begin{minipage}[c]{2.75cm}\centering
+      {\scriptsize\cardtitlefamily\color{mechGray}\ifdefined\rl\rl{#1}\else#1\fi}\par\vspace{2pt}%
+      {\small\bfseries\color{darkSlate}#2}%
+    \end{minipage}%
+  }\hspace{4pt}%
+}
+\newenvironment{kpistrip}{%
+  \par\smallskip\noindent
+  \begin{tcolorbox}[enhanced, colback=lightSlate, colframe=zoneBorder, boxrule=0.5pt, arc=3.5pt,
+                    top=6pt, bottom=6pt, left=6pt, right=6pt]%
+  \begin{latin}\centering\ignorespaces
+}{%
+  \unskip\end{latin}%
+  \end{tcolorbox}\par\smallskip
+}
+\newif\ifroadmapfirst
+\newcommand{\roadmapstep}[2]{%
+  \ifroadmapfirst\global\roadmapfirstfalse\else
+    \;\textcolor{primaryBlue}{\ifdefined\rl$\leftarrow$\else$\rightarrow$\fi}\;%
+  \fi
+  \tcbox[enhanced, colback=lightBlue, colframe=primaryBlue!70, boxrule=0.6pt, arc=4pt,
+         top=3pt, bottom=3pt, left=6pt, right=6pt, nobeforeafter]{%
+    {\scriptsize\bfseries\color{primaryBlue}#1}\;{\scriptsize\bfseries\cardtitlefamily\color{darkSlate}#2}%
+  }%
+}
+\newenvironment{roadmap}{%
+  \global\roadmapfirsttrue
+  \par\smallskip\noindent
+  \begin{tcolorbox}[enhanced, colback=cardBg, colframe=zoneBorder!75, boxrule=0.45pt, arc=3pt,
+                    top=5pt, bottom=5pt, left=6pt, right=6pt, halign=center]%
+}{%
+  \end{tcolorbox}\par\smallskip
 }
 \endinput

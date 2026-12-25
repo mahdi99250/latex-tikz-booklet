@@ -1,6 +1,12 @@
-# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.2)
+# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.3)
 
-An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.2.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.3.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+
+## What's New in v3.3
+- **3-Mode Engine (`AGENT_RULES.md` Section 1.2):** `mode=faithful` (default 100% reconstruction), `mode=selfstudy` (Chapter Compass, 7-Step Workshop with separate per-stage schematics, 6-Part Figure Anatomy), and `mode=konkur` (Konkoor Arshad high-yield mode with `shortcutbox`, `examtrap`, elimination heuristics, rapid comparison tables, and 4-line pre-exam checklist).
+- **`10pt` Typography & Centralized Header/Footer (`styles.tex`, `AGENT_RULES.md` Section 5):** Base `10pt` (`\fontsize{10}{14.5}`) with `\setBookletHeaderFooter{Course}{Session}{Instructor}` (`fancyhdr` + `lastpage`: `صفحه X از Y`), plus Section 5.2 `outer sep=2pt` and inline BiDi safety rules.
+- **4 Curated 6-Stop Themes (`styles.tex`):** Added **Void Purple**, **Arctic Ice**, **Sunset Coral**, and **Chrome Storm** plus `\useBookletTheme{arctic|void|coral|chrome|default}`.
+- **Electronics Schematic Coding, Boxes & 18 New Icons (`styles.tex`, `icons/electronics.tex`, `icons/power.tex`):** Added `state on`/`state off`/`coupling cap`/`feedback elem`/`rail pos`/`rail neg`/`isolation line`/`wrong x`/`node volt ...`/`pin circle`/`imp arrow`/`kvl loop`, `erratanote`/`examtrap`/`shortcutbox`/`kpistrip`/`roadmap`, and 18 new electronics & power icons (**99 verified icons** total in `icons_index.md`).
 
 ## What's New in v3.2
 - **Topic-only workspace folders & strict fidelity (`AGENT_RULES.md` Sections 0, 1, 12, `build.sh`):** no shared `LaTeX/` dump folder; every note lives in its own content-named workspace folder with all outputs inside it, the shared core stays in the plugin, and user content is preserved 100% with zero unsolicited additions. `build.sh` now builds a `.tex` from any folder.

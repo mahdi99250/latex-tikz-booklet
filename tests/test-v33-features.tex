@@ -1,0 +1,137 @@
+% !TEX program = xelatex
+% Build from repo root:  ./skills/latex-tikz-booklet/resources/build.sh xelatex tests/test-v33-features.tex
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,top=2.0cm,bottom=2.2cm,left=1.5cm,right=1.5cm,headsep=10pt,footskip=22pt]{geometry}
+\usepackage{amsmath,amssymb}
+\input{styles}
+\input{icons}
+\usepackage{xepersian}
+
+\settextfont{Vazirmatn}
+\setpersiansansfont{Vazirmatn}
+\setlatintextfont[Scale=MatchLowercase]{Calibri}
+\setsansfont[Scale=MatchLowercase]{Calibri}
+\setmonofont[Scale=MatchLowercase]{Consolas}
+\useBookletTheme{arctic}
+\setBookletHeaderFooter{الکترونیک آنالوگ (\lr{v3.3})}{تقویت‌کنندهٔ \lr{CE} و حالت کنکور ارشد}{جزوهٔ نمونه}
+\enablePageBorder
+
+\begin{document}
+\renewcommand{\normalsize}{\fontsize{10}{14.5}\selectfont}\normalsize
+
+\begin{center}
+  {\Large\bfseries\cardtitlefamily آزمون نسخهٔ \lr{3.3}: تایپوگرافی \lr{10pt}، هدر متمرکز، مدارات الکترونیک و مد کنکور ارشد}
+\end{center}
+\vspace{4pt}
+
+\tableofcontents
+\vspace{6pt}
+
+\section{شماتیک تقویت‌کنندهٔ \lr{BJT} با کدگذاری حالت مدار و پین‌ها}
+
+\begin{endiagramcard}{CE Amplifier Stage: State Coding, Node Capsules, Coupling Caps \& Look-In Impedance}
+\begin{latin}\centering
+\begin{tikzpicture}[every node/.append style={outer sep=2pt}]
+  % Active BJT Q1 at center
+  \pic (Q1) at (0,0) {bjt npn={label=}};
+  \node[pin circle] at (-0.38, 0.22) {b};
+  \node[pin circle] at (0.46, 0.40) {c};
+  \node[pin circle] at (0.46, -0.42) {e};
+
+  % Supply rail +V_CC and Collector resistor
+  \pic (VCC) [above=2.45cm of Q1-c, anchor=center] {vcc rail={label=}};
+  \pic (RC) [rotate=90, above=1.35cm of Q1-c, anchor=center] {resistor={label=}};
+  \draw[rail pos] (VCC-in) -- (RC-p2);
+  \draw[state on] (RC-p1) -- (Q1-c) node[midway, left=4pt, node volt red] {$V_C = 6.4\,\mathrm{V}$};
+
+  % Emitter bypass active short (state on) + open test branch (state off)
+  \pic (GND1) [below=1.45cm of Q1-e, anchor=center] {gnd symbol={label=}};
+  \draw[state on] (Q1-e) -- (GND1-in) node[midway, right=4pt, node volt green] {$V_E = 1.2\,\mathrm{V}$};
+  \draw[state off] (Q1-e) -- ++(-1.55, 0) node[draw=softSteel, fill=cardBg, circle, inner sep=1.4pt] {}
+    node[midway, below=3pt, sig label] {Open DC branch};
+
+  % Input coupling capacitor + AC source + look-in R_i arrow
+  \pic (CC1) [left=1.55cm of Q1-b, anchor=center] {capacitor={label=}};
+  \pic (VIN) [left=1.85cm of CC1-p1, anchor=center] {ac voltage source={label=}};
+  \node[left=4pt, val label] at (VIN-box.west) {$v_i$};
+  \pic (GND2) [below=1.05cm of VIN-p2, anchor=center] {gnd symbol={label=}};
+  \draw[coupling cap] (VIN-p1) |- (CC1-p1);
+  \draw[coupling cap] (CC1-p2) -- (Q1-b) node[midway, above=4pt, node volt blue] {$C_1$ (Coupling)};
+  \draw[gnd wire] (VIN-p2) -- (GND2-in);
+
+  % Output coupling capacitor + load + look-in R_o arrow
+  \pic (CC2) [right=1.65cm of Q1-c, anchor=center] {capacitor={label=}};
+  \draw[coupling cap] (Q1-c) -- (CC2-p1);
+  \draw[solid link] (CC2-p2) -- ++(1.15, 0) node[right=2pt, node volt amber] {$v_o$};
+
+  % Look-in impedance L-arrows
+  \draw[imp arrow] (-1.65, -0.78) -- (-1.65, -0.18) -- (-1.18, -0.18);
+  \node[below=1pt, sig label, text=dangerRed] at (-1.65, -0.78) {$R_i$};
+  \draw[imp arrow] (1.35, 1.30) -- (1.35, 0.85) -- (0.88, 0.85);
+  \node[above=1pt, sig label, text=dangerRed] at (1.35, 1.30) {$R_o$};
+\end{tikzpicture}
+\end{latin}
+\end{endiagramcard}
+
+\section{حالت کنکور ارشد (\lr{mode=konkur}): جعبه‌ها، نقشهٔ راه و نوار \lr{KPI}}
+
+\begin{roadmap}
+  \roadmapstep{۱}{تحلیل \lr{DC} و نقطهٔ کار}
+  \roadmapstep{۲}{استخراج \lr{$r_\pi$} و \lr{$g_m$}}
+  \roadmapstep{۳}{انعکاس امپدانس \lr{$R_i, R_o$}}
+  \roadmapstep{۴}{کنترل حدی \lr{$R_L \to \infty$}}
+\end{roadmap}
+
+\begin{shortcutbox}
+در تحلیل سریع کنکور ارشد، با استفاده از واحدهای مهندسی \lr{$V / \mathrm{k}\Omega = \mathrm{mA}$}، مقاومت امیتر با فرمول چشمی \lr{$r_e \approx 25\,\mathrm{mV} / I_E$} و امپدانس ورودی بیس برابر \lr{$R_{ib} = (\beta+1)(r_e + R_E)$} بلافاصله به دست می‌آید.
+\end{shortcutbox}
+
+\begin{examtrap}
+هنگام اعمال قاعدهٔ تقسیم ولتاژ در ورودی تقویت‌کننده، موازی‌بودن مقاومت بایاس \lr{$R_B = R_1 \parallel R_2$} را فراموش نکنید؛ در غیر این صورت بهرهٔ کل \lr{$A_{vs}$} بیش از مقدار واقعی محاسبه می‌شود.
+\end{examtrap}
+
+\begin{erratanote}
+در صفحهٔ ۱۲ جزوهٔ دست‌نویس، مقدار عددی جریان کلکتور به صورت تقریبی \lr{$I_C \approx 2.0\,\mathrm{mA}$} نوشته شده است؛ مقدار دقیق حساب‌شده با \lr{$V_{BE} = 0.7\,\mathrm{V}$} برابر \lr{$I_C = 1.94\,\mathrm{mA}$} است.
+\end{erratanote}
+
+\begin{kpistrip}
+  \kpimetric{امپدانس ورودی $R_i$}{$2.42\,\mathrm{k}\Omega$}
+  \kpimetric{امپدانس خروجی $R_o$}{$3.30\,\mathrm{k}\Omega$}
+  \kpimetric{بهرهٔ ولتاژ $A_v$}{$-126.5$}
+  \kpimetric{بهرهٔ کلی $A_{vs}$}{$-89.4$}
+\end{kpistrip}
+
+\newpage
+\section{کاتالوگ ۱۸ آیکون جدید الکترونیک و قدرت (\lr{v3.3})}
+
+\begin{ensubcard}{18 New Electronics \& Power Icons (Verified in Category 5 \& 6)}
+\begin{latin}\centering
+\begin{tikzpicture}
+  % Row 1 (6 icons)
+  \pic (E1) at (0,0) {bjt npn={bjt npn}};
+  \pic (E2) [right=2.65cm of E1-box.center, anchor=center] {bjt pnp={bjt pnp}};
+  \pic (E3) [right=2.65cm of E2-box.center, anchor=center] {zener diode={zener diode}};
+  \pic (E4) [right=2.65cm of E3-box.center, anchor=center] {triac={triac}};
+  \pic (E5) [right=2.65cm of E4-box.center, anchor=center] {igbt={igbt}};
+  \pic (E6) [right=2.65cm of E5-box.center, anchor=center] {potentiometer={potentiometer}};
+
+  % Row 2 (6 icons)
+  \pic (E7) [below=2.35cm of E1-box.center, anchor=center] {dep current source={dep current source}};
+  \pic (E8) [right=2.65cm of E7-box.center, anchor=center] {dep voltage source={dep voltage source}};
+  \pic (E9) [right=2.65cm of E8-box.center, anchor=center] {ac voltage source={ac voltage source}};
+  \pic (E10) [right=2.65cm of E9-box.center, anchor=center] {dc current source={dc current source}};
+  \pic (E11) [right=2.65cm of E10-box.center, anchor=center] {gnd symbol={gnd symbol}};
+  \pic (E12) [right=2.65cm of E11-box.center, anchor=center] {vcc rail={vcc rail}};
+
+  % Row 3 (6 icons)
+  \pic (E13) [below=2.35cm of E7-box.center, anchor=center] {vee rail={vee rail}};
+  \pic (E14) [right=2.65cm of E13-box.center, anchor=center] {transformer={transformer}};
+  \pic (E15) [right=2.65cm of E14-box.center, anchor=center] {optoisolator={optoisolator}};
+  \pic (E16) [right=2.65cm of E15-box.center, anchor=center] {speaker={speaker}};
+  \pic (E17) [right=2.65cm of E16-box.center, anchor=center] {microphone={microphone}};
+  \pic (E18) [right=2.65cm of E17-box.center, anchor=center] {amp stage={amp stage}};
+\end{tikzpicture}
+\end{latin}
+\end{ensubcard}
+
+\end{document}

@@ -79,6 +79,112 @@
       \draw[draw=dangerRed, line width=1.2pt] (0.20,-0.28) -- (0.51,0.31);
     \end{scope}
     \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  zener diode/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.40cm, minimum height=0.95cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, thick] (-0.68,0) -- (-0.22,0);
+      \draw[draw=accentAmber, fill=lightAmber, thick, line join=round]
+        (-0.22,-0.24) -- (-0.22,0.24) -- (0.20,0) -- cycle;
+      \draw[draw=accentAmber, line width=1.4pt, line join=round]
+        (0.11,0.28) -- (0.20,0.24) -- (0.20,-0.24) -- (0.29,-0.28);
+      \draw[draw=darkSlate, thick] (0.20,0) -- (0.68,0);
+      \coordinate (-a) at (-0.68,0);
+      \coordinate (-k) at (0.68,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  triac/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.40cm, minimum height=1.25cm] (-box) at (0,0) {};
+      \draw[draw=primaryBlue, fill=lightBlue, thick, line join=round]
+        (-0.30,0.26) -- (0.04,0.26) -- (-0.13,-0.20) -- cycle;
+      \draw[draw=accentTeal, fill=lightTeal, thick, line join=round]
+        (-0.04,-0.20) -- (0.30,-0.20) -- (0.13,0.26) -- cycle;
+      \draw[draw=darkSlate, line width=1.3pt] (-0.34,0.26) -- (0.34,0.26) (-0.34,-0.20) -- (0.34,-0.20);
+      \draw[draw=darkSlate, thick] (0,0.26) -- (0,0.58) (0,-0.20) -- (0,-0.58);
+      \draw[draw=darkSlate, thick] (0.20,-0.20) -- (0.42,-0.38) -- (0.62,-0.38);
+      \coordinate (-a2) at (0,0.58);
+      \coordinate (-a1) at (0,-0.58);
+      \coordinate (-g) at (0.62,-0.38);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  igbt/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.55cm, minimum height=1.25cm] (-box) at (0,0) {};
+      \draw[draw=primaryBlue, fill=lightBlue, line width=0.7pt] (0.06,0) circle (0.46cm);
+      \draw[draw=darkSlate, thick] (-0.68,-0.16) -- (-0.24,-0.16);
+      \draw[draw=primaryBlue, line width=1.3pt] (-0.24,-0.24) -- (-0.24,0.24);
+      \draw[draw=primaryBlue, line width=1.5pt] (-0.12,-0.24) -- (-0.12,0.24);
+      \draw[draw=darkSlate, thick] (-0.12,0.12) -- (0.18,0.32) -- (0.18,0.58);
+      \draw[draw=darkSlate, thick, -{Stealth[length=3.5pt, width=2.8pt]}] (-0.12,-0.12) -- (0.18,-0.32);
+      \draw[draw=darkSlate, thick] (0.18,-0.32) -- (0.18,-0.58);
+      % Anti-parallel freewheeling diode
+      \draw[draw=dangerRed, line width=0.7pt] (0.18,-0.38) -- (0.42,-0.38) -- (0.42,0.38) -- (0.18,0.38);
+      \draw[draw=dangerRed, fill=lightRed, line width=0.7pt, line join=round]
+        (0.32,-0.08) -- (0.52,-0.08) -- (0.42,0.10) -- cycle;
+      \draw[draw=dangerRed, line width=1.0pt] (0.32,0.10) -- (0.52,0.10);
+      \coordinate (-g) at (-0.68,-0.16);
+      \coordinate (-c) at (0.18,0.58);
+      \coordinate (-e) at (0.18,-0.58);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  transformer/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.55cm, minimum height=1.20cm] (-box) at (0,0) {};
+      % Primary coil (left)
+      \draw[draw=darkSlate, thick] (-0.70,0.36) -- (-0.28,0.36) (-0.70,-0.36) -- (-0.28,-0.36);
+      \draw[draw=primaryBlue, line width=1.1pt]
+        (-0.28,0.36) arc (90:-90:0.12) arc (90:-90:0.12) arc (90:-90:0.12);
+      % Laminated iron core
+      \draw[draw=mechGray, line width=1.2pt] (-0.05,-0.40) -- (-0.05,0.40);
+      \draw[draw=mechGray, line width=1.2pt] (0.05,-0.40) -- (0.05,0.40);
+      % Secondary coil (right)
+      \draw[draw=darkSlate, thick] (0.28,0.36) -- (0.70,0.36) (0.28,-0.36) -- (0.70,-0.36);
+      \draw[draw=accentTeal, line width=1.1pt]
+        (0.28,0.36) arc (90:270:0.12) arc (90:270:0.12) arc (90:270:0.12);
+      \fill[primaryBlue] (-0.36,0.28) circle (0.04cm);
+      \fill[accentTeal] (0.36,0.28) circle (0.04cm);
+      \coordinate (-p1) at (-0.70,0.36);
+      \coordinate (-p2) at (-0.70,-0.36);
+      \coordinate (-s1) at (0.70,0.36);
+      \coordinate (-s2) at (0.70,-0.36);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  optoisolator/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[draw=darkSlate, fill=lightSlate, thick, rounded corners=3pt,
+            minimum width=1.65cm, minimum height=1.20cm] (-box) at (0,0) {};
+      % LED side (left)
+      \draw[draw=darkSlate, thick] (-0.52,0.38) -- (-0.52,0.18) (-0.52,-0.16) -- (-0.52,-0.38);
+      \draw[draw=primaryBlue, fill=lightBlue, thick, line join=round]
+        (-0.68,0.18) -- (-0.36,0.18) -- (-0.52,-0.12) -- cycle;
+      \draw[draw=primaryBlue, line width=1.2pt] (-0.68,-0.12) -- (-0.36,-0.12);
+      % Optical arrows across dashed galvanic isolation gap
+      \draw[draw=dangerRed, dashed, line width=0.9pt] (0,-0.52) -- (0,0.52);
+      \draw[draw=accentAmber, line width=0.8pt, -{Stealth[length=3.2pt, width=2.5pt]}] (-0.28,0.12) -- (0.12,0.12);
+      \draw[draw=accentAmber, line width=0.8pt, -{Stealth[length=3.2pt, width=2.5pt]}] (-0.28,-0.06) -- (0.12,-0.06);
+      % Phototransistor side (right)
+      \draw[draw=accentTeal, line width=1.5pt] (0.28,-0.20) -- (0.28,0.20);
+      \draw[draw=darkSlate, thick] (0.28,0.10) -- (0.56,0.28) -- (0.56,0.44);
+      \draw[draw=darkSlate, thick, -{Stealth[length=3.2pt, width=2.5pt]}] (0.28,-0.10) -- (0.56,-0.28);
+      \draw[draw=darkSlate, thick] (0.56,-0.28) -- (0.56,-0.44);
+      \draw[draw=darkSlate, thick] (-0.98,0.38) -- (-0.52,0.38) (-0.98,-0.38) -- (-0.52,-0.38);
+      \draw[draw=darkSlate, thick] (0.56,0.44) -- (0.98,0.44) (0.56,-0.44) -- (0.98,-0.44);
+      \coordinate (-a) at (-0.98,0.38);
+      \coordinate (-k) at (-0.98,-0.38);
+      \coordinate (-c) at (0.98,0.44);
+      \coordinate (-e) at (0.98,-0.44);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
   }
 }
 \endinput

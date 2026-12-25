@@ -340,7 +340,7 @@ class SnippetRenderer:
             # Remove geometry and page-border commands because standalone handles page dimensions
             if re.match(r"\\usepackage(?:\[[^\]]*\])?\{geometry\}", st):
                 continue
-            if st.startswith("\\enablePageBorder"):
+            if st.startswith(("\\enablePageBorder", "\\setBookletHeaderFooter")):
                 continue
             cleaned_lines.append(line)
         clean_preamble = "\n".join(cleaned_lines)
@@ -662,7 +662,7 @@ class OneNoteConverter:
                             out.append("<br />")
                         i = pos
                         continue
-                    if cmd in ("vspace", "hspace", "setlength", "fontsize", "linespread", "renewcommand", "providecommand", "useBookletTheme"):
+                    if cmd in ("vspace", "hspace", "setlength", "fontsize", "linespread", "renewcommand", "providecommand", "useBookletTheme", "setBookletHeaderFooter"):
                         pos = skip_ws(src, pos)
                         if pos < n and src[pos] == "{":
                             _, pos = read_balanced(src, pos)
@@ -957,6 +957,18 @@ class OneNoteConverter:
                     continue
                 if env_name == "trapbox":
                     out.append(self.accent_box("#B91C1C", "#FEF2F2", "#EF4444", "تلهٔ مرگبار امتحانی / خطای رایج", "#FEF2F2", "#1E293B", self.parse_blocks(inner[pos:])))
+                    i = after
+                    continue
+                if env_name == "erratanote":
+                    out.append(self.accent_box("#B45309", "#FFFBEB", "#F59E0B", "تذکر اصلاحی روی جزوه استاد", "#FFFBEB", "#1E293B", self.parse_blocks(inner[pos:])))
+                    i = after
+                    continue
+                if env_name == "examtrap":
+                    out.append(self.accent_box("#B91C1C", "#FEF2F2", "#EF4444", "دام تستی و نکتهٔ پرتکرار کنکوری", "#FEF2F2", "#1E293B", self.parse_blocks(inner[pos:])))
+                    i = after
+                    continue
+                if env_name == "shortcutbox":
+                    out.append(self.accent_box("#15803D", "#F0FDFA", "#22C55E", "تکنیک حل سریع و چشمی", "#F0FDFA", "#1E293B", self.parse_blocks(inner[pos:])))
                     i = after
                     continue
                 if env_name == "erratabox":

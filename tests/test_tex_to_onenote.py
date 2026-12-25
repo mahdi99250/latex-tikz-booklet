@@ -121,14 +121,22 @@ class TestTexToOneNoteConverter(unittest.TestCase):
 
     def test_callout_boxes_and_givenfindgrid_onenote_safe(self) -> None:
         body = (
+            "\\useBookletTheme{arctic}\n"
             "\\begin{insightbox}\nنکتهٔ مهندسی بسیار مهم.\n\\end{insightbox}\n"
+            "\\begin{examtrap}\nدام تستی کنکور ارشد.\n\\end{examtrap}\n"
+            "\\begin{shortcutbox}\nقاعدهٔ انعکاس امپدانس.\n\\end{shortcutbox}\n"
+            "\\begin{erratanote}\nتصحیح عدد جزوه استاد.\n\\end{erratanote}\n"
             "\\begin{givenfindgrid}\nسرعت $n = 1200$\n\\tcblower\nگشتاور $T$\n\\end{givenfindgrid}\n"
         )
-        conv = self._make_converter(body)
+        conv = self._make_converter(body, preamble="\\setBookletHeaderFooter{الکترونیک}{جلسه ۱}{استاد}\n")
         html_out = conv.build_html()
         self.assertIn("نکتهٔ پنهان / ظرافت مهندسی", html_out)
+        self.assertIn("دام تستی و نکتهٔ پرتکرار کنکوری", html_out)
+        self.assertIn("تکنیک حل سریع و چشمی", html_out)
+        self.assertIn("تذکر اصلاحی روی جزوه استاد", html_out)
         self.assertIn('width="5"', html_out)
         self.assertNotIn("border-right", html_out)
+        self.assertNotIn("arctic", html_out)
         self.assertIn("Given", html_out)
         self.assertIn("Find", html_out)
 

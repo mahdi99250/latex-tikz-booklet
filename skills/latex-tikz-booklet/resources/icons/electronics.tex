@@ -79,6 +79,185 @@
       \node[font=\scriptsize\bfseries\sffamily, text=darkSlate] at (0,-0.02) {MCU};
     \end{scope}
     \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  bjt npn/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.40cm, minimum height=1.25cm] (-box) at (0,0) {};
+      \draw[draw=primaryBlue, fill=lightBlue, line width=0.8pt] (0.04,0) circle (0.44cm);
+      \draw[draw=darkSlate, thick] (-0.65,0) -- (-0.14,0);
+      \draw[draw=primaryBlue, line width=1.6pt] (-0.14,-0.25) -- (-0.14,0.25);
+      \draw[draw=darkSlate, thick] (-0.14,0.12) -- (0.24,0.34) -- (0.24,0.58);
+      \draw[draw=darkSlate, thick, -{Stealth[length=4pt, width=3.2pt]}] (-0.14,-0.12) -- (0.24,-0.34);
+      \draw[draw=darkSlate, thick] (0.24,-0.34) -- (0.24,-0.58);
+      \coordinate (-b) at (-0.65,0);
+      \coordinate (-c) at (0.24,0.58);
+      \coordinate (-e) at (0.24,-0.58);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  bjt pnp/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.40cm, minimum height=1.25cm] (-box) at (0,0) {};
+      \draw[draw=tunnelPurple, fill=lightPurple, line width=0.8pt] (0.04,0) circle (0.44cm);
+      \draw[draw=darkSlate, thick] (-0.65,0) -- (-0.14,0);
+      \draw[draw=tunnelPurple, line width=1.6pt] (-0.14,-0.25) -- (-0.14,0.25);
+      \draw[draw=darkSlate, thick, -{Stealth[length=4pt, width=3.2pt]}] (0.24,0.34) -- (-0.14,0.12);
+      \draw[draw=darkSlate, thick] (0.24,0.58) -- (0.24,0.34);
+      \draw[draw=darkSlate, thick] (-0.14,-0.12) -- (0.24,-0.34) -- (0.24,-0.58);
+      \coordinate (-b) at (-0.65,0);
+      \coordinate (-e) at (0.24,0.58);
+      \coordinate (-c) at (0.24,-0.58);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  potentiometer/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.50cm, minimum height=1.05cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, thick] (-0.72,0) -- (-0.42,0);
+      \draw[draw=accentAmber, line width=1.1pt, line join=round]
+        (-0.42,0) -- (-0.35,0.16) -- (-0.21,-0.16) -- (-0.07,0.16)
+        -- (0.07,-0.16) -- (0.21,0.16) -- (0.35,-0.16) -- (0.42,0);
+      \draw[draw=darkSlate, thick] (0.42,0) -- (0.72,0);
+      \draw[draw=primaryBlue, line width=1.0pt, -{Stealth[length=4pt, width=3pt]}]
+        (0,0.48) -- (0,0.16);
+      \coordinate (-p1) at (-0.72,0);
+      \coordinate (-p2) at (0.72,0);
+      \coordinate (-wiper) at (0,0.48);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  dep current source/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.15cm, minimum height=1.35cm] (-box) at (0,0) {};
+      \draw[draw=accentTeal, fill=lightTeal, thick, line join=round]
+        (0,0.42) -- (0.40,0) -- (0,-0.42) -- (-0.40,0) -- cycle;
+      \draw[draw=safeGreen, line width=1.0pt, -{Stealth[length=4pt, width=3pt]}] (0,-0.24) -- (0,0.24);
+      \draw[draw=darkSlate, thick] (0,0.42) -- (0,0.64) (0,-0.42) -- (0,-0.64);
+      \coordinate (-p1) at (0,0.64);
+      \coordinate (-p2) at (0,-0.64);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  dep voltage source/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.15cm, minimum height=1.35cm] (-box) at (0,0) {};
+      \draw[draw=accentAmber, fill=lightAmber, thick, line join=round]
+        (0,0.42) -- (0.40,0) -- (0,-0.42) -- (-0.40,0) -- cycle;
+      \node[font=\tiny\bfseries, text=dangerRed] at (0,0.16) {$+$};
+      \node[font=\tiny\bfseries, text=darkSlate] at (0,-0.16) {$-$};
+      \draw[draw=darkSlate, thick] (0,0.42) -- (0,0.64) (0,-0.42) -- (0,-0.64);
+      \coordinate (-p1) at (0,0.64);
+      \coordinate (-p2) at (0,-0.64);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  ac voltage source/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.10cm, minimum height=1.35cm] (-box) at (0,0) {};
+      \draw[draw=primaryBlue, fill=lightBlue, thick] (0,0) circle (0.36cm);
+      \draw[draw=primaryBlue, line width=0.95pt]
+        (-0.22,0) sin (-0.11,0.12) cos (0,0) sin (0.11,-0.12) cos (0.22,0);
+      \draw[draw=darkSlate, thick] (0,0.36) -- (0,0.64) (0,-0.36) -- (0,-0.64);
+      \coordinate (-p1) at (0,0.64);
+      \coordinate (-p2) at (0,-0.64);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  dc current source/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.10cm, minimum height=1.35cm] (-box) at (0,0) {};
+      \draw[draw=accentTeal, fill=lightTeal, thick] (0,0) circle (0.36cm);
+      \draw[draw=accentTeal, line width=1.1pt, -{Stealth[length=4pt, width=3.2pt]}] (0,-0.22) -- (0,0.22);
+      \draw[draw=darkSlate, thick] (0,0.36) -- (0,0.64) (0,-0.36) -- (0,-0.64);
+      \coordinate (-p1) at (0,0.64);
+      \coordinate (-p2) at (0,-0.64);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  gnd symbol/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=0.90cm, minimum height=0.85cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, thick] (0,0.34) -- (0,0.04);
+      \draw[draw=darkSlate, line width=1.4pt] (-0.30,0.04) -- (0.30,0.04);
+      \draw[draw=darkSlate, line width=1.2pt] (-0.20,-0.08) -- (0.20,-0.08);
+      \draw[draw=darkSlate, line width=1.0pt] (-0.10,-0.20) -- (0.10,-0.20);
+      \coordinate (-in) at (0,0.34);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  vcc rail/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=0.90cm, minimum height=0.85cm] (-box) at (0,0) {};
+      \draw[draw=dangerRed, line width=1.3pt] (0,-0.30) -- (0,0.06);
+      \draw[draw=dangerRed, fill=lightRed, line width=1.1pt] (0,0.14) circle (0.08cm);
+      \node[font=\tiny\bfseries\sffamily, text=dangerRed] at (0,0.32) {$+V_{CC}$};
+      \coordinate (-in) at (0,-0.30);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  vee rail/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=0.90cm, minimum height=0.85cm] (-box) at (0,0) {};
+      \draw[draw=dangerRed, line width=1.3pt] (0,0.30) -- (0,-0.06);
+      \draw[draw=dangerRed, fill=lightRed, line width=1.1pt] (0,-0.14) circle (0.08cm);
+      \node[font=\tiny\bfseries\sffamily, text=dangerRed] at (0,-0.32) {$-V_{EE}$};
+      \coordinate (-in) at (0,0.30);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  speaker/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.25cm, minimum height=1.10cm] (-box) at (0,0) {};
+      \draw[draw=darkSlate, fill=lightSlate, thick] (-0.25,-0.20) rectangle (-0.02,0.20);
+      \draw[draw=primaryBlue, fill=lightBlue, thick, line join=round]
+        (-0.02,-0.20) -- (0.30,-0.42) -- (0.30,0.42) -- (-0.02,0.20) -- cycle;
+      \foreach \r in {0.16,0.28} {
+        \draw[draw=accentTeal, thick] (0.34,0) ++(-32:\r) arc (-32:32:\r);
+      }
+      \draw[draw=darkSlate, thick] (-0.54,0.12) -- (-0.25,0.12);
+      \draw[draw=darkSlate, thick] (-0.54,-0.12) -- (-0.25,-0.12);
+      \coordinate (-p1) at (-0.54,0.12);
+      \coordinate (-p2) at (-0.54,-0.12);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  microphone/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.10cm, minimum height=1.10cm] (-box) at (0,0) {};
+      \draw[draw=accentTeal, fill=lightTeal, thick] (0,0) circle (0.28cm);
+      \draw[draw=darkSlate, line width=1.6pt] (0.32,-0.32) -- (0.32,0.32);
+      \draw[draw=darkSlate, thick] (-0.52,0.10) -- (-0.26,0.10);
+      \draw[draw=darkSlate, thick] (-0.52,-0.10) -- (-0.26,-0.10);
+      \coordinate (-p1) at (-0.52,0.10);
+      \coordinate (-p2) at (-0.52,-0.10);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
+  },
+  amp stage/.pic={
+    \engiconparse{#1}
+    \begin{scope}[engicon scope]
+      \node[minimum width=1.45cm, minimum height=1.15cm] (-box) at (0,0) {};
+      \draw[draw=primaryBlue, fill=lightBlue, thick, line join=round]
+        (-0.42,-0.44) -- (-0.42,0.44) -- (0.44,0) -- cycle;
+      \node[font=\scriptsize\bfseries\sffamily, text=darkSlate] at (-0.15,0) {$A_v$};
+      \draw[draw=darkSlate, thick] (-0.68,0) -- (-0.42,0);
+      \draw[draw=darkSlate, thick] (0.44,0) -- (0.68,0);
+      \coordinate (-in) at (-0.68,0);
+      \coordinate (-out) at (0.68,0);
+    \end{scope}
+    \node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};
   }
 }
 \endinput

@@ -1,6 +1,6 @@
 # Icons Index (Auto-Generated)
 
-Total: **81 icons** across **12 categories** (loaded by `\input{icons}`).
+Total: **99 icons** across **12 categories** (loaded by `\input{icons}`).
 Every `pic` defines `(-box)` and `(-label)`, and supports `label=`, `scale=` (plus `color=` on `pid block`, `encoder`, `dc motor`, `resistor`, `switch l2`).
 Read this index first for lookup instead of loading `icons.tex` or `icons/*.tex`.
 
@@ -45,7 +45,7 @@ Read this index first for lookup instead of loading `icons.tex` or `icons/*.tex`
 | `gear` | `-box` |
 | `fixed wall` | `-box` |
 
-## 5. Electronics and Microcontrollers (`icons/electronics.tex`, 5)
+## 5. Electronics and Microcontrollers (`icons/electronics.tex`, 18)
 
 | `pic` Name | Named Anchors |
 |---|---|
@@ -54,8 +54,21 @@ Read this index first for lookup instead of loading `icons.tex` or `icons/*.tex`
 | `capacitor` | `-p1`, `-p2` |
 | `mosfet` | `-g`, `-d`, `-s` |
 | `mcu` | `-box` |
+| `bjt npn` | `-b`, `-c`, `-e` |
+| `bjt pnp` | `-b`, `-e`, `-c` |
+| `potentiometer` | `-p1`, `-p2`, `-wiper` |
+| `dep current source` | `-p1`, `-p2` |
+| `dep voltage source` | `-p1`, `-p2` |
+| `ac voltage source` | `-p1`, `-p2` |
+| `dc current source` | `-p1`, `-p2` |
+| `gnd symbol` | `-in` |
+| `vcc rail` | `-in` |
+| `vee rail` | `-in` |
+| `speaker` | `-p1`, `-p2` |
+| `microphone` | `-p1`, `-p2` |
+| `amp stage` | `-in`, `-out` |
 
-## 6. Power, Protection and Switching (`icons/power.tex`, 4)
+## 6. Power, Protection and Switching (`icons/power.tex`, 9)
 
 | `pic` Name | Named Anchors |
 |---|---|
@@ -63,6 +76,11 @@ Read this index first for lookup instead of loading `icons.tex` or `icons/*.tex`
 | `inductor` | `-p1`, `-p2` |
 | `power supply` | `-vout`, `-gnd` |
 | `relay` | `-c1`, `-c2`, `-nc`, `-no`, `-com` |
+| `zener diode` | `-a`, `-k` |
+| `triac` | `-a2`, `-a1`, `-g` |
+| `igbt` | `-g`, `-c`, `-e` |
+| `transformer` | `-p1`, `-p2`, `-s1`, `-s2` |
+| `optoisolator` | `-a`, `-k`, `-c`, `-e` |
 
 ## 7. Robotics (`icons/robotics.tex`, 8)
 
