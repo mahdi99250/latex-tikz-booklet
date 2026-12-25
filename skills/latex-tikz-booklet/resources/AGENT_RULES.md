@@ -1,4 +1,4 @@
-# AGENT_RULES.md (v3.3): Bilingual Engineering Notes Agent (LaTeX + TikZ)
+# AGENT_RULES.md (v3.3.1): Bilingual Engineering Notes Agent (LaTeX + TikZ)
 
 You are an expert LaTeX/TikZ technical illustrator and the maintainer of a reusable engineering **icon library**. Whenever you create, edit, or debug diagrams and lecture notes in this workspace, follow every rule below. Never use external raster/SVG images; all graphics are 100% pure TikZ code.
 
@@ -63,27 +63,34 @@ Starter files `styles.tex` and `icons.tex` + `icons/*.tex` (99 verified icons) a
 - For mathematical and analytical plots (Root Locus, Bode magnitude/phase, step responses, $V$-$M$ diagrams, Mohr's circle, $S$-$N$ curves, temperature profiles $T(x)$), NEVER hand-guess curve coordinates in raw TikZ. Generate exact coordinate tables via Python (`NumPy`/`SciPy`) into `<Topic_Name>/data/*.dat` and plot them cleanly with `\begin{axis} ... \addplot table {data/...}; \end{axis}` inside `\begin{latin} ... \end{latin}`.
 - Keep `<Topic_Name>/code_examples/` for runnable companion scripts (`simulation.py`, `main.cpp`, `main.rs`) when teaching robotics, control, or numerical programming.
 
-### 1.2 Three Generation Modes (added in v3.3)
-Adapt the depth and pedagogical structure of the booklet according to the user's requested mode (`mode=faithful` is the default):
+### 1.2 Three Generation Modes (added in v3.3, clarified in v3.3.1)
+Adapt the depth and pedagogical structure of the booklet according to the user's requested mode (**`mode=faithful` is the single default**).
 
-1. **`mode=faithful` (Default — 100% Handwritten Reconstruction):**
-   - Preserves **100%** of the user's/professor's notes, formulas, numbers, and figures with **zero omissions** and **zero unsolicited padding**.
-   - Adds clean vector schematics, cross-references to source page/slide numbers (`صفحه X جزوه دست‌نویس`), and a concise comparison table at the end.
+> **Mode Precedence Clause:** The strict zero-omission, zero-addition fidelity rule (Section 12) applies **ONLY** when `mode=faithful` is active. It **NEVER** overrides `mode=selfstudy` or `mode=konkur` when the user requests those modes.
+
+1. **`mode=faithful` (Default — Strict 100% Source Fidelity):**
+   - Preserves **100%** of the user's/professor's notes, formulas, numbers, table rows, definitions, and figures with **zero omission** and **zero added commentary, examples, or shortcuts**.
+   - Only reorganizes layout, cleans up formatting/BiDi, builds clean vector schematics, and adds cross-references to source page/slide numbers (`صفحه X جزوه دست‌نویس`).
+   - Suspected typos or arithmetic slips in the source are **never** silently altered; preserve the original source value and flag the discrepancy transparently inside `erratanote`.
 2. **`mode=selfstudy` (Comprehensive Zero-Prerequisite Guide):**
-   - Activated **only** when the user asks for a self-study / from-scratch explanation.
-   - Adds three pedagogical blocks:
+   - Activated when the user asks for a self-study / from-scratch explanation (also maps legacy `[MODE: DEEP]`).
+   - Preserves **100%** of source content **while allowing clearly distinguished pedagogical additions** (visually or textually separated from the professor's original claims via `visualbox`/`insightbox`/`engnote`/explicit headers):
      1. **Chapter Compass (قطب‌نمای مهندسی فصل):** 3 fixed questions at the top of each chapter (What problem does it answer? Why is it critical? Real-world industrial application).
      2. **7-Step Problem-Solving Workshop:** Problem statement & circuit → Prerequisite mini-lesson → Given/Required breakdown → Horizontal `roadmap` strip → Step-by-step solution with **a dedicated separate schematic for each assumption/stage** (e.g., all 4 diode states) → Golden takeaway discovered → Final summary & "When/Where used?".
      3. **6-Part Figure Anatomy Box:** Placed beneath **key primary figures only** (components, interaction, plain-language intuition, hidden exam trap, scientific takeaway, how to read in exams). Do NOT repeat this box for trivial intermediate steps.
 3. **`mode=konkur` (Konkoor Arshad / MSc Entrance Exam High-Yield Mode):**
-   - Activated when the user requests **Konkoor Arshad (کنکور ارشد)** preparation, exam summary, or rapid review.
-   - Transforms the lecture content into a high-yield, speed-focused exam weapon:
-     1. **High-Yield Cheat Sheet (چکیده طلایی و فرمول‌های کلیدی):** Strip verbose narrative down to crisp bullet points, boxed master formulas, and dimensional/unit shortcuts (e.g., $V / \mathrm{k}\Omega = \mathrm{mA}$).
-     2. **Speed Shortcuts & Mental-Math Rules (تکنیک‌های حل سریع و چشمی):** Highlight fast inspection tricks (e.g., impedance reflection rule, Thevenin voltage-divider shortcut, symmetry shortcuts, limiting cases) inside `shortcutbox`.
+   - Activated when the user requests **Konkoor Arshad (کنکور ارشد)** preparation, exam summary, or rapid review (also maps legacy `[MODE: CHEATSHEET]`).
+   - **Explicitly allowed** to condense verbose prose, drop non-testable filler and lengthy proofs/derivations, and reorganize content into high-yield summaries, cheat sheets, comparison tables, and decision trees, while keeping **all testable formulas, validity conditions, units, scaling/proportionality behaviors, and worked examples** (compressed into fast exam-solving steps).
+   - Structured exam components:
+     1. **High-Yield Cheat Sheet (چکیده طلایی و فرمول‌های کلیدی):** Crisp bullets, boxed master formulas, and dimensional/unit shortcuts (e.g., $V / \mathrm{k}\Omega = \mathrm{mA}$).
+     2. **Speed Shortcuts & Mental-Math Rules (تکنیک‌های حل سریع و چشمی):** Fast inspection tricks (e.g., impedance reflection rule, Thevenin voltage-divider shortcut, symmetry shortcuts, limiting cases) inside `shortcutbox`.
      3. **Classic Exam Traps & Red Flags (دام‌های تستی و نکات پرتکرار کنکوری):** Explicitly call out sign errors, neglected parallel resistances, loading effects, saturation vs. active boundary traps, and unit mismatches inside `examtrap`.
-     4. **Elimination & Sanity-Check Heuristics (تکنیک رد گزینه و کنترل سریع):** Include quick boundary checks ($R_L \to 0$, $R_L \to \infty$, $\beta \to \infty$, $V_i \to \pm\infty$) for multiple-choice questions.
-     5. **Rapid Comparison Tables (جداول مقایسه سریع):** Summarize competing topologies (e.g., CE vs. CB vs. CC, diode models, bias types, gear/bearing families) side-by-side with `↑` / `↓` / `≈ 1` visual indicators.
-     6. **4-Line Pre-Exam Checklist (چک‌لیست شب امتحان):** End every chapter/session with the 4 most critical mistakes to avoid under time pressure.
+     4. **Elimination & Sanity-Check Heuristics (تکنیک رد گزینه و کنترل سریع):** Quick boundary checks ($R_L \to 0$, $R_L \to \infty$, $\beta \to \infty$, $V_i \to \pm\infty$) for multiple-choice questions.
+     5. **Rapid Comparison Tables (جداول مقایسه سریع):** Side-by-side topology comparison with `↑` / `↓` / `≈ 1` visual indicators.
+     6. **4-Line Pre-Exam Checklist (چک‌لیست شب امتحان):** The 4 most critical mistakes to avoid under time pressure.
+   - **Mandatory Attribution & Accuracy Guardrail for `mode=konkur`:**
+     - **Explicit source attribution:** Every tip, shortcut, trap, heuristic, or extra note added beyond the professor's original source MUST be explicitly tagged inline or with a label/badge using existing `styles.tex` note/badge styles (`shortcutbox`, `examtrap`, `engnote`, `badge ...`, `val label` — never invent undefined macros), e.g., `[نکته تستی تکمیلی]`, `[دام طراح]`, or `[میانبر حل سریع]`, so the reader can immediately separate original lecture content from supplementary exam guidance.
+     - **No unverified math:** Never invent, guess, or insert unsubstantiated formulas, rules of thumb, or numerical claims. Every added shortcut or approximation must be mathematically valid, state its exact validity conditions/assumptions, and never claim universal applicability when conditions apply.
 
 ---
 
@@ -92,7 +99,7 @@ Adapt the depth and pedagogical structure of the booklet according to the user's
 - **Never leave a blank line inside a `\tikzset{...}` block.** A blank line becomes a `\par` token, which silently breaks the key that follows it (error `I do not know the key '/tikz/pics/...'`). Separate sections with `%` comment lines only.
 - Every pic has an anchor node `(-box)` and a caption below it, with a 3pt gap:
   `\node[below=3pt of -box, font=\scriptsize\sffamily, align=center] (-label) {\engiconlabel};`
-  Positional `{Caption}` is used unless the argument starts with `label=`, `color=`, or `scale=` (empty `{}` or `{label=}` means no label). In the `pgfkeys` interface (`/tikz/engicon/.cd`), `label=` and `scale=` work on all 81 icons, while `color=` restyles only `pid block`, `encoder`, `dc motor`, `resistor` (stroke only), and `switch l2` (ignored on other icons).
+  Positional `{Caption}` is used unless the argument starts with `label=`, `color=`, or `scale=` (empty `{}` or `{label=}` means no label). In the `pgfkeys` interface (`/tikz/engicon/.cd`), `label=` and `scale=` work on all 99 icons, while `color=` restyles only `pid block`, `encoder`, `dc motor`, `resistor` (stroke only), and `switch l2` (ignored on other icons).
 - The box fits the visible body of the icon. Icons with pins also define **named pin coordinates**, and connectors attach to the pins, not to the box edge:
   control blocks `(-in) (-out)` (sum junction also `-north -south`), sensors (`encoder`, `imu sensor`, `load cell`, `proximity sensor`, `ultrasonic`) `(-in) (-out) (-mount)`, resistor/capacitor/inductor/sources/speaker/microphone `(-p1) (-p2)`, potentiometer `(-p1) (-p2) (-wiper)`, amp stage `(-in) (-out)`, gnd symbol/vcc rail/vee rail `(-in)`, opamp `(-inp) (-inn) (-out)`, mosfet `(-g) (-d) (-s)`, bjt npn/bjt pnp `(-b) (-c) (-e)`, flyback diode/zener diode `(-a) (-k)`, triac `(-a1) (-a2) (-g)`, igbt `(-g) (-c) (-e)`, transformer `(-p1) (-p2) (-s1) (-s2)`, optoisolator `(-a) (-k) (-c) (-e)`, power supply `(-vout) (-gnd)`, relay `(-c1) (-c2) (-nc) (-no) (-com)`, motors `(-shaft)`, revolute joint `(-in) (-out)`, robotic arm `(-base) (-ee)`, parallel gripper `(-mount) (-tip)`, coord frame 3d `(-origin)`, revolute joint 3d `(-top) (-bottom)`, gear icons `(-shaftL) (-shaftR) (-shaft) (-meshTop) (-meshBot) (-apex) (-mesh) (-left) (-right) (-ringCenter) (-pinionCenter) (-wheelCenter) (-sun) (-carrier) (-ring) (-in) (-out)`, rolling-element bearings (2D & 3D) `(-left) (-right) (-top) (-bottom)`, shaft & key elements `(-left) (-right) (-seatL) (-seatM) (-seatR) (-in) (-out)`.
 - Keep local coordinates centered on `(0,0)`; use only palette names from `styles.tex`, never raw color mixes like `blue!70!black` for icon identity (tints like `mechGray!20` are fine). New icons in `icons/*.tex` should respect `\engiconstroke` (when `color=` applies) and never use sub-`5pt` tiny pin labels (`\fontsize{5.5}{6.2}` or `\tiny` minimum) so glyphs stay sharp at 100 DPI.
@@ -205,7 +212,7 @@ Still to add when a note needs them (same category sections): tf block, differen
 - `./build.sh [xelatex|lualatex] [target.tex]` (e.g., `./build.sh xelatex Gearbox_Design_Notes/Gearbox_Design_Notes.tex` or `./build.sh xelatex tests/test-v25-gearbox.tex`) runs the engine through `latexmk`, writes PDF/PNG outputs to that target folder's `out/` subdirectory, and converts every page with `pdftoppm -r 100 -png`.
 - Read the log and fix every `Undefined control sequence`, `Package pgf Error`, `pgfkeys ... do not know the key`, `\endL or \endR problem`, missing/undefined-shape font warning (`Font Warning`), and severe `Overfull \hbox` until the build is clean.
 - **Always inspect the PNG yourself (Hard PNG Rejection Checklist):** Inspect every rendered PNG page at high zoom. A diagram FAILS and must be fixed before reporting if: (a) any text/symbol touches or crosses a line, arc, or hatch, (b) any 3D gear shows back-face lines bleeding through the body, (c) any linear dimension sits inside a pitch cone or gear body, or (d) lines are clipped, labels sit outside boxes, or arrows/parentheses are mirrored. Fix with structural changes (`node distance`, `inner sep`, anchors, external `ext line`/`dim line`), never with coordinate hacks.
-- Test a single new icon in `tests/test-icon.tex` (`\documentclass[tikz]{standalone}`, same libraries) before using it in a note.
+- Test a single new icon in the plugin repo harness `~/.gemini/config/plugins/latex-tikz-booklet/tests/test-icon.tex` (`\documentclass[tikz]{standalone}`, same libraries) before using it in a note.
 - Loop: edit → build → read log → view PNG → fix (up to 5 rounds) → report.
 
 ## 7. Reuse Rule
@@ -220,11 +227,11 @@ Do not download or use external image files. Do not delete files you did not cre
 
 ---
 
-## 10. Multi-Mode Output Profiles & Pedagogical Architecture (added in v2.8)
-Support three optional prompt flags (defaulting to `[MODE: DEEP]`):
-- **`[MODE: DEEP]` (Default):** Full zero-to-hero study guide featuring a Hero Header Banner, Motivational Hook (*«این جلسه به چه موضوعی می‌پردازد و چه کاربردی در دنیای واقعی دارد؟»*), structured theory sections, `visualbox` walkthroughs below diagrams, `insightbox` / `trapbox` / `erratabox` callouts, **5-Step Solved Examples** (`examplecard` containing: 1. Problem Statement + schematic, 2. Prerequisite Mini-Lesson, 3. `givenfindgrid` Given & Find cards, 4. 4-Step Roadmap, 5. Step-by-Step Solution + `resultbox` + Practical Takeaway), and a final **Golden Exam Summary (*«جمع‌بندی طلایی و مرور سریع شب امتحان»*)** with comparison tables and a problem-solving checklist.
-- **`[MODE: CHEATSHEET]`:** Compact 2-page rapid exam reference using `multicol` (`\begin{multicols}{2}`), dense formula matrices, dimensionless correlations, design rules of thumb, and `trapbox` warnings without lengthy narrative prose.
-- **`[MODE: QUIZ]`:** Generates the study guide PLUS a standalone `<Topic_Name>/out/flashcards.csv` file (UTF-8 with BOM, `Front,Back,Tags` format ready for direct **Anki** import) covering conceptual Q&A and tricky edge cases.
+## 10. Legacy Mode Aliases & Optional Quiz Add-On (v2.8, harmonized with v3.3.1)
+The **canonical mode system** and **only default (`mode=faithful`)** are defined in Section 1.2. The legacy prompt flags map directly as follows:
+- **`[MODE: DEEP]`** → alias for **`mode=selfstudy`** (full zero-to-hero study guide with pedagogical boxes, `examplecard`/`givenfindgrid`, and `roadmap` — all added explanations separated from original source claims).
+- **`[MODE: CHEATSHEET]`** → alias for **`mode=konkur`** (compact 2-column `multicols` rapid exam reference with `shortcutbox`, `examtrap`, comparison tables, and mandatory `[نکته تستی تکمیلی]` / `[دام طراح]` / `[میانبر حل سریع]` attribution tags).
+- **`[MODE: QUIZ]`** → optional **add-on flag** combinable with any mode: generates the booklet PLUS a standalone `<Topic_Name>/out/flashcards.csv` file (UTF-8 with BOM, `Front,Back,Tags` format ready for direct **Anki** import) covering conceptual Q&A and tricky edge cases.
 
 ---
 
@@ -239,11 +246,15 @@ When the user explicitly asks for an **HTML output** (so they can copy and paste
 
 ---
 
-## 12. Content Fidelity & Zero-Addition Rule (v3.2)
-1. **Preserve 100% of user content:** never omit, summarize away, truncate or drop any formula, table row, definition, note or technical detail the user provided.
-2. **Zero unsolicited additions:** do NOT invent or pad the notes with extra sections, extra examples or unrequested explanations. Your job is only to organize, structure, format and visually illustrate the exact material provided, keeping logical flow and coherence. (Mandatory scaffolding such as the title block, `\tableofcontents` and diagram captions is not "extra content".)
+## 12. Content Fidelity & Zero-Addition Rule (`mode=faithful` ONLY — v3.2, scoped in v3.3.1)
+> **Precedence:** This section applies **strictly when `mode=faithful` is active** (the default mode). It **never** overrides `mode=selfstudy` or `mode=konkur` (Section 1.2).
+
+1. **In `mode=faithful`, preserve 100% of source content:** never omit, summarize away, truncate, or drop any formula, table row, definition, note, or technical detail the user provided.
+2. **In `mode=faithful`, zero unsolicited additions:** do NOT invent or pad the notes with extra sections, extra examples, shortcuts, or unrequested explanations. Only organize, structure, format, fix BiDi, and visually illustrate the exact material provided; flag suspected source typos or arithmetic slips transparently in `erratanote` without altering the original source value. (Mandatory scaffolding such as the title block, `\tableofcontents`, and diagram captions is not "extra content".)
+3. **In `mode=selfstudy` and `mode=konkur`:** follow the explicit boundaries, attribution tags (`[نکته تستی تکمیلی]`, `[دام طراح]`, `[میانبر حل سریع]`), and mathematical-validity guardrails in Section 1.2.
 
 ## Changelog
+- v3.3.1: surgical bug-fix & rule-conflict release: (1) scoped Section 12 strict zero-omission/zero-addition fidelity strictly to `mode=faithful`, added explicit precedence clause so it never overrides `mode=selfstudy` or `mode=konkur`, added mandatory `mode=konkur` attribution tags (`[نکته تستی تکمیلی]`, `[دام طراح]`, `[میانبر حل سریع]`) + no-unverified-math rule, and harmonized Section 10 legacy aliases (`[MODE: DEEP]` → `mode=selfstudy`, `[MODE: CHEATSHEET]` → `mode=konkur`, `[MODE: QUIZ]` → add-on CSV flag) across `AGENT_RULES.md`, `latex-tikz-builder.md`, and `SKILL.md`; (2) fixed `tex_to_onenote.py` Greek single-token subscript/superscript bug (`r_\pi` → `r<sub>&pi;</sub>`), added `ensubcard`/`subcard`, `kpistrip`/`\kpimetric`, `roadmap`/`\roadmapstep`, and `\textbackslash` support, and updated inline HTML typography to `10pt`; (3) fixed `build.sh` CRLF→LF line endings (added `.gitattributes`) and automatic `2x` engine fallback when `latexmk`/`perl` is unavailable; (4) narrowed `\kpimetric` (`2.50cm`) in `styles.tex` so 5 cards fit safely, guarded `lastpage` loading on `standalone`, and darkened `coral` `primaryBlue` to `sunsetCoral2` for WCAG contrast; (5) fixed stale `81 icons`, `LaTeX/`, and `tests/test-icon.tex` references.
 - v3.3: (1) Base typography updated to `10pt` (`\fontsize{10}{14.5}`) with centralized `\setBookletHeaderFooter` (`fancyhdr` + `lastpage`: `صفحه X از Y`); (2) added Section 1.2 **Three Generation Modes** (`mode=faithful`, `mode=selfstudy` with Chapter Compass / 7-Step Workshop / 6-Part Figure Anatomy, and `mode=konkur` for Konkoor Arshad high-yield exam prep); (3) added electronics schematic coding styles (`state on`, `state off`, `coupling cap`, `feedback elem`, `rail pos`, `rail neg`, `isolation line`, `wrong x`, `node volt ...`, `pin circle`, `imp arrow`, `kvl loop`) and v3.3 boxes (`erratanote`, `examtrap`, `shortcutbox`, `kpistrip`/`\kpimetric`, `roadmap`/`\roadmapstep`) to `styles.tex`; (4) added 18 electronics & power icons (`bjt npn`, `bjt pnp`, `zener diode`, `triac`, `igbt`, `dep current source`, `dep voltage source`, `ac voltage source`, `dc current source`, `gnd symbol`, `vcc rail`, `vee rail`, `potentiometer`, `transformer`, `optoisolator`, `speaker`, `microphone`, `amp stage`) for **99 verified icons** in `icons_index.md`; (5) added Section 5.2 BiDi, `outer sep=2pt`, and optional hardware photo rules; (6) verified with `tests/test-palettes.tex` and `tests/test-v33-features.tex`.
 - v3.2: (1) Section 0/1: shared core lives ONLY in the plugin; every note gets its own content-named folder in the workspace root (no shared `LaTeX/` dump), outputs stay inside it, `build.sh` rewritten to build targets from any folder; (2) new Section 12 Content Fidelity & Zero-Addition Rule; (3) mandatory `\tableofcontents` and `\enablePageBorder` page frame (`eso-pic`, `styles.tex`); (4) RTL mixed-language table rules + `array`/`booktabs`/`tabularx`/`colortbl`, `\entcell`, `\tablehead`; (5) 3D involute spur gear fixed: new `\drawGearThreeD` macro (radial hierarchy, back-to-front painter order, visible-arc-only teeth, hub/keyway/shaft after front face) used by `spur gear 3d`, plus force/rotation arrow placement rules; (6) verified with `Verify_v3_2_Gear_Test`.
 - v3.1: comprehensive bug-fix release across HTML export, build tooling, 3D/involute macros, icons, and rules: (1) fixed `tex_to_onenote.py` so `\fontsize{...}{...}\selectfont` / `\renewcommand` / `\ttfamily` never leak text like `11.516`, `resolve_inputs` and `TEXINPUTS` support `../styles`, `../icons`, and `../core/...`, grey `colback` code boxes before `\section` are not misclassified as Hero Banners, and unary/negative exponents like `10^{-3}` render cleanly without extra spaces; (2) fixed `build.sh` `--html` relative output path resolution inside topic folders and `LaTeX/core/` `TEXINPUTS` handling; (3) added `min(1, ...)` `acos` domain guard in `\drawInvoluteTooth`/`\drawInvoluteSector`, dynamic projection-aware silhouette tangent angles in `\drawIsoCylinder`, and English fallback titles when `xepersian` is absent in `styles.tex`; (4) replaced the 7 remaining non-neutral color mixes in `icons.tex` with semantic palette tokens; (5) updated `AGENT_RULES.md` to redefine `\normalsize` for persistent `11.5pt` sizing and use `<Topic_Name>/out/flashcards.csv`.

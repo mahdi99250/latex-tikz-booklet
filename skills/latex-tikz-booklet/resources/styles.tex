@@ -18,7 +18,9 @@
 \usepackage{colortbl}
 \usepackage{eso-pic}
 \usepackage{fancyhdr}
-\usepackage{lastpage}
+\makeatletter
+\@ifclassloaded{standalone}{}{\usepackage{lastpage}}
+\makeatother
 \usepackage[most]{tcolorbox}
 \usetikzlibrary{
   positioning, shapes.geometric, shapes.misc, shapes.callouts, arrows.meta, calc,
@@ -137,7 +139,7 @@
     \colorlet{lightSlate}{voidPurple6}%
   }{%
   \ifstrequal{#1}{coral}{%
-    \colorlet{primaryBlue}{sunsetCoral3}%
+    \colorlet{primaryBlue}{sunsetCoral2}%
     \colorlet{softBlue}{sunsetCoral4}%
     \colorlet{lightBlue}{sunsetCoral6}%
     \colorlet{darkSlate}{sunsetCoral1}%
@@ -788,12 +790,12 @@
 }
 \newcommand{\kpimetric}[2]{%
   \tcbox[enhanced, colback=cardBg, colframe=primaryBlue!60, boxrule=0.6pt, arc=3pt,
-         top=4pt, bottom=4pt, left=5pt, right=5pt, nobeforeafter]{%
-    \begin{minipage}[c]{2.75cm}\centering
+         top=4pt, bottom=4pt, left=4pt, right=4pt, nobeforeafter]{%
+    \begin{minipage}[c]{2.50cm}\centering
       {\scriptsize\cardtitlefamily\color{mechGray}\ifdefined\rl\rl{#1}\else#1\fi}\par\vspace{2pt}%
       {\small\bfseries\color{darkSlate}#2}%
     \end{minipage}%
-  }\hspace{4pt}%
+  }\hspace{3pt}%
 }
 \newenvironment{kpistrip}{%
   \par\smallskip\noindent

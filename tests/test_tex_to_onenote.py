@@ -76,12 +76,39 @@ class TestTexToOneNoteConverter(unittest.TestCase):
 
     def test_simple_math_and_unary_minus(self) -> None:
         conv = self._make_converter("")
-        html_exp = conv.convert_inline(r"مقیاس $10^{-3}$ و تفاضل $a - b$ و $\omega_n$")
+        html_exp = conv.convert_inline(r"مقیاس $10^{-3}$ و تفاضل $a - b$ و $\omega_n$ و $r_\pi$ و \textbackslash entcell")
         self.assertIn('dir="ltr"', html_exp)
         self.assertIn("unicode-bidi: isolate", html_exp)
         self.assertIn("10<sup>&minus;3</sup>", html_exp)
         self.assertIn("a &minus; b", html_exp)
         self.assertIn("&omega;<sub>n</sub>", html_exp)
+        self.assertIn("r<sub>&pi;</sub>", html_exp)
+        self.assertNotIn("r<sub>&amp;</sub>pi;", html_exp)
+        self.assertNotIn("\\textbackslash", html_exp)
+        self.assertIn("font-size: 10pt", html_exp)
+
+    def test_v33_kpistrip_roadmap_and_ensubcard(self) -> None:
+        body = (
+            "\\begin{roadmap}\n"
+            "\\roadmapstep{۱}{تحلیل DC}\n"
+            "\\roadmapstep{۲}{استخراج $r_\\pi$}\n"
+            "\\end{roadmap}\n"
+            "\\begin{kpistrip}\n"
+            "\\kpimetric{امپدانس ورودی $R_i$}{$2.42\\,\\mathrm{k}\\Omega$}\n"
+            "\\kpimetric{بهرهٔ ولتاژ $A_v$}{$-126.5$}\n"
+            "\\end{kpistrip}\n"
+            "\\begin{ensubcard}{Icon Catalog}\n\\begin{tikzpicture}\\end{tikzpicture}\n\\end{ensubcard}\n"
+        )
+        conv = self._make_converter(body)
+        skel = conv.parse_blocks(conv.body)
+        self.assertIn("&larr;", skel)
+        self.assertIn("r<sub>&pi;</sub>", skel)
+        self.assertIn("امپدانس ورودی", skel)
+        self.assertIn("2.42", skel)
+        self.assertNotIn("Icon Catalog", skel)
+        self.assertEqual(conv.stats["diagrams"], 1)
+        self.assertEqual(len(conv.renderer.items), 1)
+        self.assertEqual(conv.renderer.items[0][0], "diagram_card")
 
     def test_complex_and_display_math_queued(self) -> None:
         conv = self._make_converter(

@@ -1,6 +1,11 @@
-# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.3)
+# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.3.1)
 
-An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.3.0) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.3.1) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+
+## What's New in v3.3.1
+- **Mode-Scoped Fidelity Rule (`AGENT_RULES.md` Sections 1.2, 10, 12 + `latex-tikz-builder.md` + `SKILL.md`):** Restricted strict zero-omission/zero-addition fidelity solely to `mode=faithful` (single default) with an explicit precedence clause so it never overrides `mode=selfstudy` or `mode=konkur`; added mandatory attribution tags (`[نکته تستی تکمیلی]`, `[دام طراح]`, `[میانبر حل سریع]`) and no-unverified-math guardrails for `mode=konkur`; harmonized legacy `[MODE: DEEP]`/`[MODE: CHEATSHEET]`/`[MODE: QUIZ]` aliases.
+- **OneNote HTML Exporter Fixes (`tex_to_onenote.py`):** Fixed Greek single-token subscript/superscript bug (`r_\pi` → `r<sub>&pi;</sub>`), added `ensubcard`/`subcard`, `kpistrip`/`\kpimetric`, `roadmap`/`\roadmapstep`, and `\textbackslash` support, and updated inline typography to `10pt`.
+- **Cross-Platform Build & Style Fixes (`build.sh`, `styles.tex`, `icons.tex`):** Converted `build.sh` to Unix `LF` (plus `.gitattributes`) with automatic `2x` engine fallback when `latexmk`/`perl` is unavailable; narrowed `\kpimetric` (`2.50cm`) so 5 KPI cards fit cleanly; guarded `lastpage` on `standalone` documents; darkened `coral` `primaryBlue` to `sunsetCoral2` for WCAG contrast; fixed stale `81 icons` / `LaTeX/` references.
 
 ## What's New in v3.3
 - **3-Mode Engine (`AGENT_RULES.md` Section 1.2):** `mode=faithful` (default 100% reconstruction), `mode=selfstudy` (Chapter Compass, 7-Step Workshop with separate per-stage schematics, 6-Part Figure Anatomy), and `mode=konkur` (Konkoor Arshad high-yield mode with `shortcutbox`, `examtrap`, elimination heuristics, rapid comparison tables, and 4-line pre-exam checklist).
@@ -70,10 +75,10 @@ An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`lat
 
 ## Components
 - `agents/latex-tikz-builder.md` — Dedicated subagent referencing `AGENT_RULES.md` and `icons_index.md`.
-- `skills/latex-tikz-booklet/SKILL.md` — Skill entry point and workflow guardrails.
-- `skills/latex-tikz-booklet/resources/` — Verified v3.2 shared core (`AGENT_RULES.md`, `icons_index.md`, `styles.tex`, `icons.tex`, `icons/*.tex`, `build.sh`, `build_catalog.py`, `tex_to_onenote.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`).
+- `skills/latex-tikz-booklet/SKILL.md` — Skill entry point and workflow guardrails (v3.3.1).
+- `skills/latex-tikz-booklet/resources/` — Verified v3.3.1 shared core (`AGENT_RULES.md`, `icons_index.md`, `styles.tex`, `icons.tex`, `icons/*.tex` [99 icons], `build.sh`, `build_catalog.py`, `tex_to_onenote.py`, `diagrams/gearbox_assembly.tex`, `diagrams/planetary_gearbox_3d.tex`).
 - `tests/` & `examples/` — Standalone TeX/Python verification suites (`tests/test_tex_to_onenote.py`, `tests/test-*.tex`) and example booklets (`examples/Test_v3_Infographic_Mindmap/`).
-- `plugin.json` — Plugin manifest (v3.2.0).
+- `assets/logo.png` & `plugin.json` — Plugin manifest (v3.3.1) and logo.
 
 ## Installation
 

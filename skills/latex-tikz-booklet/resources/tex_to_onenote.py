@@ -484,7 +484,7 @@ class OneNoteConverter:
             tbg = title_bg or bg
             title_row = (
                 f'<tr><td colspan="2" style="background-color: {tbg}; color: {title_color}; '
-                f'font-weight: bold; font-size: 11.5pt; padding: 7px 12px; '
+                f'font-weight: bold; font-size: 10.5pt; padding: 7px 12px; '
                 f'border: 1px solid {border}; border-bottom: 1px solid {border};">{title}</td></tr>'
             )
         return (
@@ -503,7 +503,7 @@ class OneNoteConverter:
         if title:
             title_row = (
                 f'<tr><td style="background-color: {title_bg}; color: {title_color}; font-weight: bold; '
-                f'font-size: 11.5pt; padding: 8px 14px; border: 1px solid {border};">{title}</td></tr>'
+                f'font-size: 10.5pt; padding: 8px 14px; border: 1px solid {border};">{title}</td></tr>'
             )
         return (
             f'<table width="100%" cellpadding="0" cellspacing="0" border="0" '
@@ -554,7 +554,7 @@ class OneNoteConverter:
         s = re.sub(r"(^|[{\^_(\[=<>&,+*/])\s*-\s*", r"\1&minus;", s)
         s = re.sub(r"\s*-\s*", " &minus; ", s)
 
-        # Subscripts & superscripts with balanced braces or single token
+        # Subscripts & superscripts with balanced braces, HTML entity (&pi;), or single token
         for sym, tag in [("_", "sub"), ("^", "sup")]:
             out = []
             i = 0
@@ -565,10 +565,15 @@ class OneNoteConverter:
                         out.append(f"<{tag}>{self._escape_math_text(inner)}</{tag}>")
                         i = nxt
                         continue
-                    else:
-                        out.append(f"<{tag}>{html.escape(s[i + 1])}</{tag}>")
-                        i += 2
+                    m_ent = re.match(r"&(?:#\d+|#x[0-9A-Fa-f]+|[A-Za-z]+);", s[i + 1:])
+                    if m_ent:
+                        ent = m_ent.group(0)
+                        out.append(f"<{tag}>{ent}</{tag}>")
+                        i += 1 + len(ent)
                         continue
+                    out.append(f"<{tag}>{html.escape(s[i + 1])}</{tag}>")
+                    i += 2
+                    continue
                 out.append(s[i])
                 i += 1
             s = "".join(out)
@@ -577,7 +582,7 @@ class OneNoteConverter:
         s = s.replace(r"\%", "%").replace(r"\_", "_")
         return (
             '<span dir="ltr" style="unicode-bidi: isolate; font-family: \'Cambria Math\', \'Times New Roman\', Georgia, serif; '
-            f'font-size: 11.5pt; color: #0F172A;">{s}</span>'
+            f'font-size: 10pt; color: #0F172A;">{s}</span>'
         )
 
     @staticmethod
@@ -662,6 +667,10 @@ class OneNoteConverter:
                             out.append("<br />")
                         i = pos
                         continue
+                    if cmd == "textbackslash":
+                        out.append("\\")
+                        i = pos
+                        continue
                     if cmd in ("vspace", "hspace", "setlength", "fontsize", "linespread", "renewcommand", "providecommand", "useBookletTheme", "setBookletHeaderFooter"):
                         pos = skip_ws(src, pos)
                         if pos < n and src[pos] == "{":
@@ -711,9 +720,10 @@ class OneNoteConverter:
                             i = after
                             continue
                         if cmd in ("texttt", "code"):
+                            code_txt = re.sub(r"\\textbackslash(?:\s+|\{\})?", "\\\\", arg)
                             out.append(
                                 '<code dir="ltr" style="unicode-bidi: isolate; font-family: Consolas, \'DejaVu Sans Mono\', monospace; '
-                                f'font-size: 10pt; background-color: #F1F5F9; padding: 1px 4px; color: #0F172A;">{html.escape(arg)}</code>'
+                                f'font-size: 10pt; background-color: #F1F5F9; padding: 1px 4px; color: #0F172A;">{html.escape(code_txt)}</code>'
                             )
                             i = after
                             continue
@@ -847,7 +857,7 @@ class OneNoteConverter:
                     )
                 else:
                     out.append(
-                        f'<h4 style="color: #334155; font-size: 11.5pt; font-weight: bold; margin: 10px 0 4px 0;">{num_prefix}{title_html}</h4>'
+                        f'<h4 style="color: #334155; font-size: 10.5pt; font-weight: bold; margin: 10px 0 4px 0;">{num_prefix}{title_html}</h4>'
                     )
                 i = after
                 continue
@@ -877,7 +887,7 @@ class OneNoteConverter:
                 else:
                     pos = pos_ws
 
-                if env_name in ("endiagramcard", "diagramcard"):
+                if env_name in ("endiagramcard", "diagramcard", "ensubcard", "subcard"):
                     title_raw = ""
                     p2 = skip_ws(inner, pos)
                     if p2 < len(inner) and inner[p2] == "{":
@@ -886,6 +896,74 @@ class OneNoteConverter:
                     idx = self.renderer.queue("diagram_card", full_block, title_raw)
                     self.stats["diagrams"] += 1
                     out.append(f'<div style="text-align: center; margin: 12px 0;">__IMG_{idx}__</div>')
+                    i = after
+                    continue
+
+                if env_name == "kpistrip":
+                    self.stats["boxes"] += 1
+                    metrics: List[Tuple[str, str]] = []
+                    p_k = pos
+                    while p_k < len(inner):
+                        m_km = re.search(r"\\kpimetric\s*\{", inner[p_k:])
+                        if not m_km:
+                            break
+                        b_start = p_k + m_km.end() - 1
+                        lbl_raw, next_p = read_balanced(inner, b_start)
+                        next_p = skip_ws(inner, next_p)
+                        val_raw = ""
+                        if next_p < len(inner) and inner[next_p] == "{":
+                            val_raw, next_p = read_balanced(inner, next_p)
+                        metrics.append((self.convert_inline(lbl_raw), self.convert_inline(val_raw)))
+                        p_k = next_p
+                    if metrics:
+                        w_pct = round(100 / len(metrics))
+                        tds = [
+                            f'<td width="{w_pct}%" align="center" valign="middle" '
+                            f'style="width: {w_pct}%; padding: 8px 6px; border: 1px solid #93C5FD; background-color: #FFFFFF;">'
+                            f'<div dir="rtl" style="font-size: 9pt; color: #475569; margin-bottom: 3px;">{lbl}</div>'
+                            f'<div dir="ltr" style="font-size: 10pt; font-weight: bold; color: #1E293B;">{val}</div>'
+                            f'</td>'
+                            for lbl, val in metrics
+                        ]
+                        out.append(
+                            '<table width="100%" cellpadding="0" cellspacing="4" border="0" '
+                            'style="border-collapse: separate; background-color: #F8FAFC; border: 1px solid #94A3B8; margin: 8px 0;">'
+                            f'<tr>{"".join(tds)}</tr></table>'
+                        )
+                    i = after
+                    continue
+
+                if env_name == "roadmap":
+                    self.stats["boxes"] += 1
+                    steps: List[Tuple[str, str]] = []
+                    p_r = pos
+                    while p_r < len(inner):
+                        m_rs = re.search(r"\\roadmapstep\s*\{", inner[p_r:])
+                        if not m_rs:
+                            break
+                        b_start = p_r + m_rs.end() - 1
+                        num_raw, next_p = read_balanced(inner, b_start)
+                        next_p = skip_ws(inner, next_p)
+                        ttl_raw = ""
+                        if next_p < len(inner) and inner[next_p] == "{":
+                            ttl_raw, next_p = read_balanced(inner, next_p)
+                        steps.append((self.convert_inline(num_raw), self.convert_inline(ttl_raw)))
+                        p_r = next_p
+                    if steps:
+                        cells: List[str] = []
+                        for s_idx, (num_h, ttl_h) in enumerate(steps):
+                            if s_idx > 0:
+                                cells.append('<td align="center" valign="middle" style="padding: 0 4px; color: #1D4ED8; font-weight: bold;">&larr;</td>')
+                            cells.append(
+                                '<td align="center" valign="middle" style="padding: 6px 10px; background-color: #EFF6FF; '
+                                'border: 1px solid #60A5FA; font-size: 9.5pt; color: #1E293B;">'
+                                f'<b style="color: #1D4ED8;">{num_h}</b>&nbsp;{ttl_h}</td>'
+                            )
+                        out.append(
+                            '<table width="100%" cellpadding="0" cellspacing="0" border="0" '
+                            'style="border-collapse: collapse; margin: 8px 0; border: 1px solid #CBD5E1; background-color: #FFFFFF;">'
+                            f'<tr><td style="padding: 6px 8px;"><table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr>{"".join(cells)}</tr></table></td></tr></table>'
+                        )
                     i = after
                     continue
 
@@ -1283,10 +1361,10 @@ class OneNoteConverter:
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>{html.escape(self.doc_title)}</title>
 </head>
-<body dir="rtl" style="margin: 0; padding: 16px; background-color: #F1F5F9; font-family: 'Vazir', 'Vazirmatn', Tahoma, sans-serif; font-size: 11.5pt; line-height: 1.75; color: #1E293B; text-align: right;">
+<body dir="rtl" style="margin: 0; padding: 16px; background-color: #F1F5F9; font-family: 'Vazir', 'Vazirmatn', Tahoma, sans-serif; font-size: 10pt; line-height: 1.7; color: #1E293B; text-align: right;">
 <table width="{self.width}" align="center" cellpadding="0" cellspacing="0" border="0" style="width: {self.width}px; border-collapse: collapse; margin: 0 auto; background-color: #FFFFFF; border: 1px solid #CBD5E1;">
 <tr>
-<td dir="rtl" style="padding: 20px 24px; font-family: 'Vazir', 'Vazirmatn', Tahoma, sans-serif; font-size: 11.5pt; line-height: 1.75; color: #1E293B; text-align: right;">
+<td dir="rtl" style="padding: 20px 24px; font-family: 'Vazir', 'Vazirmatn', Tahoma, sans-serif; font-size: 10pt; line-height: 1.7; color: #1E293B; text-align: right;">
 {html_body}
 </td>
 </tr>
