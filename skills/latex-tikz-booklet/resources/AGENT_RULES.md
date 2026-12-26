@@ -26,7 +26,7 @@ Always reply in the language of the user's request (in Persian, use natural pros
 ```
 
 **Mandatory Preamble Order (`<Topic_Name>.tex`):**
-1. `\documentclass[10pt,a4paper]{article}`, `geometry` (use `bottom=2.1cm` or `footskip=20pt` for `\enablePageBorder`), `amsmath`, `amssymb`
+1. `\documentclass[10pt,a4paper]{article}` (for `mode=cheatsheet`, let paper size/orientation and `geometry` adapt freely to content without fixed `a4paper` or a 1-page limit), `geometry` (use `bottom=2.1cm` or `footskip=20pt` for `\enablePageBorder`), `amsmath`, `amssymb`
 2. `\input{styles}` (owns `tikz`, `tikz-3dplot`, `pgfplots`, `multicol`, `array`, `booktabs`, `tabularx`, `colortbl`, `eso-pic`, `fancyhdr`, `listings`, `lastpage`, `hyperref`, `bookmark`, `tcolorbox`)
 3. `\input{icons}`
 4. `xepersian` (only when Persian text is present) as the **absolute last package**
@@ -44,7 +44,7 @@ Always reply in the language of the user's request (in Persian, use natural pros
 | `mode=faithful` *(Default)* | — | `rules/mode-faithful.md` | Strict 100% source fidelity, zero omission/addition, flag typos in `erratanote` |
 | `mode=selfstudy` | `[MODE: DEEP]` | `rules/mode-selfstudy.md` | Source + clearly separated pedagogical boxes, Chapter Compass, 7-step workshop, 6-part figure anatomy |
 | `mode=konkur` | `[MODE: KONKUR]` | `rules/mode-konkur.md` (+ `rules/mech-konkur.md` for Mech) | Standalone study guide (`\ddot{}` + vector QA, `halo label`, shaded areas, 2–3 line intuition, step-by-step prose, Cheat Sheet, tagged extras) |
-| `mode=cheatsheet` | `[MODE: BENTO]`, `[MODE: POSTER]` | `rules/mode-cheatsheet.md` | Exact 1-page visual Bento Grid (`bentocard`/`cheatsheetstrip`), zero examples, color-coded equations matching TikZ labels, `SYMBOLS \| ASSUMPTIONS \| REMEMBER` strip |
+| `mode=cheatsheet` | `[MODE: BENTO]`, `[MODE: POSTER]` | `rules/mode-cheatsheet.md` | Visual Bento Grid (adaptive page size & unlimited page count; `bentocard`/`cheatsheetstrip`, zero examples, color-coded equations matching TikZ labels, `SYMBOLS \| ASSUMPTIONS \| REMEMBER` strip) |
 | `[MODE: QUIZ]` | Add-on flag | — | Combine with any mode to also emit `<Topic_Name>/out/flashcards.csv` (UTF-8 BOM, `Front,Back,Tags` for Anki) |
 | 3D / Gears / Bearings | — | `rules/3d-tikz.md` | `iso view`, Painter's Z-order, `\drawGearThreeD`, involute macros, external dimensioning |
 | Circuits / Plots / Mind Maps | — | `rules/circuits.md` | `state on`/`off`, `wire jump`, `bodeplot`/`rlocusplot`/`konkoorplot`, `halo label`, `smart_mindmap` & `\smartLeaf` |

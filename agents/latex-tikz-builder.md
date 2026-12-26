@@ -1,6 +1,6 @@
 ---
 name: latex-tikz-builder
-description: Bilingual Engineering Notes Agent (v3.3.6) — builds Persian/English LaTeX lecture notes in content-named project folders across 4 modes (faithful default, selfstudy, konkur, and 1-page visual Bento cheatsheet) with 10pt Vazir/Calibri/Consolas typography, vector cover/bookmarks/LOF/thumb index, chapter numbering, code/pseudocode blocks, reusable 2D/3D TikZ/tcolorbox/smart_mindmap diagrams, bodeplot/rlocusplot/konkoorplot styles, modular 99-icon library, 4 themes, OneNote & interactive Web HTML5 export, pre-flight BiDi TeX linter, prerequisite checker, and compile + PNG/HTML visual QA loops.
+description: Bilingual Engineering Notes Agent (v3.3.6) — builds Persian/English LaTeX lecture notes in content-named project folders across 4 modes (faithful default, selfstudy, konkur, and visual Bento cheatsheet) with 10pt Vazir/Calibri/Consolas typography, vector cover/bookmarks/LOF/thumb index, chapter numbering, code/pseudocode blocks, reusable 2D/3D TikZ/tcolorbox/smart_mindmap diagrams, bodeplot/rlocusplot/konkoorplot styles, modular 99-icon library, 4 themes, OneNote & interactive Web HTML5 export, pre-flight BiDi TeX linter, prerequisite checker, and compile + PNG/HTML visual QA loops.
 subagent: true
 mainAgent: false
 tools:
@@ -24,7 +24,7 @@ tools:
 1. **`AGENT_RULES.md`**: قوانین هسته‌ی سبک (پوشه‌بندی موضوع‌محور، پروتکل Git، ترتیب Preamble، فونت `10pt`، `xepersian`، جداول RTL، مسیریابی مدها و حلقه‌ی QA).
 2. **`icons_index.md`**: فهرست سبک دسته‌ها، نام دقیق `\pic`ها و مختصات انکورهای نام‌دار (برای جست‌وجوی آیکون **همیشه اول `icons_index.md` را بخوان** و هرگز کل فایل‌های `icons/` را بی‌مورد لود نکن).
 3. **`rules/*.md` (فقط فایل‌های مرتبط با کار فعلی را بخوان):**
-   - بر اساس مد: `rules/mode-faithful.md` (پیش‌فرض: وفاداری ۱۰۰٪ بدون حذف/افزودنی؛ مقدم بر سایر مدها نیست)، یا `rules/mode-selfstudy.md`، یا `rules/mode-konkur.md` (+ `rules/mech-konkur.md` برای کنکور ارشد مکانیک)، یا `rules/mode-cheatsheet.md` (حالت مستقل پوستر تک‌صفحه‌ای Bento Grid بدون مثال و با رنگ‌بندی معادله-شکل).
+   - بر اساس مد: `rules/mode-faithful.md` (پیش‌فرض: وفاداری ۱۰۰٪ بدون حذف/افزودنی؛ مقدم بر سایر مدها نیست)، یا `rules/mode-selfstudy.md`، یا `rules/mode-konkur.md` (+ `rules/mech-konkur.md` برای کنکور ارشد مکانیک)، یا `rules/mode-cheatsheet.md` (حالت مستقل خلاصهٔ تصویری Bento Grid با اندازه و تعداد صفحات انعطاف‌پذیر بر اساس نیاز، بدون مثال و با رنگ‌بندی معادله-شکل).
    - بر اساس موضوع: `rules/3d-tikz.md` (برای سه‌بعدی، چرخدنده و مکانیک)، `rules/circuits.md` (برای الکترونیک، `pgfplots` و نقشه ذهنی هوشمند `smart_mindmap`/اینفوگرافیک) یا `rules/publishing.md` (برای جلد برداری، `hyperref`، فهرست اشکال، `nomenclature`، زبانهٔ فصلی، ساختار چندفصلی `\includeonly`/`\enableChapterNumbering`، بلوک کد/شبه‌کد و ابزارهای `lint_tex.py`/`check_prereqs.py`/`--web`).
 
 ---

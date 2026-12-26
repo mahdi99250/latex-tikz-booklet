@@ -1,13 +1,13 @@
-# Mode: `mode=cheatsheet` (Visual One-Page Bento Grid Summary)
+# Mode: `mode=cheatsheet` (Visual Bento Grid Summary)
 
-Activated ONLY when the user explicitly requests a **1-page visual Bento Grid summary / cheatsheet poster** (`mode=cheatsheet`, `[MODE: BENTO]`, `[MODE: POSTER]`, «بنتو» / «خلاصه تک‌صفحه‌ای تصویری»).
+Activated ONLY when the user explicitly requests a **visual Bento Grid summary / cheatsheet** (`mode=cheatsheet`, `[MODE: BENTO]`, `[MODE: POSTER]`, «بنتو» / «خلاصه تصویری»).
 
 > **CRITICAL ISOLATION:** `mode=cheatsheet` is a **separate mode** from `mode=konkur`, `mode=selfstudy`, and `mode=faithful`. Keep all four modes strictly isolated.
 
 ---
 
-## 1. Strict 1-Page Bento Grid Architecture
-- **Exact 1-Page Budget:** The entire chapter summary MUST fit cleanly on **1 single page** (A4 or A3 portrait/landscape via tight margins, e.g., `top=0.9cm, bottom=1.4cm, left=0.9cm, right=0.9cm`).
+## 1. Adaptive-Size & Multi-Page Bento Grid Architecture
+- **No Hardcoded Page Size & No 1-Page Limit:** Do **NOT** fix a rigid paper size (`a4paper`, `a3paper`, etc.) and do **NOT** restrict the output to 1 single page. Choose whatever paper dimensions, orientation (portrait or landscape), and page count the chapter or topic naturally requires so diagrams and equations stay spacious, legible, and free of overcrowding. (If choosing tight custom poster geometry instead of standard A4, either match `bottom >= 2.1cm` for `\enablePageBorder` or omit `\enablePageBorder` so frames never clip content.)
 - **Modular Bento Cards:** Use `bentocard` (`styles.tex`) inside `multicols` (`\begin{multicols}{2}...\end{multicols}`) or side-by-side `\begin{minipage}[t]{0.488\linewidth} ... \end{minipage}\hfill\begin{minipage}[t]{0.488\linewidth} ... \end{minipage}` directly in RTL flow (do NOT wrap Persian `bentocard` text inside `\begin{latin}` as that disconnects Persian glyph shaping; wrap only inner `tikzpicture`/`pgfplots` blocks in `\begin{latin}...\end{latin}`!). Every card gets thin rounded borders (`0.6pt`), crisp titles, and soft light backgrounds (`cardBg` / `lightSlate`).
 - **One Atomic Concept per Card:** e.g., *Definitions*, *Core Governing Equation*, *Special Case*, *Coordinate Selection*, *Limiting Cases*.
 
@@ -25,15 +25,15 @@ Each formula card contains **only**:
 3. Compact inline variable definitions with **SI units**.
 4. A clean, spacious `TikZ` diagram/FBD/curve **OR** a 1-line shaded callout pill explaining *when it applies / key warning*.
 
-- **ZERO WORKED EXAMPLES:** Do **NOT** include any worked examples, numerical problems, or micro-calculations anywhere on the poster. Reclaim that space for larger vector schematics, extra special-case cards, mini comparison tables, and limiting-case rules.
+- **ZERO WORKED EXAMPLES:** Do **NOT** include any worked examples, numerical problems, or micro-calculations anywhere in the cheatsheet. Use that space for larger vector schematics, extra special-case cards, mini comparison tables, and limiting-case rules.
 
 ## 4. Mandatory Bottom Reference Strip (`cheatsheetstrip`)
-End the single page with a full-width `cheatsheetstrip` 3-column mini-bar:
+End the cheatsheet (or each major sheet/chapter) with a full-width `cheatsheetstrip` 3-column mini-bar:
 1. **`SYMBOLS`:** Quick lookup of all variables and SI units.
 2. **`ASSUMPTIONS`:** Key idealizations (e.g., planar motion, negligible drag, $g > 0$, rigid body).
 3. **`REMEMBER`:** 1–2 sentence core physical takeaway or method-selection rule.
 
 ## 5. BiDi, Derivative Audit & Verification Checklist
 - Wrap every `tikzpicture`/`pgfplots` in `\begin{latin}...\end{latin}` with `\rl{...}` for Persian labels inside graphics; isolate all inline math and Latin terms cleanly.
-- Audit every second-order acceleration derivative ($\ddot{x}, \ddot{y}, \ddot{s}, \ddot{\theta}$) — strictly `\ddot{...}`, never `\dot{...}`.
-- Confirm before delivery: (1) fits **exact 1 page**, (2) **zero** examples/numerical calculations, (3) equation colors match diagram colors, (4) bottom `SYMBOLS | ASSUMPTIONS | REMEMBER` strip present.
+- Audit every second-order acceleration derivative ($\ddot{x}, \ddot{y}, \ddot{s}, \ddot{\theta}, \ddot{\mathbf{r}}$) — strictly `\ddot{...}`, never `\dot{...}`.
+- Confirm before delivery: (1) adaptive page size & natural page count without artificial crowding or clipping, (2) **zero** examples/numerical calculations, (3) equation colors match diagram colors, (4) bottom `SYMBOLS | ASSUMPTIONS | REMEMBER` strip present.
