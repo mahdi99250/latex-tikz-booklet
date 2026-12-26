@@ -11,6 +11,11 @@ Activated ONLY when the user explicitly requests a **visual Bento Grid summary /
 - **Modular Bento Cards:** Use `bentocard` (`styles.tex`) inside `multicols` (`\begin{multicols}{2}...\end{multicols}`) or side-by-side `\begin{minipage}[t]{0.488\linewidth} ... \end{minipage}\hfill\begin{minipage}[t]{0.488\linewidth} ... \end{minipage}` directly in RTL flow (do NOT wrap Persian `bentocard` text inside `\begin{latin}` as that disconnects Persian glyph shaping; wrap only inner `tikzpicture`/`pgfplots` blocks in `\begin{latin}...\end{latin}`!). Every card gets thin rounded borders (`0.6pt`), crisp titles, and soft light backgrounds (`cardBg` / `lightSlate`).
 - **One Atomic Concept per Card:** e.g., *Definitions*, *Core Governing Equation*, *Special Case*, *Coordinate Selection*, *Limiting Cases*.
 
+### Box Overflow & Collision Prevention (v3.3.7)
+- **Eliminate Fixed Heights:** Never hardcode fixed card heights (`height=...`) smaller than rendered text/math content. Let every `bentocard` auto-size naturally (`breakable=false`), including nested warning/trap pills (e.g., `trapbox` / shaded callout bars inside a card), so inner text never overflows the bottom border into the next section header.
+- **Explicit Vertical Clearance:** Maintain mandatory vertical gaps (`before skip=5pt, after skip=5pt` on `bentocard`, or explicit `\par\vspace{6pt}` between stacked `minipage` rows) and at least `8pt` above `cheatsheetstrip`.
+- **Non-Overlapping Bottom Reference Strip:** Place `cheatsheetstrip` in a dedicated full-width flow row *after* the Bento grid ends (never using negative `\vspace`, fragile `\vfill` pulls, or overlapping `overlay` TikZ anchors). Use `\scriptsize` (default on `cheatsheetstrip`) or `\tiny` when dense so all text sits cleanly inside its border.
+
 ## 2. Color-Coded Equations & Diagrams (Semantic Linking)
 Use the 4 consistent semantic linking colors (`styles.tex`: `bentoNavy`, `bentoCrimson`, `bentoGreen`, `bentoAmber`) across **both** the hero equation terms and the matching `TikZ` schematic labels/vectors:
 - **`bentoNavy` (`#1B365D`):** Primary/base vectors, velocity, coordinate axes.
@@ -36,4 +41,4 @@ End the cheatsheet (or each major sheet/chapter) with a full-width `cheatsheetst
 ## 5. BiDi, Derivative Audit & Verification Checklist
 - Wrap every `tikzpicture`/`pgfplots` in `\begin{latin}...\end{latin}` with `\rl{...}` for Persian labels inside graphics; isolate all inline math and Latin terms cleanly.
 - Audit every second-order acceleration derivative ($\ddot{x}, \ddot{y}, \ddot{s}, \ddot{\theta}, \ddot{\mathbf{r}}$) — strictly `\ddot{...}`, never `\dot{...}`.
-- Confirm before delivery: (1) adaptive page size & natural page count without artificial crowding or clipping, (2) **zero** examples/numerical calculations, (3) equation colors match diagram colors, (4) bottom `SYMBOLS | ASSUMPTIONS | REMEMBER` strip present.
+- Confirm before delivery: (1) adaptive page size & natural page count without artificial crowding or clipping, (2) **zero** fixed-height card overflow, border collisions, or bottom-strip clipping (clean vertical gaps between every row and above `cheatsheetstrip`), (3) **zero** examples/numerical calculations, (4) equation colors match diagram colors, (5) bottom `SYMBOLS | ASSUMPTIONS | REMEMBER` strip present.

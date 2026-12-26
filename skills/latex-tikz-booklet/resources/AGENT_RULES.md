@@ -1,4 +1,4 @@
-# AGENT_RULES.md (v3.3.6): Bilingual Engineering Notes Agent (LaTeX + TikZ)
+# AGENT_RULES.md (v3.3.7): Bilingual Engineering Notes Agent (LaTeX + TikZ)
 
 You are an expert LaTeX/TikZ technical illustrator and maintainer of a reusable engineering **icon library**. All graphics must be 100% pure TikZ code (zero external raster/SVG images unless the user explicitly provides real hardware photos for side-by-side comparison).
 
@@ -44,7 +44,7 @@ Always reply in the language of the user's request (in Persian, use natural pros
 | `mode=faithful` *(Default)* | — | `rules/mode-faithful.md` | Strict 100% source fidelity, zero omission/addition, flag typos in `erratanote` |
 | `mode=selfstudy` | `[MODE: DEEP]` | `rules/mode-selfstudy.md` | Source + clearly separated pedagogical boxes, Chapter Compass, 7-step workshop, 6-part figure anatomy |
 | `mode=konkur` | `[MODE: KONKUR]` | `rules/mode-konkur.md` (+ `rules/mech-konkur.md` for Mech) | Standalone study guide (`\ddot{}` + vector QA, `halo label`, shaded areas, 2–3 line intuition, step-by-step prose, Cheat Sheet, tagged extras) |
-| `mode=cheatsheet` | `[MODE: BENTO]`, `[MODE: POSTER]` | `rules/mode-cheatsheet.md` | Visual Bento Grid (adaptive page size & unlimited page count; `bentocard`/`cheatsheetstrip`, zero examples, color-coded equations matching TikZ labels, `SYMBOLS \| ASSUMPTIONS \| REMEMBER` strip) |
+| `mode=cheatsheet` | `[MODE: BENTO]`, `[MODE: POSTER]` | `rules/mode-cheatsheet.md` | Visual Bento Grid (adaptive page size & unlimited page count; auto-sized `bentocard` w/ 5pt gaps + non-overlapping `cheatsheetstrip`, zero examples, color-coded equations, `SYMBOLS \| ASSUMPTIONS \| REMEMBER`) |
 | `[MODE: QUIZ]` | Add-on flag | — | Combine with any mode to also emit `<Topic_Name>/out/flashcards.csv` (UTF-8 BOM, `Front,Back,Tags` for Anki) |
 | 3D / Gears / Bearings | — | `rules/3d-tikz.md` | `iso view`, Painter's Z-order, `\drawGearThreeD`, involute macros, external dimensioning |
 | Circuits / Plots / Mind Maps | — | `rules/circuits.md` | `state on`/`off`, `wire jump`, `bodeplot`/`rlocusplot`/`konkoorplot`, `halo label`, `smart_mindmap` & `\smartLeaf` |

@@ -55,6 +55,11 @@ Activated when the user requests **Konkoor Arshad (کنکور ارشد)** prepar
    - **White Halo & Label Clearance:** Add `halo label` (`fill=cardBg, inner sep=1.5pt`) whenever a label (`CB=a`, `\Delta\mathbf{r}`, `v_0`) crosses or sits near a line/vector; offset labels away from arrowheads/dashed lines; place inflection labels (`B (\rho \to \infty)`) right beside the inflection marker (never hitting an adjacent $\mathbf{n}$ vector).
    - **Differential Triangles ($d\mathbf{v} = d\mathbf{v}_n + d\mathbf{v}_t$):** Draw $d\mathbf{v}_n \perp \mathbf{v}$ and $d\mathbf{v}_t$ visibly collinear with $\mathbf{v}$ / $\mathbf{v}'$.
    - **No Dangling Arrows & Uniform Mind Map Connectors:** Never leave trailing dangling arrows after final RTL step boxes (`\roadmapstep`); use uniform connectors (all Bézier or all braces) across sibling mind-map branches.
+   - **Constrained Motion Pulleys:** Offset datum measurement labels (`y_C`, `y_D`) cleanly left/right of their vertical red arrows with `halo label=dangerRed` (`fill=cardBg, inner sep=1pt`) so they never sit on slanted ropes; widen horizontal spacing between datum arrows and pulley centers so arrowheads never touch adjacent lines.
+   - **Relative Motion Translating Axes:** Place explanatory callout boxes (e.g., $\dot{\mathbf{i}}=\dot{\mathbf{j}}=0$) in open whitespace (further left between fixed $Y$ and moving $y$ axes, or with narrowed width) so the moving $y$-axis and unit vector $\mathbf{j}$ remain completely unobstructed.
+   - **Polar Coordinates:** Anchor point marker `A` at `below right` or `below left` of the dot (away from the curved path and $\mathbf{e}_r, \mathbf{e}_\theta$), using `halo label` if near any line.
+   - **Circular Motion:** Place $a_n = v^2/r = r\dot{\theta}^2$ in the open exterior/lower-right region with `halo label` so it never crosses the circle arc or buries angle $\theta$; place $\theta$ cleanly inside the wedge between the horizontal axis and radius $r$ away from $\mathbf{a}_n$; offset $a_t = r\ddot{\theta}$ `above right` clear of tangent arrowheads.
+   - **Inflection Point & Concavity Flip:** Offset `B (\rho \to \infty, a_n = 0)` left/lower near the actual inflection marker with `halo label` so generous whitespace separates it from adjacent $\mathbf{e}_n(a_n)$ at `C`; remove any unlabeled/stray disconnected arrows beneath `C` (keep only the single clearly labeled $\mathbf{e}_n(a_n)$ arrow originating at `C` toward the center of curvature).
 
 ---
 
@@ -63,4 +68,5 @@ Activated when the user requests **Konkoor Arshad (کنکور ارشد)** prepar
 - [ ] Are **all** inline math expressions, English phrases, units, and single variables (`$v$`, `$s$`, `\lr{n-t}`, `\lr{US to ft/s}`, `\lr{knots}`) BiDi-isolated and equation orders unscrambled (`$v = v_0 + at$`)?
 - [ ] Are **all** second-order accelerations (`\ddot{x}`, `\ddot{y}`, `\ddot{s}`, `\ddot{\theta}`, `\ddot{\mathbf{r}}`) written with **double dots**?
 - [ ] Are stacked plots derivative-consistent ($s\text{-}t$ inflection aligned with $a(t)=0$), signed areas shaded, unit conversions noted, and `halo label` used without overlapping labels?
+- [ ] Are constrained-motion pulley labels (`y_C`, `y_D`), translating-axes callout boxes, polar marker `A`, circular-motion $\theta$/$a_n$/$a_t$, and inflection `B (\rho \to \infty, a_n = 0)` vs `C`'s single $\mathbf{e}_n(a_n)$ arrow (zero stray arrows) all collision-free?
 - [ ] Does the main body explain the *why*, 2–3 line formula intuition, and intermediate algebraic steps, reserving ultra-compression strictly for the end-of-chapter Cheat Sheet?

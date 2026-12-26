@@ -1135,16 +1135,16 @@
 \definecolor{bentoGreen}{HTML}{2E7D32}
 \definecolor{bentoAmber}{HTML}{D97706}
 \newtcolorbox{bentocard}[2][]{
-  enhanced, colback=cardBg, colframe=zoneBorder,
+  enhanced, breakable=false, colback=cardBg, colframe=zoneBorder,
   boxrule=0.6pt, arc=4pt, colbacktitle=lightSlate, coltitle=bentoNavy,
   fonttitle=\footnotesize\bfseries\cardtitlefamily,
   title={#2}, toptitle=3pt, bottomtitle=3pt, left=6pt, right=6pt,
-  top=5pt, bottom=5pt, #1
+  top=5pt, bottom=5pt, before skip=5pt, after skip=5pt, #1
 }
 \newtcolorbox{cheatsheetstrip}[1][]{
   enhanced, colback=lightSlate, colframe=bentoNavy!70,
-  boxrule=0.7pt, arc=4pt, top=5pt, bottom=5pt, left=6pt, right=6pt,
-  before skip=4pt, after skip=0pt, #1
+  boxrule=0.7pt, arc=4pt, top=6pt, bottom=6pt, left=6pt, right=6pt,
+  fontupper=\scriptsize, before skip=8pt, after skip=4pt, #1
 }
 \endinput
 

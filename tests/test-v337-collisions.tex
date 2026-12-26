@@ -1,0 +1,113 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=1.6cm, bottom=2.1cm, left=1.4cm, right=1.4cm, footskip=20pt]{geometry}
+\usepackage{amsmath,amssymb}
+\input{styles}
+\input{icons}
+\usepackage{xepersian}
+\settextfont{Vazir}
+\setpersiansansfont{Vazir}
+\setlatintextfont[Scale=MatchLowercase]{Calibri}
+\setsansfont[Scale=MatchLowercase]{Calibri}
+\setmonofont[Scale=MatchLowercase]{Consolas}
+\setBookletHeaderFooter{تست رفع برخوردها و هم‌پوشانی‌ها (\lr{v3.3.7})}{چیدمان \lr{Bento} و دیاگرام‌های \lr{TikZ}}{گروه مکانیک}
+\enablePageBorder
+
+\begin{document}
+\renewcommand{\normalsize}{\fontsize{10}{14.5}\selectfont}\normalsize
+
+\section{تست جلوگیری از سرریز کارت‌های \lr{Bento Grid} (\lr{v3.3.7})}
+
+\noindent
+\begin{minipage}[t]{0.488\linewidth}\vspace{0pt}
+\begin{bentocard}{۱. حرکت پرتابی بدون ارتفاع ثابت}
+\[
+  {\color{bentoNavy}\mathbf{r}(t)} =
+  {\color{bentoGreen}(v_{0x} t)\,\mathbf{i}} +
+  {\color{bentoCrimson}\left(v_{0y} t - \tfrac{1}{2} g t^2\right)\mathbf{j}}
+\]
+\begin{trapbox}
+دام مهم: در متن مرجع همواره $g > 0$ گرفته می‌شود و علامت منفی به‌صورت صریح در معادلهٔ $a_y = -g$ می‌نشیند. در اوج مسیر $\rho_{\mathrm{apex}} = v_{\min}^2 / g$ است.
+\end{trapbox}
+\end{bentocard}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.488\linewidth}\vspace{0pt}
+\begin{bentocard}{۲. مختصات قطبی بدون برخورد \lr{A}}
+\begin{latin}\centering
+\begin{tikzpicture}[scale=0.88]
+  \draw[axisline] (0,0) -- (3.8,0) node[right, font=\scriptsize] {$x$};
+  \draw[axisline] (0,0) -- (0,2.5) node[above, font=\scriptsize] {$y$};
+  \draw[bentoNavy, thick] (0.5,2.2) to[out=-25, in=135] (3.3,0.45);
+  \coordinate (A) at (2.05,1.25);
+  \draw[bentoAmber, thick, -{Stealth[length=4pt]}] (0,0) -- (A) node[midway, above left, font=\scriptsize] {$r$};
+  \draw[bentoGreen, line width=1.1pt, -{Stealth[length=5pt]}] (A) -- ++(0.95,0.58) node[right, font=\scriptsize] {$\mathbf{e}_r$};
+  \draw[bentoCrimson, line width=1.1pt, -{Stealth[length=5pt]}] (A) -- ++(-0.58,0.95) node[above, font=\scriptsize] {$\mathbf{e}_\theta$};
+  \fill[dangerRed] (A) circle (2.2pt);
+  \node[halo label=dangerRed, font=\scriptsize\bfseries, below right=3pt] at (A) {$A$};
+\end{tikzpicture}
+\end{latin}
+\end{bentocard}
+\end{minipage}
+
+\par\vspace{6pt}
+
+\noindent
+\begin{minipage}[t]{0.488\linewidth}
+\begin{bentocard}{۲/۵ تغییر جهت محور $n$، نقطهٔ عطف و حرکت دایره‌ای}
+مفهوم فیزیکی: $a_t = \ddot{s}$ تنها نرخ تغییر اندازهٔ سرعت است و $a_n = v^2/\rho$ جهت سرعت را تغییر می‌دهد. در نقطهٔ عطف $B$، انحنا صفر است ($\rho \to \infty \Rightarrow a_n = 0$).
+\end{bentocard}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.488\linewidth}
+\begin{bentocard}{۳. قرقرهٔ مقید (\lr{y\_C}) و محورهای انتقالی}
+در نمودار قرقره، برچسب $y_C$ باید بیرون از طناب مایل و با \lr{halo label=dangerRed} قرار گیرد و جعبهٔ توضیح محورهای انتقالی ($\dot{\mathbf{i}}=\dot{\mathbf{j}}=0$) از محور $y$ متحرک فاصله داشته باشد.
+\end{bentocard}
+\end{minipage}
+
+\begin{cheatsheetstrip}
+\begin{tabularx}{\linewidth}{@{}p{0.31\linewidth}|p{0.32\linewidth}|p{0.32\linewidth}@{}}
+\textbf{\color{bentoNavy}\lr{SYMBOLS:}} $v$ ($\mathrm{m/s}$), $r, \rho$ ($\mathrm{m}$), $\ddot{s}, g$ ($\mathrm{m/s^2}$), $\dot{\theta}$ ($\mathrm{rad/s}$), $\ddot{\theta}$ ($\mathrm{rad/s^2}$) &
+\textbf{\color{bentoCrimson}\lr{ASSUMPTIONS:}} حرکت صفحه‌ای، $g > 0$، بدون مقاومت هوا، مسیر هموار $C^2$، محورهای انتقالی بدون دوران &
+\textbf{\color{bentoGreen}\lr{REMEMBER:}} در اوج پرتابه $a_n = g$ رو به پایین است و در نقطهٔ عطف $\rho \to \infty \Rightarrow a_n = 0$
+\end{tabularx}
+\end{cheatsheetstrip}
+
+\section{دیاگرام‌های حرکت دایره‌ای و نقطهٔ عطف بدون برخورد برچسب}
+
+\begin{figure}[htbp]
+\centering
+\begin{latin}
+\begin{minipage}[t]{0.48\linewidth}\centering
+\begin{tikzpicture}[scale=0.92]
+  \draw[axisline] (-0.3,0) -- (3.4,0) node[right, font=\scriptsize] {$x$};
+  \draw[axisline] (0,-0.3) -- (0,3.1) node[above, font=\scriptsize] {$y$};
+  \draw[bentoNavy, thick] (2.4,0) arc[start angle=0, end angle=95, radius=2.4];
+  \coordinate (O) at (0,0);
+  \coordinate (P) at (42:2.4);
+  \draw[bentoNavy, thick] (O) -- (P);
+  \draw[bentoAmber, thick, ->] (0.95,0) arc[start angle=0, end angle=42, radius=0.95];
+  \node[bentoAmber, font=\scriptsize] at (20:1.22) {$\theta$};
+  \draw[bentoCrimson, line width=1.2pt, -{Stealth[length=5pt]}] (P) -- ($(P)+(-138:1.15)$);
+  \node[halo label=bentoCrimson, font=\scriptsize, anchor=west] at (1.58,0.68) {$a_n = \frac{v^2}{r} = r\dot{\theta}^2$};
+  \draw[bentoGreen, line width=1.2pt, -{Stealth[length=5pt]}] (P) -- ($(P)+(132:1.05)$) node[above right=2pt, font=\scriptsize] {$a_t = r\ddot{\theta}$};
+  \fill[bentoNavy] (P) circle (2pt);
+\end{tikzpicture}
+\par\vspace{2pt}{\scriptsize (a) Circular Motion ($\ddot{\theta} > 0$)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\begin{tikzpicture}[scale=0.92]
+  \draw[bentoNavy, line width=1.1pt] (0,0.2) .. controls (1.2,1.6) and (2.0,1.6) .. (2.6,1.1)
+    .. controls (3.2,0.6) and (4.0,0.6) .. (4.9,1.8);
+  \coordinate (B) at (2.6,1.1);
+  \coordinate (C) at (3.95,0.9);
+  \draw[bentoAmber, dashed, thin] ($(B)+(-0.9,0.75)$) -- ($(B)+(0.9,-0.75)$);
+  \fill[bentoAmber] (B) circle (2.2pt);
+  \node[halo label=bentoAmber, font=\scriptsize, anchor=east] at ($(B)+(-0.35,0.65)$) {$B\;(\rho \to \infty,\; a_n = 0)$};
+  \fill[bentoCrimson] (C) circle (2.2pt);
+  \draw[bentoCrimson, line width=1.2pt, -{Stealth[length=5pt]}] (C) -- ++(-0.35,1.05) node[above, font=\scriptsize] {$\mathbf{e}_n\,(a_n)$};
+\end{tikzpicture}
+\par\vspace{2pt}{\scriptsize (b) Inflection Point $B$ \& Single $\mathbf{e}_n(a_n)$ at $C$}
+\end{minipage}
+\end{latin}
+\caption{نمودارهای حرکت دایره‌ای و تغییر جهت محور قائم با جداسازی کامل برچسب‌ها}
+\end{figure}
+
+\end{document}

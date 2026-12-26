@@ -1,6 +1,11 @@
-# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.3.6)
+# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.3.7)
 
-An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.3.6) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.3.7) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+
+## What's New in v3.3.7
+- **`mode=cheatsheet` Bento Box Collision & Overflow Fixes (`styles.tex`, `rules/mode-cheatsheet.md`):** Hardened `bentocard` (`breakable=false, before skip=5pt, after skip=5pt`, natural auto-sizing without fixed heights) and `cheatsheetstrip` (`before skip=8pt, after skip=4pt, top=6pt, bottom=6pt, fontupper=\scriptsize`) to prevent card bottom overflow and bottom-strip clipping while preserving adaptive page size and unconstrained page count.
+- **Specific TikZ Diagram Collision Guardrails (`rules/mode-konkur.md`, `rules/mech-konkur.md`):** Added explicit placement rules for constrained-motion pulleys (`y_C`/`y_D` with `halo label=dangerRed`), relative-motion translating axes (callout box clear of moving $y$-axis/$\mathbf{j}$), polar marker `A` (`below right`/`below left`), circular motion ($\theta$ inside wedge, $a_n = v^2/r = r\dot{\theta}^2$ in open exterior/lower-right with `halo label`, $a_t = r\ddot{\theta}$ `above right`), and inflection point `B (\rho \to \infty, a_n = 0)` separated from `C`'s single $\mathbf{e}_n(a_n)$ arrow (no stray arrows).
+- **Visual Verification:** Verified with `tests/test-v337-collisions.tex`.
 
 ## What's New in v3.3.6
 - **Scientific QA & Zero-Overlap Upgrades (`mode=konkur`, `mech-konkur.md`):** Expanded `rules/mode-konkur.md` exclusively (other modes untouched) with double-dot derivative audits ($\ddot{s}, \ddot{x}, \ddot{y}, \ddot{\theta}, \ddot{\mathbf{r}}$), vector/derivative consistency across stacked $s\text{-}t$/$v\text{-}t$/$a\text{-}t$ plots, $v\text{-}s$ equal-scale notes, projectile apex normal-acceleration vectors, shaded signed integration areas, unit-conversion callouts, and `halo label` white halos.
