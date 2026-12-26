@@ -1097,6 +1097,26 @@ class OneNoteConverter:
                     out.append(self.accent_box("#15803D", "#F0FDFA", "#22C55E", "تکنیک حل سریع و چشمی", "#F0FDFA", "#1E293B", self.parse_blocks(inner[pos:])))
                     i = after
                     continue
+                if env_name == "formulabox":
+                    out.append(self.accent_box("#1D4ED8", "#F8FAFC", "#1D4ED8", "فرمول کلیدی", "#F8FAFC", "#1E293B", self.parse_blocks(inner[pos:])))
+                    i = after
+                    continue
+                if env_name == "examplebox":
+                    title_raw = "مثال حل‌شده"
+                    p2 = skip_ws(inner, pos)
+                    if p2 < len(inner) and inner[p2] == "{":
+                        title_raw, pos = read_balanced(inner, p2)
+                    parts = inner[pos:].split(r"\tcblower", 1)
+                    body_html = self.parse_blocks(parts[0])
+                    if len(parts) > 1:
+                        body_html += (
+                            '<div style="margin: 8px 0 4px 0; padding-top: 8px; border-top: 1px dashed #15803D; '
+                            'font-weight: bold; color: #15803D;">حل تشریحی:</div>'
+                            + self.parse_blocks(parts[1])
+                        )
+                    out.append(self.framed_card("#15803D", f"مثال: {self.convert_inline(title_raw)}", "#F0FDF4", "#15803D", body_html, bg="#FFFFFF"))
+                    i = after
+                    continue
                 if env_name == "erratabox":
                     out.append(self.accent_box("#6D28D9", "#F5F3FF", "#8B5CF6", "تذکر اصلاحی روی جزوه / منبع", "#F5F3FF", "#1E293B", self.parse_blocks(inner[pos:])))
                     i = after

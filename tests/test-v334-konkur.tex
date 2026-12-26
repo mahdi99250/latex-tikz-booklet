@@ -1,0 +1,78 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=1.8cm, bottom=2.1cm, inner=2.0cm, outer=2.6cm, footskip=20pt]{geometry}
+\usepackage{amsmath,amssymb}
+\input{styles}
+\input{icons}
+\usepackage{xepersian}
+\settextfont{Vazir}
+\setpersiansansfont{Vazir}
+\setlatintextfont[Scale=MatchLowercase]{Calibri}
+\setsansfont[Scale=MatchLowercase]{Calibri}
+\setmonofont[Scale=MatchLowercase]{Consolas}
+\setBookletHeaderFooter{دینامیک و ارتعاشات کنکور (\lr{v3.3.4})}{آزمون قابلیت‌های \lr{mode=konkur}}{گروه مکانیک}
+\enablePageBorder
+
+\begin{document}
+\renewcommand{\normalsize}{\fontsize{10}{14.5}\selectfont}\normalsize
+
+\section{سینماتیک و سینتیک در \lr{mode=konkur}}
+
+هنگامی که ذره روی مسیر منحنی حرکت می‌کند، تغییر بردار سرعت هم از تغییر اندازهٔ سرعت ($a_t$) و هم از تغییر جهت بردار واحد مماسی ($\dot{\mathbf{e}}_t = \dot{\beta}\mathbf{e}_n$) ناشی می‌شود. به همین دلیل، شتاب کل در دستگاه دکارتی به شکل $\mathbf{a} = \ddot{x}\mathbf{i} + \ddot{y}\mathbf{j}$ و در حرکت دایره‌ای شتاب مماسی به صورت $a_t = r\ddot{\theta}$ بیان می‌شود.
+
+\begin{formulabox}[title={روابط کلیدی شتاب در مختصات \lr{n-t}}]
+\[
+  a_t = \ddot{s} = \dot{v}, \qquad a_n = \frac{v^2}{\rho}
+\]
+\end{formulabox}
+
+\begin{trapbox}
+\textbf{[\rl{دام طراح}]} در حرکت دایره‌ای، شتاب مماسی برابر $r\ddot{\theta}$ است (مشتق مرتبه دوم زاویه)، نه $r\dot{\theta}$! همچنین در دستگاه \lr{n-t} همواره بردار $a_n$ به سمت مرکز انحنا است.
+\end{trapbox}
+
+\begin{examplebox}{نمودار جسم آزاد (\lr{FBD}) و سینتیکی (\lr{KD})}
+بلوک با جرم $m$ روی سطح افقی تحت نیروی افقی $P$ و اصطکاک $f_k$ شتاب $a$ می‌گیرد.
+\tcblower
+برای یافتن شتاب لحظه‌ای، معادلات نیوتن-اویلر بهترین انتخاب است؛ زیرا نیروی لحظه‌ای داده شده و تغییر سرعت بر حسب زمان خواسته نشده است.
+
+\begin{latin}\centering
+\begin{tikzpicture}
+  % FBD
+  \draw[rigidbody] (0,0) rectangle (1.8,1.0);
+  \node[font=\footnotesize] at (0.9,0.5) {$m$};
+  \draw[force] (-0.8,0.5) -- (0,0.5) node[midway, above] {$P$};
+  \draw[force] (0.9,-0.6) -- (0.9,0) node[midway, right] {$N$};
+  \draw[force] (1.8,0.15) -- (2.5,0.15) node[midway, above] {$f_k$};
+  \node[font=\footnotesize\bfseries] at (0.9,1.35) {FBD};
+  % KD
+  \draw[rigidbody] (4.5,0) rectangle (6.3,1.0);
+  \node[font=\footnotesize] at (5.4,0.5) {$m$};
+  \draw[inertia] (6.3,0.5) -- (7.4,0.5) node[midway, above] {$m\ddot{x}$};
+  \node[font=\footnotesize\bfseries] at (5.4,1.35) {KD};
+\end{tikzpicture}
+\end{latin}
+
+با تصویرکردن نیروها در راستای افقی داریم: $P - f_k = m\ddot{x}$.
+\end{examplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{latin}
+\begin{tikzpicture}
+\begin{axis}[
+  konkoorplot,
+  title={Forced Vibration Magnification Factor},
+  xlabel={Frequency Ratio $r = \omega / \omega_n$},
+  ylabel={$M$},
+  xmin=0, xmax=2.5, ymin=0, ymax=3.5
+]
+  \addplot[domain=0:2.4, samples=80, thick, primaryBlue] {1 / sqrt((1 - x^2)^2 + (2*0.25*x)^2)};
+  \addlegendentry{$\zeta = 0.25$}
+  \addplot[domain=0:2.4, samples=80, dashed, dangerRed] {1 / sqrt((1 - x^2)^2 + (2*0.7*x)^2)};
+  \addlegendentry{$\zeta = 0.70$}
+\end{axis}
+\end{tikzpicture}
+\end{latin}
+\caption{نمودار ضریب بزرگ‌نمایی ارتعاش اجباری با استایل \lr{konkoorplot}}
+\end{figure}
+
+\end{document}

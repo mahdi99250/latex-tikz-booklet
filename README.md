@@ -1,6 +1,10 @@
-# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.3.3)
+# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.3.4)
 
-An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.3.3) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.3.4) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+
+## What's New in v3.3.4
+- **Konkoor Study-Guide Upgrade & Bug Fixes (`rules/mode-konkur.md`, `rules/mech-konkur.md`):** Updated `mode=konkur` exclusively (other modes untouched) to enforce standalone teaching depth (2–3 line physical intuition before formulas, step-by-step prose in solved examples, ultra-compression isolated to end-of-chapter Cheat Sheets), strict BiDi/RTL–LTR isolation, pre-output second-derivative `\ddot{...}` audits, and overlap-free `TikZ`/`pgfplots` diagrams; added `rules/mech-konkur.md` for Mechanical Engineering Konkoor guides (Dynamics, Vibrations, Automatic Control).
+- **Konkoor & FBD/KD Styles (`styles.tex`, `tex_to_onenote.py`):** Added theme-compatible `formulabox`, `examplebox` (`\tcblower`), `rigidbody`/`force`/`inertia`/`axisline`/`dim` TikZ styles, and `konkoorplot` `pgfplots` style (with generous `enlarge x/y limits`), plus OneNote HTML5 mappings for `formulabox` and `examplebox`.
 
 ## What's New in v3.3.3
 - **Phase 1 Publishing Suite (`styles.tex`, `rules/publishing.md`):** Added theme-aware `\makeBookletCover`, `hyperref` + `bookmark` PDF sidebar navigation (`\setBookletMeta`), `\makeBookletTOC`, `\makeBookletLOF`, RTL `nomenclature` environment, and outer-edge `\setSectionTab` thumb index.

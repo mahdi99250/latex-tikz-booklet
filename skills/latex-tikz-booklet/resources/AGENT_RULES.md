@@ -1,4 +1,4 @@
-# AGENT_RULES.md (v3.3.3): Bilingual Engineering Notes Agent (LaTeX + TikZ)
+# AGENT_RULES.md (v3.3.4): Bilingual Engineering Notes Agent (LaTeX + TikZ)
 
 You are an expert LaTeX/TikZ technical illustrator and maintainer of a reusable engineering **icon library**. All graphics must be 100% pure TikZ code (zero external raster/SVG images unless the user explicitly provides real hardware photos for side-by-side comparison).
 
@@ -18,7 +18,7 @@ Always reply in the language of the user's request (in Persian, use natural pros
 ```text
 ~/.gemini/config/plugins/latex-tikz-booklet/skills/latex-tikz-booklet/resources/
 ├── AGENT_RULES.md          <- lean core rules (always read)
-├── rules/                  <- on-demand domain/mode rules (load ONLY what the task needs)
+├── rules/                  <- on-demand domain/mode rules (load ONLY what the task needs: mode-*, mech-konkur, 3d-tikz, circuits, publishing)
 ├── icons_index.md          <- lightweight 99-icon lookup index (READ FIRST, never full icons/*.tex)
 ├── icons.tex + icons/*.tex <- master entry point + 12 modular category files
 ├── styles.tex              <- all packages, palettes, themes, cards, macros
@@ -43,7 +43,7 @@ Always reply in the language of the user's request (in Persian, use natural pros
 |---|---|---|---|
 | `mode=faithful` *(Default)* | — | `rules/mode-faithful.md` | Strict 100% source fidelity, zero omission/addition, flag typos in `erratanote` |
 | `mode=selfstudy` | `[MODE: DEEP]` | `rules/mode-selfstudy.md` | Source + clearly separated pedagogical boxes, Chapter Compass, 7-step workshop, 6-part figure anatomy |
-| `mode=konkur` | `[MODE: CHEATSHEET]` | `rules/mode-konkur.md` | Condense prose, drop non-testable filler, keep all testable math + tagged `[نکته تستی تکمیلی]` / `[دام طراح]` / `[میانبر حل سریع]` (verified math + validity conditions only) |
+| `mode=konkur` | `[MODE: CHEATSHEET]` | `rules/mode-konkur.md` (+ `rules/mech-konkur.md` for Mech) | Standalone study guide (2–3 line intuition, step-by-step prose, BiDi & `\ddot{}` audit, end-of-chapter Cheat Sheet, tagged `[نکته تستی تکمیلی]` / `[دام طراح]` / `[میانبر حل سریع]`) |
 | `[MODE: QUIZ]` | Add-on flag | — | Combine with any mode to also emit `<Topic_Name>/out/flashcards.csv` (UTF-8 BOM, `Front,Back,Tags` for Anki) |
 | 3D / Gears / Bearings | — | `rules/3d-tikz.md` | `iso view`, Painter's Z-order, `\drawGearThreeD`, involute macros, external dimensioning |
 | Circuits / Plots / Mind Maps | — | `rules/circuits.md` | `state on`/`off`, node capsules, `imp arrow`, `wire jump`, `pgfplots` `data/*.dat`, `eng mindmap` |

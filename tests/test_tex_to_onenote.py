@@ -196,6 +196,24 @@ class TestTexToOneNoteConverter(unittest.TestCase):
             resolved = tto.resolve_inputs(tex, root)
             self.assertEqual(resolved.strip(), "Included text")
 
+    def test_v334_formulabox_and_examplebox_tcblower(self) -> None:
+        body = (
+            "\\begin{formulabox}[title={شتاب مماسی و قائم}]\n"
+            "$a_t = \\ddot{s}$, $a_n = v^2 / \\rho$\n"
+            "\\end{formulabox}\n"
+            "\\begin{examplebox}{حرکت منحنی در دستگاه \\lr{n-t}}\n"
+            "سرعت اولیه $v_0 = 10$ است.\n"
+            "\\tcblower\n"
+            "با انتخاب دستگاه \\lr{n-t} داریم $v = v_0 + a_t t$.\n"
+            "\\end{examplebox}\n"
+        )
+        conv = self._make_converter(body)
+        html_out = conv.build_html()
+        self.assertIn("فرمول کلیدی", html_out)
+        self.assertIn("مثال:", html_out)
+        self.assertIn("حل تشریحی:", html_out)
+        self.assertNotIn("\\tcblower", html_out)
+
 
 if __name__ == "__main__":
     unittest.main()

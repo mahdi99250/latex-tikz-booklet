@@ -959,4 +959,44 @@
   \fi
 }
 \makeatother
+
+% ============================================================================
+% 14. KONKOOR & MECHANICAL ENGINEERING STUDY GUIDE STYLES (added in v3.3.4)
+% ============================================================================
+\newtcolorbox{formulabox}[1][]{
+  enhanced, breakable, colback=lightSlate, colframe=primaryBlue,
+  boxrule=0.8pt, arc=3pt, borderline west={3.5pt}{0pt}{primaryBlue},
+  fonttitle=\bfseries\small\cardtitlefamily, coltitle=primaryBlue,
+  attach title to upper={\quad},
+  top=6pt, bottom=6pt, left=10pt, right=10pt, #1
+}
+\newtcolorbox{examplebox}[2][]{
+  enhanced, breakable, colback=cardBg, colframe=safeGreen,
+  colbacktitle=lightGreen, coltitle=safeGreen!80!black,
+  fonttitle=\bfseries\cardtitlefamily,
+  title={\ifdefined\rl مثال: #2\else Example: #2\fi},
+  boxrule=0.6pt, titlerule=0.6pt, arc=2pt,
+  top=8pt, bottom=8pt, left=10pt, right=10pt,
+  before skip=10pt, after skip=10pt, #1
+}
+\tikzset{
+  rigidbody/.style={draw=darkSlate, thick, fill=lightSlate, rounded corners=1pt},
+  force/.style={-{Stealth[length=6pt, width=4pt]}, line width=1.2pt, color=primaryBlue},
+  inertia/.style={-{Stealth[length=6pt, width=4pt]}, line width=1.2pt, dashed, color=dangerRed},
+  axisline/.style={-{Stealth[length=4pt]}, thin, color=darkSlate},
+  dim/.style={<->, thin, color=mechGray, font=\footnotesize}
+}
+\pgfplotsset{
+  konkoorplot/.style={
+    width=0.92\linewidth, height=5.5cm, grid=both,
+    enlarge x limits=0.08, enlarge y limits=0.10,
+    major grid style={line width=0.5pt, draw=mechGray!35},
+    minor grid style={line width=0.2pt, draw=mechGray!15},
+    axis lines=left, axis line style={line width=0.8pt, color=darkSlate},
+    tick label style={font=\footnotesize},
+    label style={font=\small, color=primaryBlue},
+    title style={font=\bfseries\small, color=primaryBlue},
+    legend style={font=\footnotesize, fill=lightSlate, draw=primaryBlue!40, rounded corners=2pt}
+  }
+}
 \endinput
