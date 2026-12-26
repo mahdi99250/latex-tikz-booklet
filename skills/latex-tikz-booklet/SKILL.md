@@ -1,7 +1,7 @@
 ---
 name: latex-tikz-booklet
 description: >-
-  Bilingual Engineering Notes Agent (v3.3.4): builds Persian/English XeLaTeX
+  Bilingual Engineering Notes Agent (v3.3.5): builds Persian/English XeLaTeX
   lecture notes in content-named topic folders across 3 modes (faithful
   default, selfstudy, konkur) with 10pt Vazir/Calibri/Consolas typography,
   pure-TikZ 2D/3D vector diagrams, electronics circuit coding, KPI strips, infographics & mind
@@ -14,7 +14,7 @@ description: >-
   isolation, and automated compile + PNG visual QA loops.
 ---
 
-# LaTeX & TikZ Booklet Architect (v3.3.4)
+# LaTeX & TikZ Booklet Architect (v3.3.5)
 
 Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and composite circuit/control/mechatronics/network diagrams to the bundled `latex-tikz-builder` subagent.
 
@@ -22,11 +22,11 @@ Delegate LaTeX/TikZ bilingual engineering notes, icon catalog extensions, and co
 - Building or extending a bilingual Persian/English LaTeX + TikZ engineering lecture note (`styles.tex`, `icons.tex`, `<Topic>/<Topic>.tex`, `diagrams/*.tex`).
 - Creating or extending reusable `\pic` vector icons inside the modular category files under `resources/icons/` (loaded by master entry point `icons.tex`) with `(-box)`, `(-label)`, and named pins (`-in/-out`, `-p1/-p2`, `-g/-d/-s`, etc.).
 - Drawing composite control, mechatronics, power electronics, robotics, or network topology diagrams with `tcolorbox` (`diagramcard`, `subcard`, `engnote`, plus pedagogical boxes `visualbox`, `insightbox`, `trapbox`, `erratabox`, `resultbox`, `examplecard`, `givenfindgrid`), `pgfplots` analytical curves, semantic `zone`/`badge` layers, `xepersian` RTL/LTR safety, and PNG visual QA.
-- Supporting the 3-mode architecture (`mode=faithful` default, `mode=selfstudy`, `mode=konkur`; plus legacy aliases `[MODE: DEEP]`/`[MODE: CHEATSHEET]` and optional `[MODE: QUIZ]` Anki `out/flashcards.csv` add-on) and OneNote-compatible self-contained HTML export (`[OUTPUT: HTML]`).
+- Supporting the 4-mode architecture (`mode=faithful` default, `mode=selfstudy`, `mode=konkur`, and `mode=cheatsheet` visual 1-page Bento Grid; plus `[MODE: QUIZ]` Anki `out/flashcards.csv` add-on), `smart_mindmap` tapered Bezier maps, multi-chapter book architecture (`\enableChapterNumbering`, `codeblock`, `pseudocodebox`), `tools/lint_tex.py` & `tools/check_prereqs.py`, and OneNote (`--html`) or interactive Web (`--web`) HTML5 export.
 
 ## Bundled Shared Core (`./resources/`)
 The shared core stays inside `./resources/` (referenced via `\input{styles}` and `\input{icons}` through `build.sh` `TEXINPUTS`):
-- `AGENT_RULES.md` (lean core rules: v3.3.4 architecture, `10pt` typography, `xepersian` & RTL tables, mode/domain router, and QA loop; read alongside only the needed `rules/*.md` file(s): `mode-faithful.md`, `mode-selfstudy.md`, `mode-konkur.md`, `mech-konkur.md`, `3d-tikz.md`, `circuits.md`, `publishing.md`)
+- `AGENT_RULES.md` (lean core rules: v3.3.5 architecture, `10pt` typography, `xepersian` & RTL tables, mode/domain router, and QA loop; read alongside only the needed `rules/*.md` file(s): `mode-faithful.md`, `mode-selfstudy.md`, `mode-konkur.md`, `mech-konkur.md`, `mode-cheatsheet.md`, `3d-tikz.md`, `circuits.md`, `publishing.md`)
 - `icons_index.md` (auto-generated lightweight lookup table of category, `pic` name, and named anchor coordinates — read this first before looking up or editing `icons/*.tex`)
 - `styles.tex` (packages including `tikz-3dplot`, `pgfplots` `compat=1.18`, `multicol`, `array`, `booktabs`, `tabularx`, `colortbl`, `eso-pic`, `fancyhdr`, `lastpage`, TikZ libraries, 13 semantic + material palettes including `castIron`, 4 selectable 6-stop themes via `\useBookletTheme{arctic|void|coral|chrome}`, electronics schematic coding styles, `\setBookletHeaderFooter`, section hatching, `cut line`/`break edge`/`virtual tooth` & `bom balloon` callouts, connectors, machine design styles, parametric involute gear macros, 3D & isometric extrusion styles + `\drawIsoCylinder` + `\drawGearThreeD`, `\enablePageBorder`, `\entcell`, `\tablehead`, zones, badges, `tcolorbox` cards, pedagogical/Konkoor boxes `erratanote`/`examtrap`/`shortcutbox`/`kpistrip`/`roadmap`, and infographic & mind map engine)
 - `icons.tex` & `icons/*.tex` (master entry point loading 12 modular category files with 99 verified 2D/3D `\pic` icons across shafts, keys, seals, bearings, gears, planetary gearsets, control, sensors, motors, electronics, power, robotics, network, and ROS 2)

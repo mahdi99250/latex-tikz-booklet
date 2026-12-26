@@ -32,3 +32,15 @@ Call right after `\begin{document}` (adapts automatically to `\useBookletTheme{a
 ## 4. Edge Thumb Index (`\setSectionTab`)
 - Call `\setSectionTab{number}{short label}` (e.g., `\setSectionTab{1}{فصل ۱}`) at the start of each major section.
 - Places a narrow vertical rounded pill along the outer left A4 margin, stepping downward by `2.2cm` per section index (clamped inside page bounds) and automatically hidden on the cover page.
+
+## 5. Multi-Chapter Book Architecture, Code/Pseudocode & Tooling (v3.3.5)
+- **Modular Chapters & `\includeonly`:** For 50–100+ page booklets, place `main.tex` at the topic folder root alongside `chapters/ch01.tex`, `chapters/ch02.tex`, ... loaded via `\include{chapters/ch01}`; during fast chapter-by-chapter editing, uncomment `\includeonly{chapters/ch02}` in the preamble so `xelatex` compiles only the active chapter (`tex_to_onenote.py` resolves both `\input` and `\include`).
+- **Chapter-Based Figure/Table/Equation Numbering (`\enableChapterNumbering`):** Call `\enableChapterNumbering` in the preamble (after `amsmath` and `\input{styles}`) to switch simple numbering into book-style chapter/section numbering (`شکل ۲-۱`, `جدول ۲-۱`, `(۳-۴)`).
+- **Footer "Back to TOC" Link:** `\makeBookletTOC` (and `\hypertarget{booklet:toc}{}`) pairs automatically with `\setBookletHeaderFooter` to render a clickable `↑ فهرست` jump link in the bottom-left footer corner.
+- **Code Blocks & Bilingual Pseudocode (`codeblock`, `pseudocodebox`, `\algostep`):**
+  - Use `\begin{codeblock}[language=Python]{عنوان کد} ... \end{codeblock}` (`listings`-powered LTR highlighting for Python, MATLAB, C, Verilog, etc. — safe copy-paste, never put verbatim `codeblock` inside `\lr{...}`).
+  - Use `\begin{pseudocodebox}{عنوان الگوریتم}` with `\algostep{1}{if left <= right:}{بررسی شرط بازه}` rows for crisp LTR algorithm logic alongside right-aligned Persian explanations.
+- **Pre-Flight Tooling & Web Export:**
+  - `python tools/check_prereqs.py`: Verifies `xelatex`, `pdftoppm`, `Vazir`/`Calibri`/`Consolas`, and core TeX packages (`hycolor`, `bookmark`, `listings`, `pgfplots`, `tcolorbox`, `xepersian`) before compilation.
+  - `python tools/lint_tex.py <Topic>.tex`: Pre-compile scan for bare English tokens in Persian prose, Arabic `ي`/`ك`, missing ZWNJ (`می `, ` ها`), mismatched digits, duplicate `\label`, and dangling `\ref`/`\eqref`.
+  - `python skills/latex-tikz-booklet/resources/tex_to_onenote.py <Topic>.tex --web` (or `build.sh xelatex <Topic>.tex --web`): Emits a lightweight standalone interactive HTML5 web reader with sticky sidebar TOC and dark/light toggle (default `--html` remains strict zero-CSS/JS OneNote HTML5).

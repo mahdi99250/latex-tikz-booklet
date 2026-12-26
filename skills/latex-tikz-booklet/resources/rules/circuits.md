@@ -25,6 +25,11 @@ Load this file when building electronics/power schematics, `pgfplots` analytical
 - For mathematical and analytical plots (Root Locus, Bode, step responses, $V$-$M$ diagrams, Mohr's circle, $S$-$N$ curves, $T(x)$), NEVER hand-guess curve coordinates in raw TikZ. Generate exact tables via Python (`NumPy`/`SciPy`) into `<Topic_Name>/data/*.dat` and plot with `\begin{axis} ... \addplot table {data/...}; \end{axis}` inside `\begin{latin} ... \end{latin}`.
 - Keep runnable companion scripts (`simulation.py`, `main.cpp`, `main.rs`) in `<Topic_Name>/code_examples/`.
 
-## 3. Infographics & Mind Maps
-- **Mind Maps (`eng mindmap`):** Use `branch blue|teal|amber|red|purple|indigo` for hierarchical concept summaries and classification trees. Wrap Persian node text in `\rl{...}` (never `\textpersian{...}`) and wrap the entire `tikzpicture` in `\begin{latin}...\end{latin}`.
+## 3. Infographics & Intelligent Mind Maps (`smart_mindmap`)
+- **Legacy Mind Maps (`eng mindmap`):** Use `branch blue|teal|amber|red|purple|indigo` for quick cyclic mind maps inside `diagramcard` / `endiagramcard`.
+- **Intelligent Mind Map (`smart_mindmap` styles in `styles.tex`):** For publication-grade bilateral horizontal trees or balanced radial hubs across 4 levels (Level 0 central `smart hub` -> Level 1 balanced `smart branch` clusters left/right or radial -> Level 2 `smart subbranch` junctions -> Level 3 high-signal `smart leaf` payloads with inline formulas/units over thin underlines, max 1–2 short lines per leaf, zero prose paragraphs):
+  - **Tapered Organic Bezier Connectors:** Use smooth S-curves (`to[out=0, in=180]` right, `to[out=180, in=0]` left) with progressive tapering (`smart conn 1` `2.0pt` -> `smart conn 2` `1.2pt` -> `smart conn 3` `0.7pt`) plus optional dashed `smart crosslink` edges connecting related branches.
+  - **6 Muted Engineering Branch Colors:** Assign distinct accents (`primaryBlue`, `accentTeal`, `dangerRed`, `safeGreen`, `accentAmber`, `tunnelPurple`) with lighter child tints.
+  - **Adaptive Switching & Auto-Scaling:** Pick *Radial Hub* (4–6 light branches) for overviews, and *Bilateral Horizontal Tree* (5–8 formula-heavy branches) for deep technical chapters (calculating explicit `yshift` from leaf counts and wrapping in `\resizebox{\linewidth}{!}{...}` so the map fits crisply on 1 page).
+  - **Safety:** Always wrap the `tikzpicture` in `\begin{latin}...\end{latin}`, wrap Persian labels in `\rl{...}`, and verify `\ddot{...}` on all second-order accelerations.
 - **Infographics:** Combine `info step`, `info badge num`, `kpi card`, `comparison col`, `flow arrow`, `callout note`, and `icons.tex` `\pic`s inside `diagramcard` / `endiagramcard`.

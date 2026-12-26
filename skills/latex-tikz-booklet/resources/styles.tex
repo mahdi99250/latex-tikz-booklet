@@ -18,6 +18,7 @@
 \usepackage{colortbl}
 \usepackage{eso-pic}
 \usepackage{fancyhdr}
+\usepackage{listings}
 \makeatletter
 \@ifclassloaded{standalone}{}{\usepackage{lastpage}}
 \makeatother
@@ -740,6 +741,7 @@
   \fancyhead[L]{{\footnotesize\cardtitlefamily\color{mechGray}#2}}%
   \fancyfoot[R]{{\scriptsize\cardtitlefamily\color{mechGray}#3}}%
   \fancyfoot[C]{{\footnotesize\cardtitlefamily\color{darkSlate}\ifdefined\rl صفحه~\thepage\ از~\pageref{LastPage}\else Page~\thepage\ of~\pageref{LastPage}\fi}}%
+  \fancyfoot[L]{{\scriptsize\cardtitlefamily\ifdefined\hyperlink\hyperlink{booklet:toc}{{\color{primaryBlue}\ifdefined\rl $\uparrow$ فهرست\else $\uparrow$ TOC\fi}}\fi}}%
   \renewcommand{\headrulewidth}{0.4pt}%
   \renewcommand{\footrulewidth}{0.4pt}%
   \fancypagestyle{plain}{%
@@ -748,6 +750,7 @@
     \fancyhead[L]{{\footnotesize\cardtitlefamily\color{mechGray}#2}}%
     \fancyfoot[R]{{\scriptsize\cardtitlefamily\color{mechGray}#3}}%
     \fancyfoot[C]{{\footnotesize\cardtitlefamily\color{darkSlate}\ifdefined\rl صفحه~\thepage\ از~\pageref{LastPage}\else Page~\thepage\ of~\pageref{LastPage}\fi}}%
+    \fancyfoot[L]{{\scriptsize\cardtitlefamily\ifdefined\hyperlink\hyperlink{booklet:toc}{{\color{primaryBlue}\ifdefined\rl $\uparrow$ فهرست\else $\uparrow$ TOC\fi}}\fi}}%
     \renewcommand{\headrulewidth}{0.4pt}%
     \renewcommand{\footrulewidth}{0.4pt}%
   }%
@@ -907,6 +910,7 @@
 % --- 13.3 Front-Matter Lists & RTL Nomenclature Table -----------------------
 \newcommand{\makeBookletTOC}{%
   \par\vspace{4pt}%
+  \ifdefined\hypertarget\hypertarget{booklet:toc}{}\fi%
   {\tableofcontents}%
   \par\vspace{8pt}%
 }
@@ -999,4 +1003,111 @@
     legend style={font=\footnotesize, fill=lightSlate, draw=primaryBlue!40, rounded corners=2pt}
   }
 }
+
+% ============================================================================
+% 15. MULTI-CHAPTER NUMBERING, CODE/PSEUDOCODE, SMART MINDMAP & BENTO (v3.3.5)
+% ============================================================================
+% --- 15.1 Chapter/Section-Scoped Figure, Table & Equation Numbering --------
+\newcommand{\enableChapterNumbering}{%
+  \ifdefined\numberwithin
+    \ifdefined\thechapter
+      \numberwithin{figure}{chapter}%
+      \numberwithin{table}{chapter}%
+      \numberwithin{equation}{chapter}%
+      \renewcommand{\thefigure}{\thechapter-\arabic{figure}}%
+      \renewcommand{\thetable}{\thechapter-\arabic{table}}%
+      \renewcommand{\theequation}{\thechapter-\arabic{equation}}%
+    \else
+      \numberwithin{figure}{section}%
+      \numberwithin{table}{section}%
+      \numberwithin{equation}{section}%
+      \renewcommand{\thefigure}{\thesection-\arabic{figure}}%
+      \renewcommand{\thetable}{\thesection-\arabic{table}}%
+      \renewcommand{\theequation}{\thesection-\arabic{equation}}%
+    \fi
+  \fi
+}
+
+% --- 15.2 Code Blocks (listings LTR-Safe) & Bilingual Pseudocode --------------
+\lstdefinestyle{bookletcode}{
+  basicstyle=\ttfamily\footnotesize\color{darkSlate},
+  keywordstyle=\bfseries\color{primaryBlue},
+  commentstyle=\color{mechGray},
+  stringstyle=\color{accentTeal},
+  numberstyle=\tiny\color{mechGray},
+  numbers=left, numbersep=8pt,
+  backgroundcolor=\color{lightSlate},
+  frame=single, rulecolor=\color{zoneBorder}, frameround=tttt,
+  breaklines=true, showstringspaces=false, tabsize=4,
+  xleftmargin=14pt, xrightmargin=4pt
+}
+\lstnewenvironment{codeblock}[2][language=Python]{%
+  \endgraf\smallskip\noindent
+  {\small\bfseries\cardtitlefamily\color{primaryBlue}%
+   \ifdefined\rl\rl{#2}\else#2\fi}\endgraf\vspace{2pt}%
+  \ifdefined\latin\latin\fi
+  \lstset{style=bookletcode,#1}%
+}{%
+  \ifdefined\endlatin\endlatin\fi
+  \endgraf\smallskip
+}
+\newcommand{\algostep}[3]{%
+  \entcell{\tiny #1} & \entcell{\texttt{#2}} & #3 \\
+  \hline
+}
+\newenvironment{pseudocodebox}[2][]{%
+  \begin{tcolorbox}[
+    enhanced, breakable, colback=cardBg, colframe=primaryBlue!80,
+    colbacktitle=lightBlue, coltitle=darkSlate, fonttitle=\small\bfseries\cardtitlefamily,
+    title={\ifdefined\rl شبه‌کد: #2\else Pseudocode: #2\fi},
+    boxrule=0.7pt, titlerule=0.5pt, arc=3pt, top=4pt, bottom=4pt, left=6pt, right=6pt, #1]%
+  \begin{tabular}{|c|p{0.50\linewidth}|p{0.33\linewidth}|}%
+  \hline
+  \tablehead
+  \textbf{\tiny\cardtitlefamily \ifdefined\rl گام\else \#\fi} &
+  \textbf{\small\cardtitlefamily \ifdefined\rl دستور الگوریتم\else Statement\fi} &
+  \textbf{\small\cardtitlefamily \ifdefined\rl شرح فارسی\else Explanation\fi} \\
+  \hline
+}{%
+  \end{tabular}%
+  \end{tcolorbox}%
+}
+
+% --- 15.3 Intelligent Mind Map Architecture (smart_mindmap) -----------------
+\tikzset{
+  smart hub/.style={draw=primaryBlue, line width=1.8pt, fill=cardBg,
+                    rounded corners=8pt, inner sep=10pt, align=center,
+                    font=\small\bfseries\sffamily, text=darkSlate},
+  smart branch/.style={fill=primaryBlue, text=cardBg, rounded corners=5pt,
+                       inner xsep=8pt, inner ysep=4pt,
+                       font=\footnotesize\bfseries\sffamily, align=center},
+  smart subbranch/.style={font=\footnotesize\bfseries\sffamily, text=darkSlate,
+                          inner sep=2pt, align=center},
+  smart leaf/.style={font=\scriptsize, text=darkSlate, align=left,
+                     inner xsep=3pt, inner ysep=2pt},
+  smart conn 1/.style={line width=2.0pt, draw=primaryBlue},
+  smart conn 2/.style={line width=1.2pt, draw=primaryBlue!80},
+  smart conn 3/.style={line width=0.7pt, draw=primaryBlue!65},
+  smart crosslink/.style={dashed, line width=0.8pt, draw=mechGray,
+                          -{Stealth[length=4pt, width=3pt]}}
+}
+
+% --- 15.4 Mode=Cheatsheet Visual Bento Grid & Color-Coded Linking -----------
+\definecolor{bentoNavy}{HTML}{1B365D}
+\definecolor{bentoCrimson}{HTML}{C0392B}
+\definecolor{bentoGreen}{HTML}{2E7D32}
+\definecolor{bentoAmber}{HTML}{D97706}
+\newtcolorbox{bentocard}[2][]{
+  enhanced, colback=cardBg, colframe=zoneBorder,
+  boxrule=0.6pt, arc=4pt, colbacktitle=lightSlate, coltitle=bentoNavy,
+  fonttitle=\footnotesize\bfseries\cardtitlefamily,
+  title={#2}, toptitle=3pt, bottomtitle=3pt, left=6pt, right=6pt,
+  top=5pt, bottom=5pt, #1
+}
+\newtcolorbox{cheatsheetstrip}[1][]{
+  enhanced, colback=lightSlate, colframe=bentoNavy!70,
+  boxrule=0.7pt, arc=4pt, top=5pt, bottom=5pt, left=6pt, right=6pt,
+  before skip=4pt, after skip=0pt, #1
+}
 \endinput
+

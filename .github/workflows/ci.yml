@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
 
@@ -16,7 +17,16 @@ jobs:
           python-version: "3.12"
       - name: Run plugin linter
         run: python3 tools/lint_plugin.py
-      - name: Run tex_to_onenote unit tests
-        run: python3 -m unittest tests/test_tex_to_onenote.py -v
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Run pre-flight BiDi/Persian TeX linter on sample tests
+        run: |
+          python3 tools/lint_tex.py tests/test-v333-publishing.tex
+          python3 tools/lint_tex.py tests/test-v334-konkur.tex
       - name: Verify icons_index.md is up to date
-        run: python3 skills/latex-tikz-booklet/resources/build_catalog.py
+        run: |
+          python3 skills/latex-tikz-booklet/resources/build_catalog.py
+          git diff --exit-code skills/latex-tikz-booklet/resources/icons_index.md
+      - name: Release tag sanity check
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: python3 tools/check_prereqs.py

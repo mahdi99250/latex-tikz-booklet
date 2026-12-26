@@ -1,0 +1,106 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=1.2cm, bottom=1.8cm, left=1.2cm, right=1.2cm, footskip=20pt]{geometry}
+\usepackage{amsmath,amssymb}
+\input{styles}
+\input{icons}
+\usepackage{xepersian}
+\settextfont{Vazir}
+\setpersiansansfont{Vazir}
+\setlatintextfont[Scale=MatchLowercase]{Calibri}
+\setsansfont[Scale=MatchLowercase]{Calibri}
+\setmonofont[Scale=MatchLowercase]{Consolas}
+\setBookletHeaderFooter{دینامیک و برنامه‌نویسی مهندسی (\lr{v3.3.5})}{بنتو گرید، نقشه ذهنی و کد}{گروه مکانیک}
+\enableChapterNumbering
+\enablePageBorder
+
+\begin{document}
+\renewcommand{\normalsize}{\fontsize{10}{14.5}\selectfont}\normalsize
+
+\makeBookletTOC
+
+\section{پوستر یک‌صفحه‌ای \lr{Bento Grid} (\lr{mode=cheatsheet})}
+
+\noindent
+\begin{minipage}[t]{0.488\linewidth}
+\begin{bentocard}{۱. شتاب در مختصات \lr{n-t}}
+\[
+  \color{bentoNavy}\mathbf{a} =
+  {\color{bentoGreen}\ddot{s}\,\mathbf{e}_t} +
+  {\color{bentoCrimson}\frac{v^2}{\rho}\,\mathbf{e}_n}
+  \quad ({\color{bentoAmber}\mathrm{m/s^2}})
+\]
+\begin{itemize}
+  \item $a_t = \ddot{s} = \dot{v}$: تغییر اندازهٔ سرعت ($\mathrm{m/s^2}$)
+  \item $a_n = v^2/\rho$: همواره به سمت مرکز انحنا ($\mathrm{m/s^2}$)
+\end{itemize}
+\end{bentocard}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.488\linewidth}
+\begin{bentocard}{۲. دیاگرام رنگی هم‌تراز با معادله}
+\begin{latin}\centering
+\begin{tikzpicture}[scale=0.9]
+  \draw[bentoNavy, thick] (0,0) to[out=25, in=195] (4.2,1.1);
+  \coordinate (P) at (2.1,0.78);
+  \fill[bentoNavy] (P) circle (2pt);
+  \draw[-{Stealth[length=5pt]}, line width=1.3pt, bentoGreen] (P) -- ++(1.15,0.22) node[above=3pt, pos=0.75, font=\footnotesize] {$\ddot{s}\mathbf{e}_t$};
+  \draw[-{Stealth[length=5pt]}, line width=1.3pt, bentoCrimson] (P) -- ++(0.22,-1.1) node[below, font=\footnotesize] {$\frac{v^2}{\rho}\mathbf{e}_n$};
+  \node[bentoAmber, font=\scriptsize, anchor=west] at (0.1,1.15) {$\rho > 0$};
+\end{tikzpicture}
+\end{latin}
+\end{bentocard}
+\end{minipage}
+
+\begin{cheatsheetstrip}
+\begin{tabularx}{\linewidth}{@{}p{0.31\linewidth}|p{0.32\linewidth}|p{0.32\linewidth}@{}}
+\textbf{\color{bentoNavy}\lr{SYMBOLS:}} $v$ ($\mathrm{m/s}$), $\rho$ ($\mathrm{m}$), $\ddot{s}$ ($\mathrm{m/s^2}$) &
+\textbf{\color{bentoCrimson}\lr{ASSUMPTIONS:}} حرکت صفحه‌ای، مسیر هموار $C^2$ &
+\textbf{\color{bentoGreen}\lr{REMEMBER:}} در نقطهٔ عطف $\rho \to \infty \Rightarrow a_n = 0$
+\end{tabularx}
+\end{cheatsheetstrip}
+
+\newpage
+\section{معماری کتابی، نقشه ذهنی هوشمند و کد}
+
+در این بخش مطابق شکل~\ref{fig:smart-map} شماره‌گذاری فصلی فعال است.
+
+\begin{figure}[htbp]
+\centering
+\begin{latin}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+  \node[smart hub] (HUB) at (0,0) {Dynamics Kinematics\\(\rl{سینماتیک ذره})};
+  \node[smart branch, fill=accentTeal] (B1) at (4.4,1.2) {\lr{n-t} Curvilinear};
+  \node[smart branch, fill=dangerRed] (B2) at (-4.4,1.2) {Cartesian \lr{x-y}};
+  \draw[smart conn 1, accentTeal] (HUB.east) to[out=0, in=180] (B1.west);
+  \draw[smart conn 1, dangerRed] (HUB.west) to[out=180, in=0] (B2.east);
+  \node[smart subbranch, right=0.9cm of B1.east, yshift=0.45cm, anchor=west] (S1) {Normal};
+  \node[smart subbranch, right=0.9cm of B1.east, yshift=-0.45cm, anchor=west] (S2) {Tangential};
+  \draw[smart conn 2, accentTeal] (B1.east) to[out=0, in=180] (S1.west);
+  \draw[smart conn 2, accentTeal] (B1.east) to[out=0, in=180] (S2.west);
+  \node[smart leaf, right=0.8cm of S1.east, anchor=west] (L1) {$a_n = v^2/\rho$ ($\mathrm{m/s^2}$)};
+  \node[smart leaf, right=0.8cm of S2.east, anchor=west] (L2) {$a_t = \ddot{s}$ ($\mathrm{m/s^2}$)};
+  \draw[smart conn 3, accentTeal] (S1.east) to[out=0, in=180] (L1.west);
+  \draw[smart conn 3, accentTeal] (S2.east) to[out=0, in=180] (L2.west);
+  \node[smart leaf, left=1.1cm of B2.west, anchor=east] (L3) {$\mathbf{a}=\ddot{x}\mathbf{i}+\ddot{y}\mathbf{j}$ ($\mathrm{m/s^2}$)};
+  \draw[smart conn 2, dangerRed] (B2.west) to[out=180, in=0] (L3.east);
+  \draw[smart crosslink] (B1.north) to[out=150, in=30] node[above, font=\tiny, fill=cardBg] {\lr{same v}} (B2.north);
+\end{tikzpicture}%
+}
+\end{latin}
+\caption{نقشه ذهنی هوشمند با اتصالات بزیه و رده‌بندی رنگی}
+\label{fig:smart-map}
+\end{figure}
+
+\begin{codeblock}[language=Python]{اسکریپت محاسبهٔ پاسخ پلهٔ ارتعاشی}
+import numpy as np
+wn, zeta = 10.0, 0.25
+t = np.linspace(0, 2.0, 200)
+wd = wn * np.sqrt(1 - zeta**2)
+\end{codeblock}
+
+\begin{pseudocodebox}{جست‌وجوی دودویی (\lr{Binary Search})}
+  \algostep{1}{mid = (low + high) // 2}{محاسبهٔ اندیس میانی بازه}
+  \algostep{2}{if a[mid] == key: return mid}{بازگرداندن جواب در صورت تطابق}
+\end{pseudocodebox}
+
+\end{document}

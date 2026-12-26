@@ -214,6 +214,31 @@ class TestTexToOneNoteConverter(unittest.TestCase):
         self.assertIn("حل تشریحی:", html_out)
         self.assertNotIn("\\tcblower", html_out)
 
+    def test_v335_code_pseudocode_bento_and_web_mode(self) -> None:
+        body = (
+            "\\section{فصل آزمایشی}\n"
+            "\\begin{bentocard}{کارت خلاصه}\n"
+            "شتاب $a_t = \\ddot{s}$.\n"
+            "\\end{bentocard}\n"
+            "\\begin{codeblock}[language=Python]{اسکریپت نمونه}\n"
+            "x = 42\n"
+            "\\end{codeblock}\n"
+            "\\begin{pseudocodebox}{الگوریتم نمونه}\n"
+            "\\algostep{1}{return x}{خروجی نهایی}\n"
+            "\\end{pseudocodebox}\n"
+        )
+        conv = self._make_converter(body)
+        onenote_html = conv.build_html()
+        self.assertIn("کارت خلاصه", onenote_html)
+        self.assertIn("x = 42", onenote_html)
+        self.assertIn("return x", onenote_html)
+        self.assertNotIn("<style>", onenote_html)
+
+        web_html = conv.build_web_html()
+        self.assertIn("فهرست مطالب", web_html)
+        self.assertIn("تغییر حالت شب / روز", web_html)
+        self.assertIn('href="#sec-1"', web_html)
+
 
 if __name__ == "__main__":
     unittest.main()

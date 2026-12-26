@@ -116,4 +116,10 @@ if [ "$HTML_FLAG" = "--html" ] || [ "${ONENOTE_HTML:-0}" = "1" ]; then
   else
     python3 "$ROOT/tex_to_onenote.py" "$TEX_ARG"
   fi
+elif [ "$HTML_FLAG" = "--web" ]; then
+  if [ -n "$HTML_OUT_RESOLVED" ]; then
+    python3 "$ROOT/tex_to_onenote.py" "$TEX_ARG" --web -o "$HTML_OUT_RESOLVED"
+  else
+    python3 "$ROOT/tex_to_onenote.py" "$TEX_ARG" --web
+  fi
 fi

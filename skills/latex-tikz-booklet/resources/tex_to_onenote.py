@@ -671,7 +671,7 @@ class OneNoteConverter:
                         out.append("\\")
                         i = pos
                         continue
-                    if cmd in ("vspace", "hspace", "setlength", "fontsize", "linespread", "renewcommand", "providecommand", "useBookletTheme", "setBookletHeaderFooter", "setBookletMeta", "makeBookletCover", "setSectionTab", "makeBookletTOC", "makeBookletLOF", "tableofcontents", "listoffigures"):
+                    if cmd in ("vspace", "hspace", "setlength", "fontsize", "linespread", "renewcommand", "providecommand", "useBookletTheme", "setBookletHeaderFooter", "setBookletMeta", "makeBookletCover", "setSectionTab", "makeBookletTOC", "makeBookletLOF", "tableofcontents", "listoffigures", "enableChapterNumbering", "includeonly", "hypertarget"):
                         for _ in range(5):
                             pos = skip_ws(src, pos)
                             if pos < n and src[pos] == "{":
@@ -1117,6 +1117,54 @@ class OneNoteConverter:
                     out.append(self.framed_card("#15803D", f"مثال: {self.convert_inline(title_raw)}", "#F0FDF4", "#15803D", body_html, bg="#FFFFFF"))
                     i = after
                     continue
+                if env_name == "codeblock":
+                    title_raw = "قطعه کد"
+                    p2 = skip_ws(inner, pos)
+                    if p2 < len(inner) and inner[p2] == "{":
+                        title_raw, pos = read_balanced(inner, p2)
+                    code_txt = html.escape(inner[pos:].strip("\r\n"))
+                    code_html = (
+                        f'<div style="font-weight: bold; color: #1E40AF; margin-bottom: 4px;">{self.convert_inline(title_raw)}</div>'
+                        f'<pre dir="ltr" style="margin: 0; padding: 10px; background-color: #F8FAFC; border: 1px solid #CBD5E1; '
+                        f'font-family: Consolas, monospace; font-size: 9pt; text-align: left; white-space: pre-wrap;"><code>{code_txt}</code></pre>'
+                    )
+                    out.append(self.accent_box("#1D4ED8", "#F8FAFC", "#3B82F6", "کد نمونه", "#EFF6FF", "#1E293B", code_html))
+                    i = after
+                    continue
+                if env_name == "pseudocodebox":
+                    title_raw = "الگوریتم"
+                    p2 = skip_ws(inner, pos)
+                    if p2 < len(inner) and inner[p2] == "{":
+                        title_raw, pos = read_balanced(inner, p2)
+                    step_rows: List[str] = []
+                    for sm in re.finditer(r"\\algostep\{([^}]*)\}\{([^}]*)\}\{([^}]*)\}", inner[pos:]):
+                        step_rows.append(
+                            f'<tr><td style="border:1px solid #CBD5E1;padding:5px 8px;text-align:center;">{self.convert_inline(sm.group(1))}</td>'
+                            f'<td dir="ltr" style="border:1px solid #CBD5E1;padding:5px 8px;text-align:left;font-family:Consolas,monospace;">{html.escape(sm.group(2))}</td>'
+                            f'<td style="border:1px solid #CBD5E1;padding:5px 8px;text-align:right;">{self.convert_inline(sm.group(3))}</td></tr>'
+                        )
+                    tbl = (
+                        '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: 6px 0;">'
+                        '<tr><th style="border:1px solid #CBD5E1;padding:5px 8px;background:#E0E7FF;">گام</th>'
+                        '<th style="border:1px solid #CBD5E1;padding:5px 8px;background:#E0E7FF;">دستور الگوریتم</th>'
+                        '<th style="border:1px solid #CBD5E1;padding:5px 8px;background:#E0E7FF;">شرح فارسی</th></tr>'
+                        + "".join(step_rows) + "</table>"
+                    )
+                    out.append(self.framed_card("#1D4ED8", f"شبه‌کد: {self.convert_inline(title_raw)}", "#EFF6FF", "#1E293B", tbl, bg="#FFFFFF"))
+                    i = after
+                    continue
+                if env_name == "bentocard":
+                    title_raw = "کارت خلاصه"
+                    p2 = skip_ws(inner, pos)
+                    if p2 < len(inner) and inner[p2] == "{":
+                        title_raw, pos = read_balanced(inner, p2)
+                    out.append(self.framed_card("#1B365D", self.convert_inline(title_raw), "#F8FAFC", "#1B365D", self.parse_blocks(inner[pos:]), bg="#FFFFFF"))
+                    i = after
+                    continue
+                if env_name == "cheatsheetstrip":
+                    out.append(self.accent_box("#1B365D", "#F8FAFC", "#1B365D", "مرجع سریع (Symbols / Assumptions / Remember)", "#F8FAFC", "#1E293B", self.parse_blocks(inner[pos:])))
+                    i = after
+                    continue
                 if env_name == "erratabox":
                     out.append(self.accent_box("#6D28D9", "#F5F3FF", "#8B5CF6", "تذکر اصلاحی روی جزوه / منبع", "#F5F3FF", "#1E293B", self.parse_blocks(inner[pos:])))
                     i = after
@@ -1441,13 +1489,78 @@ class OneNoteConverter:
 </html>
 """
 
+    def build_web_html(self) -> str:
+        """Build interactive standalone HTML5 reader with sidebar TOC and light/dark toggle (--web)."""
+        skeleton = self.parse_blocks(self.body)
+        self.renderer.compile_all()
+        html_body = re.sub(
+            r"__IMG_(\d+)__",
+            lambda m: self.renderer.img_tag(int(m.group(1)), inline=False),
+            skeleton,
+        )
+        html_body = re.sub(
+            r"__INLINE_IMG_(\d+)__",
+            lambda m: self.renderer.img_tag(int(m.group(1)), inline=True),
+            html_body,
+        )
+        toc_items: List[str] = []
+        sec_idx = 0
+
+        def _add_anchor(m: re.Match) -> str:
+            nonlocal sec_idx
+            sec_idx += 1
+            tag, attrs, inner = m.group(1), m.group(2), m.group(3)
+            sid = f"sec-{sec_idx}"
+            label = re.sub(r"<[^>]+>", "", inner).strip()
+            indent = "0.8rem" if tag == "h3" else "0"
+            toc_items.append(f'<a href="#{sid}" style="padding-right:{indent}">{html.escape(label)}</a>')
+            return f'<{tag} id="{sid}"{attrs}>{inner}</{tag}>'
+
+        anchored_body = re.sub(r"<(h[23])([^>]*)>(.*?)</\1>", _add_anchor, html_body, flags=re.DOTALL)
+        toc_html = "\n".join(toc_items) if toc_items else '<span style="opacity:.7">بدون سرفصل</span>'
+        return f"""<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{html.escape(self.doc_title)}</title>
+<style>
+  :root {{ --bg:#F1F5F9; --card:#FFFFFF; --fg:#1E293B; --border:#CBD5E1; --accent:#1D4ED8; }}
+  [data-theme="dark"] {{ --bg:#0F172A; --card:#1E293B; --fg:#E2E8F0; --border:#334155; --accent:#60A5FA; }}
+  body {{ margin:0; font-family:'Vazir','Vazirmatn',Tahoma,sans-serif; background:var(--bg); color:var(--fg); line-height:1.75; }}
+  .layout {{ display:grid; grid-template-columns:250px minmax(0,820px); gap:20px; max-width:1120px; margin:0 auto; padding:20px; }}
+  .sidebar {{ position:sticky; top:16px; align-self:start; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px; max-height:90vh; overflow:auto; }}
+  .sidebar h3 {{ margin:0 0 10px 0; font-size:11pt; color:var(--accent); }}
+  .sidebar a {{ display:block; color:var(--fg); text-decoration:none; padding:4px 0; font-size:9.5pt; border-bottom:1px dashed var(--border); }}
+  .sidebar a:hover {{ color:var(--accent); }}
+  .content {{ background:var(--card); border:1px solid var(--border); border-radius:10px; padding:24px 28px; }}
+  .theme-btn {{ width:100%; margin-bottom:10px; padding:6px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg); color:var(--fg); cursor:pointer; font-family:inherit; }}
+  @media (max-width:860px) {{ .layout {{ grid-template-columns:1fr; }} .sidebar {{ position:static; max-height:none; }} }}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <button class="theme-btn" onclick="var r=document.documentElement; r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';">تغییر حالت شب / روز</button>
+    <h3>فهرست مطالب</h3>
+    {toc_html}
+  </aside>
+  <main class="content">
+    {anchored_body}
+  </main>
+</div>
+</body>
+</html>
+"""
+
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Convert LaTeX/TikZ booklet (main.tex) to OneNote-safe HTML5.")
+    parser = argparse.ArgumentParser(description="Convert LaTeX/TikZ booklet (main.tex) to OneNote-safe HTML5 or interactive Web HTML (--web).")
     parser.add_argument("input_tex", nargs="?", default="main.tex", help="Path to main.tex (default: main.tex)")
-    parser.add_argument("-o", "--output", default=None, help="Output HTML path (default: out/Booklet_OneNote.html)")
+    parser.add_argument("-o", "--output", default=None, help="Output HTML path (default: out/<Topic>_OneNote.html or out/<Topic>_Web.html)")
     parser.add_argument("--dpi", type=int, default=300, help="Raster DPI for diagrams and equations (default: 300)")
     parser.add_argument("--width", type=int, default=760, help="HTML container width in px (default: 760)")
+    parser.add_argument("--web", action="store_true", help="Emit lightweight interactive browser HTML5 reader with sidebar TOC and dark/light mode")
     args = parser.parse_args()
 
     tex_path = Path(args.input_tex).resolve()
@@ -1455,15 +1568,16 @@ def main() -> int:
         print(f"Error: input file not found: {tex_path}", file=sys.stderr)
         return 1
 
-    out_path = Path(args.output) if args.output else (tex_path.parent / "out" / f"{tex_path.stem}_OneNote.html")
+    suffix = "Web" if args.web else "OneNote"
+    out_path = Path(args.output) if args.output else (tex_path.parent / "out" / f"{tex_path.stem}_{suffix}.html")
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     conv = OneNoteConverter(tex_path, dpi=args.dpi, width=args.width)
-    doc = conv.build_html()
+    doc = conv.build_web_html() if args.web else conv.build_html()
     out_path.write_text(doc, encoding="utf-8")
 
     print(
-        f"Generated OneNote HTML: {out_path} ({out_path.stat().st_size} bytes) | "
+        f"Generated {suffix} HTML: {out_path} ({out_path.stat().st_size} bytes) | "
         f"sections={conv.stats['sections']} diagrams={conv.stats['diagrams']} "
         f"display_math={conv.stats['display_math']} inline_math_png={conv.stats['inline_math_png']} "
         f"boxes={conv.stats['boxes']} tables={conv.stats['tables']} multicols={conv.stats['multicols']}"

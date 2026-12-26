@@ -1,6 +1,12 @@
-# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.3.4)
+# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.3.5)
 
-An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.3.4) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.3.5) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+
+## What's New in v3.3.5
+- **New `mode=cheatsheet` (Visual One-Page Bento Grid):** Added strictly isolated `rules/mode-cheatsheet.md`, `bentocard`, `cheatsheetstrip`, and color-coded equation/diagram tokens (`bentoNavy`, `bentoCrimson`, `bentoGreen`, `bentoAmber`) for 1-page zero-example visual posters.
+- **Intelligent Mind Map Architecture (`smart_mindmap`):** Added tapered Bezier connectors, 4-level hierarchical nodes (`smart hub`/`branch`/`subbranch`/`leaf`/`crosslink`), and adaptive Radial/Bilateral tree guidance in `rules/circuits.md` + `styles.tex`.
+- **Multi-Chapter Book Architecture, Code & Pseudocode:** Added `\enableChapterNumbering` (`شکل ۲-۱` / `(۳-۴)`), footer Back-to-TOC `↑ فهرست` link, `\includeonly` chapter support, `listings`-powered LTR `codeblock`, and bilingual `pseudocodebox` (`\algostep`).
+- **DX, Pre-Flight Linting & Web Export:** Added `tools/check_prereqs.py` (Windows/MiKTeX & Linux/macOS font/binary/package verifier), `tools/lint_tex.py` (pre-compile Persian/BiDi/ZWNJ/label linter), `tex_to_onenote.py --web` (interactive browser HTML5 reader with sidebar TOC & light/dark toggle), and tag/sample CI triggers in `.github/workflows/ci.yml`.
 
 ## What's New in v3.3.4
 - **Konkoor Study-Guide Upgrade & Bug Fixes (`rules/mode-konkur.md`, `rules/mech-konkur.md`):** Updated `mode=konkur` exclusively (other modes untouched) to enforce standalone teaching depth (2–3 line physical intuition before formulas, step-by-step prose in solved examples, ultra-compression isolated to end-of-chapter Cheat Sheets), strict BiDi/RTL–LTR isolation, pre-output second-derivative `\ddot{...}` audits, and overlap-free `TikZ`/`pgfplots` diagrams; added `rules/mech-konkur.md` for Mechanical Engineering Konkoor guides (Dynamics, Vibrations, Automatic Control).

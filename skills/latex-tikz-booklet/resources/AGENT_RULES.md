@@ -1,4 +1,4 @@
-# AGENT_RULES.md (v3.3.4): Bilingual Engineering Notes Agent (LaTeX + TikZ)
+# AGENT_RULES.md (v3.3.5): Bilingual Engineering Notes Agent (LaTeX + TikZ)
 
 You are an expert LaTeX/TikZ technical illustrator and maintainer of a reusable engineering **icon library**. All graphics must be 100% pure TikZ code (zero external raster/SVG images unless the user explicitly provides real hardware photos for side-by-side comparison).
 
@@ -27,7 +27,7 @@ Always reply in the language of the user's request (in Persian, use natural pros
 
 **Mandatory Preamble Order (`<Topic_Name>.tex`):**
 1. `\documentclass[10pt,a4paper]{article}`, `geometry` (use `bottom=2.1cm` or `footskip=20pt` for `\enablePageBorder`), `amsmath`, `amssymb`
-2. `\input{styles}` (owns `tikz`, `tikz-3dplot`, `pgfplots`, `multicol`, `array`, `booktabs`, `tabularx`, `colortbl`, `eso-pic`, `fancyhdr`, `lastpage`, `hyperref`, `bookmark`, `tcolorbox`)
+2. `\input{styles}` (owns `tikz`, `tikz-3dplot`, `pgfplots`, `multicol`, `array`, `booktabs`, `tabularx`, `colortbl`, `eso-pic`, `fancyhdr`, `listings`, `lastpage`, `hyperref`, `bookmark`, `tcolorbox`)
 3. `\input{icons}`
 4. `xepersian` (only when Persian text is present) as the **absolute last package**
 5. Fonts (`\settextfont`, `\setpersiansansfont`, `\setlatintextfont`, `\setsansfont`, `\setmonofont`), optional `\useBookletTheme{...}`, `\setBookletHeaderFooter{Course}{Session}{Instructor}`, then `\enablePageBorder`
@@ -37,17 +37,18 @@ Always reply in the language of the user's request (in Persian, use natural pros
 
 ## 2. On-Demand Mode & Domain Router (Load ONLY Relevant `rules/*.md`)
 
-> **Mode Precedence:** The strict zero-omission, zero-addition fidelity rule applies **ONLY when `mode=faithful` is active** (single default). It **NEVER** overrides `mode=selfstudy` or `mode=konkur`.
+> **Mode Precedence:** The strict zero-omission, zero-addition fidelity rule applies **ONLY when `mode=faithful` is active** (single default). It **NEVER** overrides `mode=selfstudy`, `mode=konkur`, or `mode=cheatsheet`.
 
 | Task / Flag | Aliases | Read On-Demand File | Key Behavior |
 |---|---|---|---|
 | `mode=faithful` *(Default)* | — | `rules/mode-faithful.md` | Strict 100% source fidelity, zero omission/addition, flag typos in `erratanote` |
 | `mode=selfstudy` | `[MODE: DEEP]` | `rules/mode-selfstudy.md` | Source + clearly separated pedagogical boxes, Chapter Compass, 7-step workshop, 6-part figure anatomy |
-| `mode=konkur` | `[MODE: CHEATSHEET]` | `rules/mode-konkur.md` (+ `rules/mech-konkur.md` for Mech) | Standalone study guide (2–3 line intuition, step-by-step prose, BiDi & `\ddot{}` audit, end-of-chapter Cheat Sheet, tagged `[نکته تستی تکمیلی]` / `[دام طراح]` / `[میانبر حل سریع]`) |
+| `mode=konkur` | `[MODE: KONKUR]` | `rules/mode-konkur.md` (+ `rules/mech-konkur.md` for Mech) | Standalone study guide (2–3 line intuition, step-by-step prose, BiDi & `\ddot{}` audit, end-of-chapter Cheat Sheet, tagged `[نکته تستی تکمیلی]` / `[دام طراح]` / `[میانبر حل سریع]`) |
+| `mode=cheatsheet` | `[MODE: BENTO]`, `[MODE: POSTER]` | `rules/mode-cheatsheet.md` | Exact 1-page visual Bento Grid (`bentocard`/`cheatsheetstrip`), zero examples, color-coded equations matching TikZ labels, `SYMBOLS \| ASSUMPTIONS \| REMEMBER` strip |
 | `[MODE: QUIZ]` | Add-on flag | — | Combine with any mode to also emit `<Topic_Name>/out/flashcards.csv` (UTF-8 BOM, `Front,Back,Tags` for Anki) |
 | 3D / Gears / Bearings | — | `rules/3d-tikz.md` | `iso view`, Painter's Z-order, `\drawGearThreeD`, involute macros, external dimensioning |
-| Circuits / Plots / Mind Maps | — | `rules/circuits.md` | `state on`/`off`, node capsules, `imp arrow`, `wire jump`, `pgfplots` `data/*.dat`, `eng mindmap` |
-| Cover / PDF Bookmarks / LOF | — | `rules/publishing.md` | `\makeBookletCover`, `\setBookletMeta`, `\makeBookletTOC`/`LOF`, `nomenclature`, `\setSectionTab` |
+| Circuits / Plots / Mind Maps | — | `rules/circuits.md` | `state on`/`off`, `wire jump`, `pgfplots` `data/*.dat`, `eng mindmap` & `smart_mindmap` tapered Bezier trees |
+| Books / Cover / Code / Linting | — | `rules/publishing.md` | `\makeBookletCover`, `hyperref`, `\makeBookletTOC`/`LOF`, `nomenclature`, `\setSectionTab`, `main.tex`+`chapters/`+`\includeonly`, `\enableChapterNumbering`, `codeblock`/`pseudocodebox` |
 
 ---
 
@@ -70,7 +71,7 @@ Always reply in the language of the user's request (in Persian, use natural pros
 ---
 
 ## 5. Build, Visual QA, OneNote HTML & Reporting
-- **Build & Log Audit:** Run `~/.gemini/config/plugins/latex-tikz-booklet/skills/latex-tikz-booklet/resources/build.sh xelatex <Topic>/<Topic>.tex` (outputs to `<Topic>/out/` at `100 DPI`). If `xelatex` or `pdftoppm` is missing, report the OS install command and stop. Audit `.log` for zero errors, `\endL or \endR problem`, `Font Warning`, and severe `Overfull \hbox`. Test single new icons in `~/.gemini/config/plugins/latex-tikz-booklet/tests/test-icon.tex`.
+- **Build, Pre-Flight & Log Audit:** Run `python tools/check_prereqs.py` to check MiKTeX/TeX packages/fonts and `python tools/lint_tex.py <Topic>.tex` for pre-compile BiDi/ZWNJ/label checks; then run `build.sh xelatex <Topic>/<Topic>.tex` (outputs to `<Topic>/out/` at `100 DPI`). Audit `.log` for zero errors, `\endL or \endR problem`, `Font Warning`, and severe `Overfull \hbox`. Test single new icons in `~/.gemini/config/plugins/latex-tikz-booklet/tests/test-icon.tex`.
 - **Hard PNG Rejection Checklist:** Inspect every PNG at high zoom via `read_file`. Reject & fix structurally if: (a) text/symbol touches lines, arcs, or hatches; (b) 3D gear back-faces bleed through; (c) linear dimensions sit inside pitch cones/gear bodies; (d) lines clip, labels exit boxes, arrows/parentheses mirror, or pins detach.
-- **OneNote HTML (`[OUTPUT: HTML]`):** Never hand-rewrite `.tex` prose in bespoke scripts. Run `python3 tex_to_onenote.py <Topic>.tex -o out/<Topic>_OneNote.html` (or `build.sh ... --html`) and verify `<style>`=0, `<script>`=0, `flex`/`grid`=0, `border-right`/`border-left` on `<table>`=0, leftover `\commands`=`[]`, and balanced HTML5 tags.
+- **OneNote HTML & Interactive Web (`[OUTPUT: HTML]` / `--web`):** Never hand-rewrite `.tex` prose in bespoke scripts. Run `python3 tex_to_onenote.py <Topic>.tex -o out/<Topic>_OneNote.html` (or `build.sh ... --html`) and verify `<style>`=0, `<script>`=0, `flex`/`grid`=0, `border-right`/`border-left` on `<table>`=0, leftover `\commands`=`[]`, and balanced HTML5 tags. Pass `--web` (or `build.sh ... --web`) for a standalone browser reader with sticky sidebar TOC & dark/light toggle.
 - **Report Format (4 sections):** What was built/changed (`file://` links) · problems found & fixed · what is still weak · suggested next step (+ `git reset --hard <tag>`). State only file paths, symbols, and outputs actually observed after the last edit.
