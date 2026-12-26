@@ -35,6 +35,42 @@ def strip_cmd_with_args(text: str, cmds: set[str]) -> str:
     return out
 
 
+def strip_algostep_ltr_args(line: str) -> str:
+    """Strip \\algostep{arg1}{arg2} using balanced brace matching while preserving arg3 (Persian explanation)."""
+    idx = line.find(r"\algostep")
+    if idx == -1:
+        return line
+    out: list[str] = []
+    pos = 0
+    while idx != -1:
+        out.append(line[pos:idx])
+        cur = idx + len(r"\algostep")
+        skipped = 0
+        while cur < len(line) and skipped < 2:
+            while cur < len(line) and line[cur] in " \t":
+                cur += 1
+            if cur < len(line) and line[cur] == "{":
+                depth = 1
+                cur += 1
+                while cur < len(line) and depth > 0:
+                    if line[cur] == "\\":
+                        cur += 2
+                        continue
+                    if line[cur] == "{":
+                        depth += 1
+                    elif line[cur] == "}":
+                        depth -= 1
+                    cur += 1
+                skipped += 1
+            else:
+                break
+        out.append(" ")
+        pos = cur
+        idx = line.find(r"\algostep", pos)
+    out.append(line[pos:])
+    return "".join(out)
+
+
 def lint_file(tex_path: Path, resolve_children: bool = True) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -75,9 +111,10 @@ def lint_file(tex_path: Path, resolve_children: bool = True) -> tuple[list[str],
                 lbl = lm.group(1).strip()
                 labels.setdefault(lbl, []).append(f"{rel_name}:{lineno}")
             for rm in re.finditer(r"\\(?:eq|page)?ref\{([^}]+)\}", line):
-                key = rm.group(1).strip()
-                if key != "LastPage":
-                    refs.append((key, f"{rel_name}:{lineno}"))
+                for key in rm.group(1).split(","):
+                    key = key.strip()
+                    if key and key != "LastPage":
+                        refs.append((key, f"{rel_name}:{lineno}"))
 
             # Track environment nesting
             for em in re.finditer(r"\\(begin|end)\{([a-zA-Z0-9*]+)\}", line):
@@ -102,15 +139,15 @@ def lint_file(tex_path: Path, resolve_children: bool = True) -> tuple[list[str],
             # 2. Strip inline/display math and safe LTR commands before scanning Persian prose
             prose = re.sub(r"\$\$.*?\$\$", " ", line)
             prose = re.sub(r"\$(?:\\.|[^$])+\$", " ", prose)
-            prose = re.sub(r"\\algostep\{[^}]*\}\{[^}]*\}", " ", prose)
+            prose = strip_algostep_ltr_args(prose)
             prose = strip_cmd_with_args(prose, SKIP_TOKEN_CMDS)
             prose = PSEUDO_CMD_RE.sub(" ", prose)
 
             has_persian = bool(re.search(r"[\u0600-\u06FF]", prose))
             if has_persian:
                 # 3. Missing ZWNJ hints in common prefixes/suffixes
-                if re.search(r"(?:^|\s)می\s+[آ-ی]", prose):
-                    warnings.append(f"[ZWNJ] {rel_name}:{lineno}: Possible missing half-space (ZWNJ) after 'می'.")
+                if re.search(r"(?:^|\s)ن?می\s+[آ-ی]", prose):
+                    warnings.append(f"[ZWNJ] {rel_name}:{lineno}: Possible missing half-space (ZWNJ) after 'می/نمی'.")
                 if re.search(r"[\u0621-\u064A\u067E-\u06CC]\s+(?:ها|های|تر|ترین)(?:\s|$|[،.؛])", prose):
                     warnings.append(f"[ZWNJ] {rel_name}:{lineno}: Possible missing half-space (ZWNJ) before suffix (ها/های/تر/ترین).")
 

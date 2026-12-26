@@ -216,13 +216,27 @@ COMPLEX_INLINE_RE = re.compile(
 # ---------------------------------------------------------------------------
 
 def strip_tex_comments(src: str) -> str:
+    """Strip TeX % comments while preserving literal % inside verbatim/lstlisting/codeblock."""
     out: List[str] = []
+    verb_env: Optional[str] = None
+    verb_begin_re = re.compile(r"\\begin\{(verbatim|lstlisting|codeblock)\}")
     for line in src.splitlines():
+        if verb_env is not None:
+            out.append(line)
+            if re.search(rf"\\end\{{{verb_env}\}}", line):
+                verb_env = None
+            continue
+        m_vb = verb_begin_re.search(line)
+        if m_vb:
+            verb_env = m_vb.group(1)
+            if re.search(rf"\\end\{{{verb_env}\}}", line[m_vb.end():]):
+                verb_env = None
+            out.append(line)
+            continue
         i = 0
         cut = len(line)
         while i < len(line):
             if line[i] == "%":
-                # Count preceding backslashes
                 bs = 0
                 j = i - 1
                 while j >= 0 and line[j] == "\\":
@@ -285,25 +299,34 @@ def find_matching_env_end(s: str, start_after_begin: int, env_name: str) -> Tupl
     return s[start_after_begin:], len(s)
 
 
-def resolve_inputs(tex: str, root_dir: Path, seen: Optional[set] = None) -> str:
-    """Inline \\input{diagrams/...} and other content files while keeping styles/icons untouched."""
+def resolve_inputs(
+    tex: str,
+    root_dir: Path,
+    seen: Optional[set] = None,
+    include_only: Optional[set] = None,
+) -> str:
+    """Inline \\input/\\include files while respecting \\includeonly and skipping styles/icons."""
     if seen is None:
         seen = set()
 
     def repl(m: re.Match) -> str:
-        rel = m.group(1).strip()
+        cmd, rel = m.group(1), m.group(2).strip()
         if Path(rel).name in ("styles", "styles.tex", "icons", "icons.tex"):
             return ""
+        if cmd == "include" and include_only is not None:
+            norm = rel.removesuffix(".tex")
+            if norm not in include_only and Path(norm).name not in include_only:
+                return ""
         cand = root_dir / rel
         if not cand.exists() and not rel.endswith(".tex"):
             cand = root_dir / f"{rel}.tex"
         if cand.exists() and cand.resolve() not in seen:
             seen.add(cand.resolve())
             sub = strip_tex_comments(cand.read_text(encoding="utf-8"))
-            return resolve_inputs(sub, root_dir, seen)
+            return resolve_inputs(sub, root_dir, seen, include_only=include_only)
         return m.group(0)
 
-    return re.sub(r"\\(?:input|include)\{([^}]+)\}", repl, tex)
+    return re.sub(r"\\(input|include)\{([^}]+)\}", repl, tex)
 
 
 # ---------------------------------------------------------------------------
@@ -459,7 +482,11 @@ class OneNoteConverter:
 
         self.preamble = self.raw_no_comments[:m_doc.start()]
         body_raw = self.raw_no_comments[m_doc.end():m_end.start()]
-        self.body = resolve_inputs(body_raw, self.tex_dir)
+        inc_only: Optional[set] = None
+        m_io = re.search(r"\\includeonly\{([^}]+)\}", self.preamble)
+        if m_io:
+            inc_only = {x.strip().removesuffix(".tex") for x in m_io.group(1).split(",") if x.strip()}
+        self.body = resolve_inputs(body_raw, self.tex_dir, include_only=inc_only)
 
         self.renderer = SnippetRenderer(self.tex_dir, self.preamble, dpi=dpi, max_width=width - 44)
         self.width = width
@@ -1137,12 +1164,33 @@ class OneNoteConverter:
                     if p2 < len(inner) and inner[p2] == "{":
                         title_raw, pos = read_balanced(inner, p2)
                     step_rows: List[str] = []
-                    for sm in re.finditer(r"\\algostep\{([^}]*)\}\{([^}]*)\}\{([^}]*)\}", inner[pos:]):
-                        step_rows.append(
-                            f'<tr><td style="border:1px solid #CBD5E1;padding:5px 8px;text-align:center;">{self.convert_inline(sm.group(1))}</td>'
-                            f'<td dir="ltr" style="border:1px solid #CBD5E1;padding:5px 8px;text-align:left;font-family:Consolas,monospace;">{html.escape(sm.group(2))}</td>'
-                            f'<td style="border:1px solid #CBD5E1;padding:5px 8px;text-align:right;">{self.convert_inline(sm.group(3))}</td></tr>'
-                        )
+                    body_pc = inner[pos:]
+                    k_pc = 0
+                    while k_pc < len(body_pc):
+                        idx_as = body_pc.find(r"\algostep", k_pc)
+                        if idx_as == -1:
+                            break
+                        cur_pc = skip_ws(body_pc, idx_as + len(r"\algostep"))
+                        parsed_args: List[str] = []
+                        ok = True
+                        for _ in range(3):
+                            cur_pc = skip_ws(body_pc, cur_pc)
+                            if cur_pc < len(body_pc) and body_pc[cur_pc] == "{":
+                                val, cur_pc = read_balanced(body_pc, cur_pc)
+                                parsed_args.append(val)
+                            else:
+                                ok = False
+                                break
+                        if ok and len(parsed_args) == 3:
+                            a1, a2, a3 = parsed_args
+                            step_rows.append(
+                                f'<tr><td style="border:1px solid #CBD5E1;padding:5px 8px;text-align:center;">{self.convert_inline(a1)}</td>'
+                                f'<td dir="ltr" style="border:1px solid #CBD5E1;padding:5px 8px;text-align:left;font-family:Consolas,monospace;">{html.escape(a2)}</td>'
+                                f'<td style="border:1px solid #CBD5E1;padding:5px 8px;text-align:right;">{self.convert_inline(a3)}</td></tr>'
+                            )
+                            k_pc = cur_pc
+                        else:
+                            k_pc = idx_as + len(r"\algostep")
                     tbl = (
                         '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: 6px 0;">'
                         '<tr><th style="border:1px solid #CBD5E1;padding:5px 8px;background:#E0E7FF;">گام</th>'

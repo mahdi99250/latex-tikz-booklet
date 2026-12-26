@@ -239,6 +239,35 @@ class TestTexToOneNoteConverter(unittest.TestCase):
         self.assertIn("تغییر حالت شب / روز", web_html)
         self.assertIn('href="#sec-1"', web_html)
 
+    def test_v336_percent_in_codeblock_nested_algostep_and_includeonly(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "ch01.tex").write_text("Chapter One Active", encoding="utf-8")
+            (root / "ch02.tex").write_text("Chapter Two Skipped", encoding="utf-8")
+            tex = (
+                "\\documentclass{article}\n"
+                "\\includeonly{ch01}\n"
+                "\\begin{document}\n"
+                "\\include{ch01}\n"
+                "\\include{ch02}\n"
+                "\\begin{codeblock}[language=Python]{Modulo}\n"
+                "rem = 17 % 5 # keep modulo and comment\n"
+                "\\end{codeblock}\n"
+                "\\begin{pseudocodebox}{Nested Braces}\n"
+                "\\algostep{1}{s = {1, 2}}{استفاده از \\lr{Set} در الگوریتم}\n"
+                "\\end{pseudocodebox}\n"
+                "\\end{document}\n"
+            )
+            p = root / "main.tex"
+            p.write_text(tex, encoding="utf-8")
+            conv = tto.OneNoteConverter(p)
+            html_out = conv.build_html()
+            self.assertIn("Chapter One Active", html_out)
+            self.assertNotIn("Chapter Two Skipped", html_out)
+            self.assertIn("17 % 5 # keep modulo", html_out)
+            self.assertIn("s = {1, 2}", html_out)
+            self.assertIn("Set", html_out)
+
 
 if __name__ == "__main__":
     unittest.main()

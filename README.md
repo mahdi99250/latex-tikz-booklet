@@ -1,6 +1,11 @@
-# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.3.5)
+# Bilingual Engineering Notes Agent (LaTeX + TikZ v3.3.6)
 
-An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.3.5) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+An Antigravity plugin providing the **`latex-tikz-builder`** subagent and **`latex-tikz-booklet`** skill (v3.3.6) for building bilingual Persian/English LaTeX engineering lecture notes with **100% pure TikZ vector graphics** compiled via `XeLaTeX` (`latexmk -xelatex`).
+
+## What's New in v3.3.6
+- **Scientific QA & Zero-Overlap Upgrades (`mode=konkur`, `mech-konkur.md`):** Expanded `rules/mode-konkur.md` exclusively (other modes untouched) with double-dot derivative audits ($\ddot{s}, \ddot{x}, \ddot{y}, \ddot{\theta}, \ddot{\mathbf{r}}$), vector/derivative consistency across stacked $s\text{-}t$/$v\text{-}t$/$a\text{-}t$ plots, $v\text{-}s$ equal-scale notes, projectile apex normal-acceleration vectors, shaded signed integration areas, unit-conversion callouts, and `halo label` white halos.
+- **Plot & Mind Map Macro Fixes (`styles.tex`, `circuits.md`):** Added `bodeplot` (log Bode stacks), `rlocusplot` (4-quadrant `axis lines=middle`), `pole marker`/`zero marker`, `halo label`, and `\smartLeaf` (`smart leaf left`/`right` with colored underlines).
+- **Converter & Linter Bug Fixes (`tex_to_onenote.py`, `lint_tex.py`):** Preserved literal `%` characters inside `codeblock`/`lstlisting`/`verbatim`, switched `\algostep` parsing to balanced-brace scanning, honored `\includeonly{...}` in HTML export, and added comma-separated `\ref{a,b}` + `نمی` ZWNJ support in `lint_tex.py`.
 
 ## What's New in v3.3.5
 - **New `mode=cheatsheet` (Visual One-Page Bento Grid):** Added strictly isolated `rules/mode-cheatsheet.md`, `bentocard`, `cheatsheetstrip`, and color-coded equation/diagram tokens (`bentoNavy`, `bentoCrimson`, `bentoGreen`, `bentoAmber`) for 1-page zero-example visual posters.

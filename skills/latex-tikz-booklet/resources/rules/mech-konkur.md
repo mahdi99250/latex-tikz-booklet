@@ -37,4 +37,8 @@ Load this file alongside `rules/mode-konkur.md` when generating M.Sc. Entrance E
 Use the theme-compatible styles already provided in `styles.tex` (never redefine them locally):
 - **Boxes:** `formulabox`, `trapbox` / `examtrap`, `shortcutbox`, `examplebox` (`\tcblower` separates question & solution).
 - **TikZ FBD/KD Styles:** `rigidbody`, `force`, `inertia`, `axisline`, `dim` (always inside `\begin{latin}...\end{latin}` with `\rl{...}` only for short Persian labels).
-- **`pgfplots` Style:** `\begin{axis}[konkoorplot, ...]` (includes `grid=both`, `enlarge x limits=0.08`, `enlarge y limits=0.10`, and clean legend/label tokens).
+- **`pgfplots` Styles (`styles.tex`):**
+  - `\begin{axis}[konkoorplot, ...]` for general 1-quadrant curves (`grid=both`, `enlarge x limits=0.08`, `enlarge y limits=0.10`); remember stacked $s\text{-}t$/$v\text{-}t$/$a\text{-}t$ inflection & $t_1, t_2$ vertical guide alignment and shaded signed areas.
+  - `\begin{semilogxaxis}[bodeplot, ...]` for stacked Magnitude (`dB`) + Phase (`deg`) Bode plots with dashed vertical `GM`/`PM` links.
+  - `\begin{axis}[rlocusplot, ...]` for 4-quadrant complex-plane Root Locus (`axis lines=middle`), paired with `pole marker` (`×`) and `zero marker` (`○`).
+- **Labels Near Vectors/Lines:** Use `halo label` (`fill=cardBg, inner sep=1.5pt`) on crossing annotations (`CB=a`, `\Delta\mathbf{r}`, `v_0`).

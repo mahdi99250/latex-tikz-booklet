@@ -1,0 +1,101 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=1.8cm, bottom=2.1cm, inner=2.0cm, outer=2.4cm, footskip=20pt]{geometry}
+\usepackage{amsmath,amssymb}
+\input{styles}
+\input{icons}
+\usepackage{xepersian}
+\settextfont{Vazir}
+\setpersiansansfont{Vazir}
+\setlatintextfont[Scale=MatchLowercase]{Calibri}
+\setsansfont[Scale=MatchLowercase]{Calibri}
+\setmonofont[Scale=MatchLowercase]{Consolas}
+\setBookletHeaderFooter{تست اصلاحات بصری و علمی (\lr{v3.3.6})}{نمودارها و مایند مپ هوشمند}{گروه مکانیک}
+\enablePageBorder
+
+\begin{document}
+\renewcommand{\normalsize}{\fontsize{10}{14.5}\selectfont}\normalsize
+
+\section{اصلاحات نمودارها و برچسب‌های بدون هم‌پوشانی (\lr{v3.3.6})}
+
+در نمودار زیر مساحت‌های علامت‌دار بین $t=1$ تا $t=4$ هاشور خورده‌اند و برچسب \lr{CB = a} با هالهٔ سفید (\lr{halo label}) از تداخل با محور جدا شده است:
+
+\begin{figure}[htbp]
+\centering
+\begin{latin}
+\begin{tikzpicture}
+\begin{axis}[
+  konkoorplot,
+  height=4.8cm,
+  title={Signed Areas \& Explicit Ticks ($t_{\mathrm{hr}} = t_{\min}/60$)},
+  xlabel={$t$ (s)}, ylabel={$v$ (m/s)},
+  xmin=0, xmax=4.5, ymin=-30, ymax=80,
+  ytick={-24, 0, 30, 72}
+]
+  \addplot[domain=0:1, samples=20, draw=none, fill=dangerRed, fill opacity=0.14] {3*x^2 - 12} \closedcycle;
+  \addplot[domain=2:4, samples=30, draw=none, fill=safeGreen, fill opacity=0.14] {3*x^2 - 12} \closedcycle;
+  \addplot[domain=0:4.2, samples=60, thick, primaryBlue] {3*x^2 - 12};
+  \draw[dashed, mechGray] (axis cs:2,-30) -- (axis cs:2,75);
+  \node[halo label=dangerRed, font=\scriptsize] at (axis cs:1.4,-8) {$\Delta s_{1-2} = -10\text{ m}$};
+  \node[halo label=safeGreen, font=\scriptsize] at (axis cs:3.2,14) {$\Delta s_{2-4} = +64\text{ m}$};
+  \node[halo label=primaryBlue, font=\scriptsize] at (axis cs:1.0,58) {$CB = a$ (equal scales)};
+\end{axis}
+\end{tikzpicture}
+\end{latin}
+\caption{نمودار سرعت-زمان با مساحت‌های هاشورخورده، تیک‌های صریح و هالهٔ سفید}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{latin}
+\begin{minipage}[t]{0.48\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[
+  rlocusplot, width=\linewidth, height=4.5cm,
+  title={Root Locus (\lr{axis lines=middle})},
+  xlabel={$\mathrm{Re}(s)$}, ylabel={$\mathrm{Im}(s)$},
+  xmin=-4, xmax=1.5, ymin=-2.5, ymax=2.5
+]
+  \addplot[thick, primaryBlue, ->] coordinates {(0,0) (-1,0) (-1,2.2)};
+  \addplot[thick, primaryBlue, ->] coordinates {(-2,0) (-1,0) (-1,-2.2)};
+  \draw[pole marker] (axis cs:0,0) node {$\times$} (axis cs:-2,0) node {$\times$};
+  \draw[zero marker] (axis cs:-3.2,0) circle (2.5pt);
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[
+  bodeplot, width=\linewidth, height=4.5cm,
+  title={Bode Magnitude (\lr{bodeplot})},
+  xlabel={$\omega$ (rad/s)}, ylabel={Mag (dB)},
+  xmin=0.1, xmax=100, ymin=-40, ymax=10
+]
+  \addplot[domain=0.1:100, samples=50, thick, primaryBlue] {-10*log10(1 + x^2)};
+\end{semilogxaxis}
+\end{tikzpicture}
+\end{minipage}
+\end{latin}
+\caption{استایل‌های جدید \lr{rlocusplot} و \lr{bodeplot} برای کنترل اتوماتیک}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{latin}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+  \node[smart hub] (HUB) at (0,0) {Rigid-Body Kinematics};
+  \node[smart branch, fill=dangerRed] (BL) at (-3.8,0) {Cartesian};
+  \node[smart branch, fill=accentTeal] (BR) at (3.8,0) {\lr{n-t} Path};
+  \draw[smart conn 1, dangerRed] (HUB.west) to[out=180, in=0] (BL.east);
+  \draw[smart conn 1, accentTeal] (HUB.east) to[out=0, in=180] (BR.west);
+  \smartLeaf[dangerRed]{east}{LL}{$(BL.west)+(-1.2,0)$}{$\mathbf{a} = \ddot{x}\mathbf{i} + \ddot{y}\mathbf{j}$\\equal-scale subnormal}
+  \draw[smart conn 3, dangerRed] (BL.west) to[out=180, in=0] (LL.south east);
+  \smartLeaf[accentTeal]{west}{LR}{$(BR.east)+(1.2,0)$}{$a_n = v^2/\rho$, $a_t = \ddot{s}$\\apex: $a_n = g$ downward}
+  \draw[smart conn 3, accentTeal] (BR.east) to[out=0, in=180] (LR.south west);
+\end{tikzpicture}%
+}
+\end{latin}
+\caption{ماکروی جدید \lr{\textbackslash smartLeaf} با تراز دوطرفه و خط زیرین هم‌رنگ شاخه}
+\end{figure}
+
+\end{document}

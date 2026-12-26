@@ -1085,11 +1085,48 @@
                           inner sep=2pt, align=center},
   smart leaf/.style={font=\scriptsize, text=darkSlate, align=left,
                      inner xsep=3pt, inner ysep=2pt},
+  smart leaf right/.style={smart leaf, align=left, anchor=west},
+  smart leaf left/.style={smart leaf, align=right, anchor=east},
   smart conn 1/.style={line width=2.0pt, draw=primaryBlue},
   smart conn 2/.style={line width=1.2pt, draw=primaryBlue!80},
   smart conn 3/.style={line width=0.7pt, draw=primaryBlue!65},
   smart crosslink/.style={dashed, line width=0.8pt, draw=mechGray,
-                          -{Stealth[length=4pt, width=3pt]}}
+                          -{Stealth[length=4pt, width=3pt]}},
+  halo label/.default=darkSlate,
+  halo label/.style={fill=cardBg, text=#1, inner sep=1.5pt, rounded corners=1pt},
+  pole marker/.style={dangerRed, line width=1.1pt},
+  zero marker/.style={primaryBlue, fill=cardBg, line width=1.0pt}
+}
+% \smartLeaf[branchColor]{east|west}{nodeName}{posExpr}{payload}
+% Draws a balanced left/right leaf above a colored underline at nodeName.south east/west
+\newcommand{\smartLeaf}[5][primaryBlue]{%
+  \node[font=\scriptsize, text=darkSlate, align=\ifx#2east right\else left\fi, anchor=#2,
+        inner xsep=3pt, inner ysep=2pt] (#3) at (#4) {#5};
+  \draw[#1!75, line width=0.65pt] (#3.south west) -- (#3.south east);%
+}
+\pgfplotsset{
+  bodeplot/.style={
+    width=0.92\linewidth, height=4.4cm, grid=both,
+    enlarge y limits=0.10,
+    major grid style={line width=0.5pt, draw=mechGray!40},
+    minor grid style={line width=0.2pt, draw=mechGray!15},
+    axis lines=box, axis line style={line width=0.8pt, color=darkSlate},
+    tick label style={font=\footnotesize},
+    label style={font=\small, color=primaryBlue},
+    title style={font=\bfseries\small, color=primaryBlue},
+    legend style={font=\footnotesize, fill=lightSlate, draw=primaryBlue!40, rounded corners=2pt}
+  },
+  rlocusplot/.style={
+    width=0.88\linewidth, height=5.8cm, grid=both,
+    enlarge x limits=0.10, enlarge y limits=0.12,
+    major grid style={line width=0.5pt, draw=mechGray!35},
+    minor grid style={line width=0.2pt, draw=mechGray!15},
+    axis lines=middle, axis line style={-{Stealth[length=4pt]}, line width=0.8pt, color=darkSlate},
+    tick label style={font=\footnotesize},
+    label style={font=\small, color=primaryBlue},
+    title style={font=\bfseries\small, color=primaryBlue},
+    legend style={font=\footnotesize, fill=lightSlate, draw=primaryBlue!40, rounded corners=2pt}
+  }
 }
 
 % --- 15.4 Mode=Cheatsheet Visual Bento Grid & Color-Coded Linking -----------
